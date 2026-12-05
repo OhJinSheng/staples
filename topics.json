@@ -26,8 +26,8 @@
     "preview": "images/forces-and-motion.jpeg",
     "videos": [
       { "id": "C-P0S1FOYJ4", "label": "Forces and Motion Overview" },
-      { "id": "kG6R-GADAjs", "label": "Net force causes acceleration from rest" }
-      { "id": "hXYNonn1yyw", "label": "No net force causes constant velocity" }
+      { "id": "kG6R-GADAjs", "label": "Net force causes acceleration from rest" },
+      { "id": "hXYNonn1yyw", "label": "No net force causes constant velocity" },
       { "id": "1iNxahnjJQE", "label": "Net force causes deceleration" }
     ]
 
