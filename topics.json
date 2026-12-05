@@ -1,0 +1,35 @@
+[
+  {
+    "title": "1 Quadratic, 3 Methods",
+    "subject": "A-Math",
+    "description": "3 ways of solving a quadratic equation",
+    "file": "interactives/one_quadratic_three_methods.html",
+    "preview": "images/one_quadratic_three_methods.jpeg",
+    "videos": [
+      { "id": "", "label": "" },
+      { "id": "", "label": "" }
+    ]
+  },
+  {
+    "title": "Curve Meets Line",
+    "subject": "A-Math",
+    "description": "Intersections between quadratic and linear functions",
+    "file": "interactives/curve-meets-line.html",
+    "preview": "images/curve-meets-line.jpeg",
+    "videos": []
+  },
+  {
+    "title": "Forces and Motion",
+    "subject": "Physics",
+    "description": "See how balanced and unbalanced forces change an object's motion.",
+    "file": "interactives/forces-and-motion.html",
+    "preview": "images/forces-and-motion.jpeg",
+    "videos": [
+      { "id": "C-P0S1FOYJ4", "label": "Forces and Motion Overview" },
+      { "id": "kG6R-GADAjs", "label": "Net force causes acceleration from rest" }
+      { "id": "hXYNonn1yyw", "label": "No net force causes constant velocity" }
+      { "id": "1iNxahnjJQE", "label": "Net force causes deceleration" }
+    ]
+
+  }
+]
