@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Quadratic, Three Methods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear, calm maths-room tool; teacher-grade precision, student-friendly words.
+   IDEA: exam graph paper with red-pen working beside it.
+   PICTURE: the live graph itself, large, with roots, turning point and y = k marked.
+   COLOUR and TYPE: white paper, black ink, brick-red pen for the curve, orange for y = k, magenta/blue/green tracing a, b, c; Lexend + Atkinson Hyperlegible, STIX italic for x.
+   LAYOUT: red band with typed inputs; graph left (sticky) and working right; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131315);--ink:light-dark(#18181b,#ececee);--mut:light-dark(#5d5d66,#a3a3ad);
+--line:light-dark(#e3e3e8,#2c2c33);--grid:light-dark(#eef0f4,#202027);--card:light-dark(#fafafa,#1a1a1e);
+--band:light-dark(#b8322a,#7d221c);--acc:light-dark(#c4362d,#ff6b5e);--blue:light-dark(#1d5fd6,#6ea2ff);--kc:light-dark(#c25e00,#ffa24d);--ca:light-dark(#b0186e,#ff7ac2);--cb:light-dark(#1d5fd6,#7aaaff);--cc:light-dark(#08775f,#4fd1a8);--bad:light-dark(#b00020,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+.band{background:var(--band);color:#fff;padding:22px max(4vw,16px) 20px}
+h1{font-size:clamp(26px,4vw,40px);text-wrap:balance}
+.band p{margin:6px 0 16px;opacity:.92;max-width:70ch}
+.inputs{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+input[type=text]{width:100%;height:46px;font:17px "Atkinson Hyperlegible",sans-serif;padding:0 12px;border:2px solid transparent;border-radius:8px;background:#fff;color:#18181b}
+input[type=text]:focus{outline:3px solid #ffd54a;outline-offset:1px}
+input.err{border-color:#ffd54a;background:#fff3f2}
+.msg{min-height:22px;font-size:15px;margin-top:8px;color:#ffe9a8}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:14px "Atkinson Hyperlegible",sans-serif;min-height:38px;padding:0 14px;border-radius:19px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer}
+.chip:hover,.chip:focus-visible{background:rgba(255,255,255,.18);outline:none}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:20px max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
+.gcol{position:sticky;top:12px;align-self:start}
+.fig{position:relative;height:clamp(340px,58vh,560px);border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none;cursor:grab}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px Lexend,sans-serif;cursor:pointer}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.toggles label{display:flex;align-items:center;gap:8px;font-weight:400;min-height:40px;cursor:pointer;margin:0}
+.toggles input{width:22px;height:22px;accent-color:var(--acc)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:10px}
+.key i.sw{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.solving{font-size:19px;margin:0 0 12px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;font:600 15px Lexend,sans-serif;padding:10px 14px;min-height:44px;border:0;background:none;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
+.tabs button:focus-visible{outline:2px solid var(--cb)}
+.pane{padding:14px 0 6px}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 8px;margin:0 0 14px}
+.step b{font:600 14px Lexend,sans-serif;color:var(--acc);padding-top:2px}
+.step .why{color:var(--mut);font-size:15px}
+.m{font-size:18px;overflow-x:auto;padding:2px 0}
+.m i,.solving i,td i{font-family:"STIX Two Text",serif;font-size:1.08em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.fr>span:last-child{padding:0 3px}
+.ov{border-top:1.5px solid currentColor;padding:1px 2px 0 1px}
+.ans{background:light-dark(#fff1ef,#2a1715);border-left:4px solid var(--acc);padding:10px 12px;border-radius:0 8px 8px 0;margin:6px 0 0}
+.ans.none{background:var(--card);border-color:var(--mut)}
+.cs .ans{margin-top:0}.side{align-self:start;position:sticky;top:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:22px;background:var(--card)}
+.card h2{font-size:20px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%}
+td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
+td:first-child{color:var(--mut);width:42%;font-size:15px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.ca,.cb,.cc{border-radius:4px;padding:0 3px;font-weight:700;white-space:nowrap}
+.ca{color:var(--ca);background:color-mix(in srgb,var(--ca) 13%,transparent)}
+.cb{color:var(--cb);background:color-mix(in srgb,var(--cb) 13%,transparent)}
+.cc{color:var(--cc);background:color-mix(in srgb,var(--cc) 13%,transparent)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;margin-right:6px;vertical-align:-1px}
+.cs{max-width:1400px;margin:0 auto;padding:8px max(4vw,16px) 56px}
+.cs>h2{font-size:clamp(24px,3vw,32px);margin:10px 0 6px}
+.cs .lead{max-width:72ch;margin:0 0 14px;color:var(--mut)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 12px;flex-wrap:wrap}
+.seg button{font:600 15px Lexend,sans-serif;min-height:44px;padding:0 16px;border:0;background:var(--bg);color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--cb);outline-offset:-3px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:15px;margin:0 0 16px}
+.csgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 32px}
+.gen{font-size:15px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow-x:auto;padding-bottom:2px}
+.m{white-space:nowrap}.why,td.m{white-space:normal}
+@media(max-width:600px){.seg{display:flex}.seg button{flex:1 1 100%}}
+.warns{margin-top:20px}.warns h3{font-size:16px;margin:0 0 8px}
+details.warn{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;background:var(--bg)}
+details.warn summary{cursor:pointer;padding:8px 12px;min-height:46px;display:flex;align-items:center;gap:10px;list-style:none;font-weight:700}
+details.warn summary::-webkit-details-marker{display:none}
+details.warn summary::before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--bg);font:700 14px/22px Lexend,sans-serif;text-align:center}
+details.warn summary::after{content:"+";margin-left:auto;padding-left:8px;font:600 20px Lexend,sans-serif;color:var(--mut)}
+details.warn[open] summary::after{content:"−"}
+details.warn summary:focus-visible{outline:2px solid var(--cb);outline-offset:2px}
+.here{flex:none;font:600 12px Lexend,sans-serif;background:var(--acc);color:var(--bg);border-radius:10px;padding:2px 8px;white-space:nowrap}
+details.warn>div{padding:0 14px 12px 44px}
+details.warn .m{font-size:17px}
+.ck{color:var(--kc);font-weight:700;white-space:nowrap}
+.jump{font-size:15px;margin:0 0 10px}.jump a{color:var(--cb)}
+@media(max-width:900px){.csgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.gcol{position:static}}
+@media(max-width:600px){.inputs{grid-template-columns:repeat(4,minmax(0,1fr))}.inputs .wide{grid-column:1/-1}.fig{height:340px}.m{font-size:17px}td:first-child{width:38%}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>One quadratic, three methods</h1>
+<p>Type a quadratic. It is solved by the formula, by completing the square and from the graph, all at once. Fractions like 1/2 and decimals are fine.</p>
+<div class="inputs">
+<div class="wide"><label for="expr">y =</label><input id="expr" type="text" autocomplete="off" spellcheck="false" value="2x^2 - 3x - 5"></div>
+<div><label for="ia"><i class="dot" style="background:var(--ca)"></i>a</label><input id="ia" type="text" autocomplete="off"></div>
+<div><label for="ib"><i class="dot" style="background:var(--cb)"></i>b</label><input id="ib" type="text" autocomplete="off"></div>
+<div><label for="ic"><i class="dot" style="background:var(--cc)"></i>c</label><input id="ic" type="text" autocomplete="off"></div>
+<div><label for="ik">solve = k</label><input id="ik" type="text" autocomplete="off" value="0"></div>
+</div>
+<div class="msg" id="msg" role="status"></div>
+<div class="presets" id="presets"></div>
+</header>
+
+<main>
+<section class="gcol" aria-label="Graph">
+<div class="fig" id="fig"><canvas id="cv" aria-label="Graph of the quadratic"></canvas>
+<div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit graph" style="font-size:13px">fit</button></div></div>
+
+<div class="key"><span><i class="sw" style="background:var(--acc)"></i>curve</span><span><i class="sw" style="background:var(--kc)"></i>y = k</span><span>Drag to move · scroll to zoom</span></div>
+</section>
+
+<section aria-label="Working">
+<p class="solving" id="solving"></p>
+<p class="jump">Only need the completed-square form, with no solving? <a href="#complete">Go to the walkthrough below</a>.</p>
+<div class="legend"><span class="ca">from a</span><span class="cb">from b</span><span class="cc">from c</span><span class="ck">k</span><span>black: combined</span></div>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-f" aria-selected="true" data-p="f">Formula</button>
+<button role="tab" id="t-s" aria-selected="false" data-p="s">Completing the square</button>
+<button role="tab" id="t-g" aria-selected="false" data-p="g">Graphical</button>
+</div>
+<div class="pane" id="pane"></div>
+<div class="card"><h2>Forms of the graph</h2><table><tbody id="feat"></tbody></table>
+<p class="note">These describe the curve y = f(x) as drawn; k only changes the equation being solved.</p></div>
+</section>
+</main>
+<section class="cs" id="complete" aria-labelledby="cs-h">
+<h2 id="cs-h">Expressing in completed-square form</h2>
+<p class="lead">Sometimes you only need to rewrite y = ax² + bx + c as y = a(x − p)² + q, for example to find the turning point, with no equation to solve. Here a is taken out of the x² and x terms only. The walkthrough uses the quadratic you typed at the top, and the colours track where a, b and c go at each step.</p>
+
+<div class="legend"><span class="ca">from a</span><span class="cb">from b</span><span class="cc">from c</span><span>black: a, b and c combined</span></div>
+<div class="csgrid"><div><div id="csSteps"></div><div id="csWarn"></div></div><div class="side" id="csSide"></div></div>
+</section>
+<div aria-hidden="true" style="position:absolute;visibility:hidden"><span id="c-ink" style="color:var(--ink)"></span><span id="c-mut" style="color:var(--mut)"></span><span id="c-grid" style="color:var(--grid)"></span><span id="c-line" style="color:var(--line)"></span><span id="c-acc" style="color:var(--acc)"></span><span id="c-kc" style="color:var(--kc)"></span><span id="c-bg" style="color:var(--bg)"></span></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---------- exact fractions (BigInt) ---------- */
+const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a};
+class F{constructor(n,d=1n){if(d<0n){n=-n;d=-d}const g=gcd(n,d)||1n;this.n=n/g;this.d=d/g}
+add(o){return new F(this.n*o.d+o.n*this.d,this.d*o.d)}sub(o){return this.add(o.neg())}
+mul(o){return new F(this.n*o.n,this.d*o.d)}div(o){return new F(this.n*o.d,this.d*o.n)}
+neg(){return new F(-this.n,this.d)}abs(){return this.n<0n?this.neg():this}
+get s(){return this.n>0n?1:this.n<0n?-1:0}num(){return Number(this.n)/Number(this.d)}
+is(v){return this.d===1n&&this.n===BigInt(v)}}
+const Z=new F(0n),ONE=new F(1n),fi=v=>new F(BigInt(v));
+function num(s){s=s.trim().replace(/[−–]/g,'-');if(!s)return null;const p=s.split('/');if(p.length>2)return null;
+const dec=t=>{const m=t.match(/^([+-]?)(\d*)(?:\.(\d*))?$/);if(!m||(!m[2]&&!m[3]))return null;const fd=m[3]||'';let n=BigInt((m[2]||'0')+fd);if(m[1]==='-')n=-n;return new F(n,10n**BigInt(fd.length))};
+const a=dec(p[0]);if(!a)return null;if(p.length===1)return a;const b=dec(p[1]);if(!b||b.s===0)return null;return a.div(b)}
+function parseExpr(s){s=s.replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/²/g,'^2').replace(/X/g,'x').replace(/\*/g,'').replace(/^y=/,'').replace(/=0$/,'');
+if(!s)return null;const t=s.match(/[+-]?[^+-]+/g);if(!t||t.join('')!==s)return null;const co=[Z,Z,Z];
+for(const term of t){const m=term.match(/^([+-]?)([\d.\/]*)(x(?:\^([012]))?)?$/);if(!m||(!m[2]&&!m[3]))return null;
+let c=m[2]?num(m[2]):ONE;if(!c)return null;if(m[1]==='-')c=c.neg();const p=m[3]?(m[4]!==undefined?+m[4]:1):0;co[p]=co[p].add(c)}
+return{a:co[2],b:co[1],c:co[0]}}
+function sqrtSimp(m){let s=1n,r=m;for(let p=2n;p*p<=r&&p<200000n;p++){const q=p*p;while(r%q===0n){r/=q;s*=p}}return[s,r]}
+/* ---------- HTML maths ---------- */
+const M='−',X='<i>x</i>';
+const ints=n=>(n<0n?M+(-n):''+n);
+const frac=(t,b)=>`<span class="fr"><span>${t}</span><span>${b}</span></span>`;
+const fr=f=>f.d===1n?ints(f.n):(f.n<0n?M:'')+frac((f.n<0n?-f.n:f.n),f.d);
+const par=f=>(f.s<0||f.d!==1n)?`(${fr(f)})`:fr(f);
+const sq=f=>(f.s<0||f.d!==1n)?`(${fr(f)})<sup>2</sup>`:`${fr(f)}<sup>2</sup>`;
+function poly(a,b,c){let s='';for(const[k,v]of[[a,X+'<sup>2</sup>'],[b,X],[c,'']]){if(k.s===0)continue;const ab=k.abs();
+const co=(v&&ab.is(1))?'':fr(ab);s+=s?(k.s<0?' − ':' + '):(k.s<0?M:'');s+=co+v}return s||'0'}
+function polyTxt(a,b,c){let s='';for(const[k,v]of[[a,'x²'],[b,'x'],[c,'']]){if(k.s===0)continue;const ab=k.abs();
+const co=(v&&ab.is(1))?'':ftxt(ab);s+=s?(k.s<0?' - ':' + '):(k.s<0?'-':'');s+=co+v}return s||'0'}
+const ftxt=f=>f.d===1n?''+f.n:f.n+'/'+f.d;
+const lin=r=>r.s===0?X:`(${X} ${r.s>0?M:'+'} ${fr(r.abs())})`;
+const coef=a=>a.is(1)?'':a.is(-1)?M:fr(a);
+const d2=v=>{const t=(Math.abs(v)<0.005?0:v).toFixed(2);return t.replace('-',M)};
+const pt=(x,y)=>`(${fr(x)}, ${fr(y)})`;
+/* P ± sqrt(R), R >= 0 */
+function pm(P,R){const p=P.num();if(R.s===0)return{html:fr(P),vals:[p]};
+const[s,r]=sqrtSimp(R.n*R.d),k=new F(s,R.d),q=k.num()*Math.sqrt(Number(r));
+if(r===1n){const a=P.sub(k),b=P.add(k);return{html:`${fr(a)}&nbsp; or &nbsp;${X} = ${fr(b)}`,vals:[p-q,p+q],rat:[a,b]}}
+const L=P.d/gcd(P.d,k.d)*k.d,A=P.n*(L/P.d),B=k.n*(L/k.d);
+const top=(A===0n?'±':ints(A)+' ± ')+(B===1n?'':B)+`√<span class="ov">${r}</span>`;
+return{html:L===1n?top:frac(top,L),vals:[p-q,p+q]}}
+/* ---------- state ---------- */
+const S={a:fi(2),b:fi(-3),c:fi(-5),k:Z,tab:'f'};let ok=true;
+const presets=[['Two real roots','2x^2 - 3x - 5'],['Repeated root','x^2 - 6x + 9'],['No real roots','x^2 + 2x + 5']];
+$('presets').innerHTML=presets.map((p,i)=>`<button class="chip" data-i="${i}">${p[0]}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('expr').value=presets[+b.dataset.i][1];$('ik').value='0';fromExpr()});
+function syncCoeffs(){$('ia').value=ftxt(S.a);$('ib').value=ftxt(S.b);$('ic').value=ftxt(S.c)}
+function setMsg(t,bad){$('msg').textContent=t;for(const id of['expr','ia','ib','ic','ik'])$(id).classList.remove('err');if(bad)$(bad).classList.add('err')}
+function fromExpr(){const r=parseExpr($('expr').value);if(!r){ok=false;setMsg('Can’t read that. Try a form like 2x^2 - 3x + 1 (use ^ or ² for the square).','expr');return}
+Object.assign(S,r);syncCoeffs();check()}
+function fromCoeffs(e){const v=num(e.target.value);if(!v){ok=false;setMsg('Type a number, fraction (3/4) or decimal.',e.target.id);return}
+S[e.target.id.slice(1)]=v;$('expr').value=polyTxt(S.a,S.b,S.c);check()}
+function check(){const k=num($('ik').value);if(!k){ok=false;setMsg('k must be a number.','ik');return}S.k=k;
+if(S.a.s===0){ok=false;setMsg('a can’t be 0, because then it is a straight line, not a quadratic.','ia');return}
+ok=true;setMsg('');try{localStorage.setItem('q3m',JSON.stringify({e:$('expr').value,k:$('ik').value}))}catch(_){}
+render();fit();draw()}
+$('expr').addEventListener('input',fromExpr);for(const id of['ia','ib','ic'])$(id).addEventListener('input',fromCoeffs);
+$('ik').addEventListener('input',check);
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.p;
+for(const t of document.querySelectorAll('.tabs button'))t.setAttribute('aria-selected',t===b);render()});
+const cur=()=>({a:S.a,b:S.b,c:S.c});
+const tp=(a,b,c)=>{const h=b.neg().div(fi(2).mul(a));return{h,q:c.sub(b.mul(b).div(fi(4).mul(a)))}};
+/* ---------- render working ---------- */
+const step=(n,why,m)=>`<div class="step"><b>${n}</b><div><div class="why">${why}</div><div class="m">${m}</div></div></div>`;
+const openW=new Set();
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.warn'))d.open?openW.add(d.dataset.id):openW.delete(d.dataset.id)},true);
+function warns(list){list=list.filter(Boolean).sort((x,y)=>(y[2]?1:0)-(x[2]?1:0));
+return `<div class="warns"><h3>Common sign errors</h3>${list.map(([id,t,ap,body])=>`<details class="warn" data-id="${id}"${openW.has(id)?' open':''}><summary><span>${t}</span>${ap?'<span class="here">applies here</span>':''}</summary><div>${body}</div></details>`).join('')}</div>`}
+const cpoly=(a,b,c)=>`${st(a,'ca',X2,true)}${st(b,'cb',X)}${st(c,'cc')}`;
+const kk=k=>`<span class="ck">${fr(k)}</span>`;
+function render(){if(!ok)return;const{a,b,c}=cur(),k=S.k,A=a,B=b,C=c.sub(k);
+const D=B.mul(B).sub(fi(4).mul(A).mul(C)),P=B.neg().div(fi(2).mul(A)),R=D.div(fi(4).mul(A).mul(A)),sol=D.s>=0?pm(P,R):null;
+$('solving').innerHTML=`Solving &nbsp;${cpoly(a,b,c)} = ${kk(k)}`;
+const zero=k.s===0?'':step('0',`Subtract ${kk(k)} from both sides so one side is 0. The constant becomes <span class="cc">${fr(c)} − ${par(k)} = ${fr(C)}</span>.`,`${cpoly(A,B,C)} = 0`);
+const ansH=sol?`<div class="ans m">${X} = ${sol.html}<div class="why" style="margin-top:4px">${sol.vals.length===1?'One repeated root':'Two roots'}: ${X} ≈ ${sol.vals.map(d2).join(' &nbsp;or&nbsp; ')} (2 d.p.)</div></div>`:'';
+let h='',W;
+if(S.tab==='f'){
+const nb=M+`<span class="cb">${B.s<0||B.d!==1n?`(${fr(B)})`:fr(B)}</span>`,B2=B.mul(B),m4=fi(-4).mul(A).mul(C);
+h=zero+step(1,`Read off a, b and c from ${cpoly(A,B,C)} = 0:`,`<span class="ca">a = ${fr(A)}</span>, &nbsp; <span class="cb">b = ${fr(B)}</span>, &nbsp; <span class="cc">c = ${fr(C)}</span>`)
++step(2,'Write the formula:',`${X} = ${frac(`${M}<span class="cb">b</span> ± √<span class="ov"><span class="cb">b</span><sup>2</sup> − 4<span class="ca">a</span><span class="cc">c</span></span>`,'2<span class="ca">a</span>')}`)
++step(3,'Substitute, keeping negatives in brackets:',`${X} = ${frac(`${nb} ± √<span class="ov"><span class="cb">${sq(B)}</span> − 4<span class="ca">(${fr(A)})</span><span class="cc">(${fr(C)})</span></span>`,`2<span class="ca">(${fr(A)})</span>`)}`)
++step(4,'Work out the discriminant b² − 4ac:',`${fr(B2)} ${m4.s<0?'−':'+'} ${fr(m4.abs())} = ${fr(D)} &nbsp;${D.s>0?'&gt; 0':D.s<0?'&lt; 0':'= 0'}`)
++(D.s<0?`<div class="ans none">The square root of a negative number is not real, so there are <b>no real roots</b>.</div>`
+:step(5,D.s===0?'The ± part is 0, so both roots are the same:':'Simplify:',`${X} = ${sol.html}`)+ansH);
+W=[k.s!==0&&['f0','Make one side 0 before reading off c',true,`The formula is for ax² + bx + c = 0. Here the equation equals ${kk(k)}, so c is <span class="cc">${fr(c)} − ${par(k)} = ${fr(C)}</span>, not ${fr(c)}.`],
+['f1','−b when b is negative',B.s<0,B.s<0?`−b means “change the sign of b”. Here −b = −(${fr(B)}) = <b>${fr(B.neg())}</b>, not ${fr(B)}.`:`−b means “change the sign of b”. For example, if b = −4, then −b = −(−4) = 4.`],
+['f2','Squaring a negative b',B.s<0,`b² is never negative. ${B.s<0?`Here (${fr(B)})² = <b>${fr(B2)}</b>.`:'For example, (−4)² = 16.'} On a calculator, type the brackets: (−4)² gives 16, but −4² gives −16.`],
+['f3','The −4ac term',A.s<0||C.s<0,`Work out −4 × a × c as one signed number. Here −4 × ${par(A)} × ${par(C)} = <b>${fr(m4)}</b>, so b² − 4ac = ${fr(B2)} ${m4.s<0?'−':'+'} ${fr(m4.abs())}. Two negatives multiply to give a positive.`],
+['f4','Dividing by 2a',A.s<0,`2a divides the whole top line, −b ± √(b² − 4ac), not just the square root. Here 2a = ${fr(fi(2).mul(A))}${A.s<0?', which is negative, so the sign of every term on top changes when you divide':''}.`]]}
+else if(S.tab==='s'){
+const b1=B.div(A),c1=C.div(A),hh=b1.div(fi(2)),m=c1.neg(),sqT=hh.s===0?X2:`(${X}${st(hh,'cb')})<sup>2</sup>`,sqh=sp('cb',(hh.s<0||hh.d!==1n)?`(${fr(hh)})`:fr(hh))+'<sup>2</sup>';
+let n=1;h=k.s!==0?zero:step(n++,'Start with:',`${cpoly(A,B,C)} = 0`);
+if(!A.is(1))h+=step(n++,`Divide every term by <span class="ca">a = ${fr(A)}</span>, so ${X}<sup>2</sup> has coefficient 1:`,`${X2}${st(b1,'cb',X)}${st(c1,'cc')} = 0`);
+h+=step(n++,'Move the constant to the right. Its sign changes:',`${X2}${st(b1,'cb',X)} = ${sp('cc',fr(m))}`);
+if(hh.s!==0)h+=step(n++,`Add (half the ${X}-coefficient)<sup>2</sup> = ${sqh} to both sides:`,`${X2}${st(b1,'cb',X)} + ${sqh} = ${sp('cc',fr(m))} + ${sqh}`);
+h+=step(n++,'The left side is now a perfect square:',`${sqT} = ${fr(R)}`);
+if(R.s<0)h+=`<div class="ans none">A square can never be negative, so there are <b>no real roots</b>.</div>`;
+else{const lhs=hh.s===0?X:`${X}${st(hh,'cb')}`;
+h+=step(n++,R.s===0?'Square root of both sides:':'Square root of both sides (remember ±):',`${lhs} = ${R.s===0?'0':`±√<span class="ov">${fr(R)}</span>`}`)
++step(n++,`Make x the subject: move ${sp('cb',fr(hh))} across, so it changes sign.`,`${X} = ${sol.html}`)+ansH}
+W=[!A.is(1)&&['s1','Dividing by a negative a',A.s<0,A.s<0?`Dividing by ${fr(A)} changes the sign of every term: ${cpoly(A,B,C)} = 0 becomes ${X2}${st(b1,'cb',X)}${st(c1,'cc')} = 0.`:`Every term is divided by a. If a were negative, every sign would flip: −x² + 2x + 3 = 0 becomes x² − 2x − 3 = 0.`],
+c1.s!==0&&['s2','Moving the constant across',true,`A term changes sign when it moves to the other side of =. Here ${sp('cc',fr(c1))} on the left becomes ${sp('cc',fr(m))} on the right.`],
+hh.s!==0&&['s3','Halving and squaring a negative coefficient',hh.s<0,hh.s<0?`Half of ${fr(b1)} is <b>${fr(hh)}</b>, so keep the minus. Its square (${fr(hh)})² = ${fr(hh.mul(hh))} is positive.`:`Half of a negative coefficient stays negative, but its square is positive. For example, half of −6 is −3, and (−3)² = 9.`],
+['s4','Forgetting the ±',R.s>0,`Square-rooting gives two answers. If (x + 1)² = 9, then x + 1 = 3 <b>or</b> x + 1 = −3. Leaving out the ± loses a root.`],
+hh.s!==0&&['s5','The sign inside the bracket',true,`${sqT} = 0 when ${X} = ${fr(hh.neg())}. The number in the bracket has the opposite sign to the value of x.`]]}
+else{const ks=k.s===0?`the <i>x</i>-axis (y = 0)`:`the line y = ${kk(k)}`;
+h=step(1,'Draw the curve:',`y = ${cpoly(a,b,c)}`)+step(2,'Draw the line:',`y = ${kk(k)}`)
++step(3,`The solutions are the <i>x</i>-coordinates where the curve meets ${ks}.`,sol?`${sol.vals.length} meeting point${sol.vals.length>1?'s':''}: ${X} ≈ ${sol.vals.map(v=>(Math.abs(v)<0.05?0:v).toFixed(1).replace('-',M)).join(' &nbsp;and&nbsp; ')}`:'They do not meet.')
++(sol?`<div class="ans">Reading to 1 d.p. from the graph agrees with the formula answer ${X} ≈ ${sol.vals.map(d2).join(' or ')}. ${sol.vals.length===1?'The line just touches the curve at its turning point, so there is one repeated root.':''}</div>`
+:`<div class="ans none">The line does not meet the curve, so there are <b>no real solutions</b>. This matches b² − 4ac &lt; 0 in the formula.</div>`)
++`<p class="note">Changing k slides the orange line up and down. You solve a different equation each time, using the same curve.</p>`;
+const neg=sol?sol.vals.find(v=>v<-0.05):undefined;
+W=[['g1',k.s===0?'Reading the x-values, not the y-values':'Using the line y = k, not the x-axis',k.s!==0,k.s===0?'The solutions are the x-coordinates of the points where the curve crosses the x-axis. Read down to the x-axis, not across to the y-axis.':`To solve ${cpoly(a,b,c)} = ${kk(k)}, read where the curve meets y = ${kk(k)}. The points where it crosses the x-axis solve a different equation.`],
+['g2','Reading negative values',neg!==undefined,neg!==undefined?`x ≈ ${neg.toFixed(1).replace('-',M)} lies between ${M}${Math.floor(-neg)} and ${M}${Math.ceil(-neg)}. Count the small squares to the left of ${M}${Math.floor(-neg)}, moving away from 0. Reading from the wrong gridline is a common slip.`:'Negative values increase to the left. Between −1 and −2, a point 3 small squares to the left of −1 is −1.3 (when each small square is 0.1), not −1.7.'],
+['g3','Check the scale first',false,'Before reading, work out what one small square is worth on each axis. The two axes often have different scales.']]}
+$('pane').innerHTML=h+warns(W);
+/* features */
+const{h:th,q:tq}=tp(a,b,c),D0=b.mul(b).sub(fi(4).mul(a).mul(c)),P0=b.neg().div(fi(2).mul(a)),R0=D0.div(fi(4).mul(a).mul(a)),r0=D0.s>=0?pm(P0,R0):null;
+const vf=th.s===0?`${coef(a)}${X}<sup>2</sup>`:`${coef(a)}${lin(th)}<sup>2</sup>`;
+let fact;if(!r0)fact='None: the curve does not cross the <i>x</i>-axis.';
+else if(r0.vals.length===1)fact=`y = ${coef(a)}${lin(th)}<sup>2</sup>`;
+else if(r0.rat){const[u,v]=r0.rat;fact=`y = ${coef(a)}${lin(u)}${lin(v)}`}
+else fact='Roots are irrational, so it does not factorise with whole numbers or fractions.';
+$('feat').innerHTML=[['General form',`y = ${poly(a,b,c)}`],['Completed-square form',`y = ${vf}${tq.s===0?'':` ${tq.s>0?'+':M} ${fr(tq.abs())}`}`],['Factorised form',fact],
+[`Turning point (${a.s>0?'minimum':'maximum'})`,pt(th,tq)],['Line of symmetry',`${X} = ${fr(th)}`],['<i>y</i>-intercept',pt(Z,c)],
+['<i>x</i>-intercepts',r0?(r0.vals.length===1?`(${fr(th)}, 0), touching`:r0.vals.map(v=>`(${d2(v)}, 0)`).join(', ')):'None']]
+.map(r=>`<tr><td>${r[0]}</td><td class="m">${r[1]}</td></tr>`).join('');
+renderCS()}
+
+/* ---------- completed-square walkthrough ---------- */
+
+const sp=(c,h)=>h?`<span class="${c}">${h}</span>`:'';
+const X2=X+'<sup>2</sup>';
+function st(f,c,v='',first=false){if(f.s===0)return'';const ab=f.abs(),n=(v&&ab.is(1))?'':fr(ab);
+if(first)return sp(c,(f.s<0?M:'')+n)+v;return ' '+sp(c,(f.s<0?M:'+')+(n?'&nbsp;'+n:''))+v}
+const A_='<span class="ca">a</span>',B_='<span class="cb">b</span>',C_='<span class="cc">c</span>';
+const stepG=(n,why,m,gen)=>`<div class="step"><b>${n}</b><div><div class="why">${why}</div><div class="m">${m}</div>${gen?`<div class="gen">In general: &nbsp;${gen}</div>`:''}</div></div>`;
+function renderCS(){if(!ok)return;const{a,b,c}=S,one=a.is(1);
+const aF=one?'':a.is(-1)?sp('ca',M):sp('ca',fr(a)),br=t=>one?t:`${aF}[${t}]`;
+const b1=b.div(a),c1=c.div(a),H=b1.div(fi(2)),H2=H.mul(H),K=c1.sub(H2),q=c.sub(b.mul(b).div(fi(4).mul(a))),p=H.neg();
+const sqH=sp('cb',(H.s<0||H.d!==1n)?`(${fr(H)})`:fr(H))+'<sup>2</sup>';
+const sqx=`(${X}${st(H,'cb')})<sup>2</sup>`;
+const qt=q.s===0?'':(q.s<0?' − ':' + ')+fr(q.abs());
+const ga=one?'':A_,gb=one?B_:frac(B_,A_),gc=one?C_:frac(C_,A_),gh=one?frac(B_,'2'):frac(B_,'2'+A_),gbr=t=>one?t:`${A_}[${t}]`;
+let h=stepG(1,`Start with y = ax² + bx + c and spot <span class="ca">a = ${fr(a)}</span>, <span class="cb">b = ${fr(b)}</span> and <span class="cc">c = ${fr(c)}</span>.`,
+`y = ${st(a,'ca',X2,true)}${st(b,'cb',X)}${st(c,'cc')}`);
+const ma=a.s>0?'minimum':'maximum';
+let side;
+if(b.s===0){h+=`<div class="ans m">b = 0, so there is no ${X}-term to complete. The expression is already in completed-square form: y = ${aF}${X2}${qt}</div>`;
+side=`<div class="ans"><div class="why">Turning point</div><div class="m">(0, ${fr(c)}), the ${ma} point</div></div>`}
+else{let n=2;
+{const aH2=a.mul(H2);
+if(!one)h+=stepG(n++,`Take out <span class="ca">a = ${fr(a)}</span> from the ${X}<sup>2</sup> and ${X} terms only. <span class="cc">c</span> stays outside the bracket, unchanged.`,
+`y = ${aF}[${X2}${st(b1,'cb',X)}]${st(c,'cc')}`,`y = ${A_}[${X2} + ${gb}${X}] + ${C_}`);
+h+=stepG(n++,`Halve the ${X}-coefficient${one?'':' inside the bracket'}: ½ × ${sp('cb',fr(b1))} = ${sp('cb',fr(H))}. Add its square and subtract it again${one?'':' inside the bracket'}.`,
+`y = ${br(`${X2}${st(b1,'cb',X)} + ${sqH} − ${sqH}`)}${st(c,'cc')}`,`y = ${gbr(`${X2} + ${gb}${X} + (${gh})<sup>2</sup> − (${gh})<sup>2</sup>`)} + ${C_}`);
+h+=stepG(n++,`The first three terms form a perfect square: ${X2}${st(b1,'cb',X)} + ${sqH} = ${sqx}.`,
+`y = ${br(`${sqx} − ${sp('cb',fr(H2))}`)}${st(c,'cc')}`,`y = ${gbr(`(${X} + ${gh})<sup>2</sup> − (${gh})<sup>2</sup>`)} + ${C_}`);
+if(!one)h+=stepG(n++,`Multiply <span class="ca">${fr(a)}</span> into the −${fr(H2)} to remove the square bracket: ${fr(a)} × (−${fr(H2)}) = ${fr(aH2.neg())}.`,
+`y = ${aF}${sqx}${st(aH2.neg(),'cb')}${st(c,'cc')}`,`y = ${A_}(${X} + ${gh})<sup>2</sup> − ${frac(B_+'<sup>2</sup>','4'+A_)} + ${C_}`);
+h+=stepG(n++,'Combine the constants.',`y = ${aF}${sqx}${qt}`);
+if(one)h+='<p class="note">When a = 1 there is nothing to take out, so there is no bracket.</p>'}
+const pf=p.s===0?X2:`(${X} ${p.s>0?M:'+'} ${fr(p.abs())})<sup>2</sup>`;
+side=`<div class="ans"><div class="why">Completed-square form</div><div class="m" style="font-size:21px">y = ${aF}${sqx}${qt}</div>
+<div class="why" style="margin-top:8px">Compare with y = a(${X} − p)<sup>2</sup> + q: &nbsp;<span class="ca">a = ${fr(a)}</span>, p = ${fr(p)}, q = ${fr(q)}</div></div>
+<div class="card" style="margin-top:14px"><h2 style="font-size:17px">What it tells you</h2>
+<p style="margin:0 0 8px">Turning point: <b>${pt(p,q)}</b>, a ${ma} point because a ${a.s>0?'&gt;':'&lt;'} 0.</p>
+<p style="margin:0 0 8px">The ${ma} value of y is ${fr(q)}, when ${X} = ${fr(p)}, because ${pf} is never negative.</p>
+<p style="margin:0">Line of symmetry: ${X} = ${fr(p)}.</p></div>
+<div class="card" style="margin-top:14px"><h2 style="font-size:17px">Check by expanding</h2>
+<div class="m">${aF}${sqx}${qt}</div><div class="m">= ${aF}(${X2}${st(b1,'cb',X)}${st(H2,'cb')})${qt}</div><div class="m">= ${poly(a,b,c)} ✓</div></div>`}
+const b1w=b.div(a),Hw=b1w.div(fi(2)),H2w=Hw.mul(Hw),aH=a.mul(H2w).neg(),pw=Hw.neg();
+$('csWarn').innerHTML=b.s===0?'':warns([!one&&['c1','Taking out a negative a',a.s<0,a.s<0?`Dividing by ${fr(a)} flips the sign of the ${X}-term inside the bracket: ${sp('cb',fr(b))}${X} becomes ${sp('cb',fr(b1w))}${X}.`:`Dividing by a negative a flips the sign of the x-term. For example, −x² + 4x = −[x² − 4x].`],
+!one&&['c2','Leave c outside and unchanged',true,`Only the ${X}² and ${X} terms are divided by a. Here c stays as ${sp('cc',fr(c))}.`],
+['c3','Squaring a negative half',Hw.s<0,Hw.s<0?`(${fr(Hw)})² = <b>${fr(H2w)}</b>, which is positive.`:'The square is always positive. For example, (−3)² = 9, not −9.'],
+!one&&['c4','Multiplying a back in',a.s<0,`When the square bracket is removed, a multiplies the −(half)² as well: ${sp('ca',fr(a))} × (−${fr(H2w)}) = <b>${fr(aH)}</b>${a.s<0?', which is positive because a is negative':''}. A common slip is to write −${fr(H2w)} and forget a.`],
+['c5','Reading the turning point',true,`In y = a(x − p)² + q, the turning point is (p, q). Here the bracket is (${X}${st(Hw,'cb')}), so p = <b>${fr(pw)}</b>, not ${fr(Hw)}.`]]);
+$('csSteps').innerHTML=h;$('csSide').innerHTML=side}
+/* ---------- graph ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');let V={x0:-5,x1:5,y0:-5,y1:5};
+const col=id=>getComputedStyle($(id)).color;
+function roots(a,b,c,k){const A=a.num(),B=b.num(),C=c.num()-k,D=B*B-4*A*C;if(D<-1e-12)return[];if(Math.abs(D)<1e-12)return[-B/(2*A)];const s=Math.sqrt(D);return[(-B-s)/(2*A),(-B+s)/(2*A)]}
+function fit(){if(!ok)return;const{a,b,c}=cur(),k=S.k.num(),T=tp(a,b,c),pts=[[T.h.num(),T.q.num()],[0,c.num()]];
+roots(a,b,c,0).forEach(x=>pts.push([x,0]));roots(a,b,c,k).forEach(x=>pts.push([x,k]));
+let xs=pts.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs),pad=Math.max(1.5,(x1-x0)*.3);x0-=pad;x1+=pad;
+if(x1-x0<8){const m=(x0+x1)/2;x0=m-4;x1=m+4}
+let ys=pts.map(p=>p[1]).concat([0,k]),y0=Math.min(...ys),y1=Math.max(...ys),sp=Math.max(y1-y0,4);
+y0-=sp*.25;y1+=sp*.25;if(a.s>0)y1+=sp*.3;else y0-=sp*.3;V={x0,x1,y0,y1}}
+function nice(span,px){const raw=span/Math.max(px/70,1),p=10**Math.floor(Math.log10(raw));for(const m of[1,2,5,10])if(m*p>=raw)return m*p}
+function draw(){const W=fig.clientWidth,H=fig.clientHeight,r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);
+const C={ink:col('c-ink'),mut:col('c-mut'),grid:col('c-grid'),line:col('c-line'),acc:col('c-acc'),kc:col('c-kc'),bg:col('c-bg')};
+ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);const px=x=>(x-V.x0)/(V.x1-V.x0)*W,py=y=>H-(y-V.y0)/(V.y1-V.y0)*H;
+const sx=nice(V.x1-V.x0,W),sy=nice(V.y1-V.y0,H);ctx.lineWidth=1;
+for(const[st,minor]of[[sx/5,1],[sx,0]]){ctx.strokeStyle=minor?C.grid:C.line;ctx.beginPath();for(let x=Math.ceil(V.x0/st)*st;x<=V.x1;x+=st){const X=Math.round(px(x))+.5;ctx.moveTo(X,0);ctx.lineTo(X,H)}ctx.stroke()}
+for(const[st,minor]of[[sy/5,1],[sy,0]]){ctx.strokeStyle=minor?C.grid:C.line;ctx.beginPath();for(let y=Math.ceil(V.y0/st)*st;y<=V.y1;y+=st){const Y=Math.round(py(y))+.5;ctx.moveTo(0,Y);ctx.lineTo(W,Y)}ctx.stroke()}
+const ax=Math.min(Math.max(py(0),0),H),ay=Math.min(Math.max(px(0),0),W);ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,ax);ctx.lineTo(W,ax);ctx.moveTo(ay,0);ctx.lineTo(ay,H);ctx.stroke();
+ctx.fillStyle=C.mut;ctx.font='13px "Atkinson Hyperlegible",sans-serif';const lab=(v,st)=>{const d=Math.max(0,-Math.floor(Math.log10(st)));return(+v.toFixed(d)).toString().replace('-',M)};
+ctx.textAlign='center';ctx.textBaseline='top';for(let x=Math.ceil(V.x0/sx)*sx;x<=V.x1;x+=sx){if(Math.abs(x)<sx/2)continue;ctx.fillText(lab(x,sx),px(x),Math.min(ax+4,H-18))}
+ctx.textAlign='right';ctx.textBaseline='middle';for(let y=Math.ceil(V.y0/sy)*sy;y<=V.y1;y+=sy){if(Math.abs(y)<sy/2)continue;ctx.fillText(lab(y,sy),Math.max(ay-5,30),py(y))}
+ctx.font='italic 16px "STIX Two Text",serif';ctx.fillStyle=C.ink;ctx.textAlign='right';ctx.fillText('x',W-8,ax-12);ctx.textAlign='left';ctx.fillText('y',ay+7,12);
+if(!ok)return;const{a,b,c}=cur(),k=S.k.num();
+const curve=(A,B,Cc,stroke,w,dash)=>{ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.beginPath();for(let i=0;i<=W;i+=2){const x=V.x0+i/W*(V.x1-V.x0),y=A*x*x+B*x+Cc,Y=Math.max(-1e4,Math.min(1e4,py(y)));i?ctx.lineTo(i,Y):ctx.moveTo(i,Y)}ctx.stroke();ctx.setLineDash([])};
+const T=tp(a,b,c),h=T.h.num(),q=T.q.num();ctx.strokeStyle=C.mut;ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(px(h),0);ctx.lineTo(px(h),H);ctx.stroke();ctx.setLineDash([]);
+if(k!==0){ctx.strokeStyle=C.kc;ctx.lineWidth=2;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo(0,py(k));ctx.lineTo(W,py(k));ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle=C.kc;ctx.font='600 13px Lexend,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText('y = '+lab(k,0.01),8,py(k)-4)}
+curve(a.num(),b.num(),c.num(),C.acc,3,[]);
+const label=(x,y,t,cl,dy)=>{ctx.font='600 13px Lexend,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle=C.bg;ctx.strokeText(t,x,y+dy);ctx.fillStyle=cl;ctx.fillText(t,x,y+dy)};
+const dot=(x,y,cl,fill)=>{ctx.beginPath();ctx.arc(x,y,5.5,0,7);ctx.lineWidth=2.5;ctx.strokeStyle=cl;ctx.fillStyle=fill?cl:C.bg;ctx.fill();ctx.stroke()};
+const f=v=>(Math.abs(v)<0.005?0:v).toFixed(2).replace(/\.?0+$/,'').replace('-',M);
+const up=a.s>0;dot(px(h),py(q),C.ink,false);label(px(h),py(q),`(${f(h)}, ${f(q)})`,C.ink,up?20:-20);
+const rs=roots(a,b,c,k);rs.forEach((x,i)=>{dot(px(x),py(k),k?C.kc:C.acc,true);label(px(x),py(k),'x ≈ '+f(x),k?C.kc:C.acc,(up?-1:1)*(i%2?-18:18)*(rs.length===1?-1:1))});
+if(Math.abs(px(0)-px(h))>40){dot(px(0),py(c.num()),C.mut,true)}}
+new ResizeObserver(draw).observe(fig);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+const zoom=(s,cx=.5,cy=.5)=>{const X=V.x0+(V.x1-V.x0)*cx,Y=V.y0+(V.y1-V.y0)*cy;V={x0:X+(V.x0-X)*s,x1:X+(V.x1-X)*s,y0:Y+(V.y0-Y)*s,y1:Y+(V.y1-Y)*s};draw()};
+$('zin').onclick=()=>zoom(.7);$('zout').onclick=()=>zoom(1/.7);$('zfit').onclick=()=>{fit();draw()};
+fig.addEventListener('wheel',e=>{e.preventDefault();const b=fig.getBoundingClientRect();zoom(e.deltaY<0?.85:1/.85,(e.clientX-b.left)/b.width,1-(e.clientY-b.top)/b.height)},{passive:false});
+let drag=null;fig.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,v:{...V}};fig.setPointerCapture(e.pointerId)});
+fig.addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x)/fig.clientWidth*(drag.v.x1-drag.v.x0),dy=(e.clientY-drag.y)/fig.clientHeight*(drag.v.y1-drag.v.y0);
+V={x0:drag.v.x0-dx,x1:drag.v.x1-dx,y0:drag.v.y0+dy,y1:drag.v.y1+dy};draw()});
+const end=()=>drag=null;fig.addEventListener('pointerup',end);fig.addEventListener('pointercancel',end);
+
+fromExpr()}
+</script>
+</body>
+</html>

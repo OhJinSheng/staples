@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forces and Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, classroom-ready lab bench; precise, unfussy
+   IDEA: a physics workbook page where one situation is shown three ways
+   PICTURE: free body diagram, worked steps and a dot trail, side by side and live
+   COLOUR and TYPE: white ground; each physical quantity owns one colour in every panel; Space Grotesk + Inter
+   LAYOUT: setup on top, three representation panels below; stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#151a22,#e8ebf0);--mute:light-dark(#5b6472,#9aa4b2);
+--panel:light-dark(#f5f6f8,#151b23);--line:light-dark(#d9dde3,#2b333e);--card:light-dark(#ffffff,#0f141b);
+--f1:light-dark(#1d4ed8,#7ea6ff);--f2:light-dark(#c2410c,#ff9a5c);--f3:light-dark(#7e22ce,#c99bff);
+--fn:light-dark(#be123c,#ff6f8f);--m:light-dark(#475569,#a9b6c8);--a:light-dark(#0f766e,#43d3c0);
+--v:light-dark(#a16207,#f2c14e);--s:light-dark(#1f2937,#e5e7eb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,42px);text-wrap:balance}
+h2{font-size:20px}
+.lead{color:var(--mute);max-width:68ch;margin:8px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--ink);font:600 15px Inter,sans-serif;padding:10px 16px;border-radius:9px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:16px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:16px;margin-bottom:10px}
+.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.field>span{width:7.5em;font-weight:600}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--f1);outline-offset:2px}
+.num{display:inline-flex;align-items:center;gap:6px}.num input{width:6.5em}
+.frow{display:grid;grid-template-columns:14px minmax(0,1.3fr) auto minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.sw{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.frow .fname{border-left:4px solid var(--c);width:100%}
+.frow select{width:100%}
+.rm,.add,.ctl button{font:600 15px Inter,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 14px}
+.rm{padding:0;width:44px}
+.add:disabled{opacity:.45;cursor:default}
+.empty{color:var(--mute);margin:4px 0 10px}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);margin-top:8px}
+.phys{grid-column:1/-1}
+.v .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.95fr)}.v .phys{grid-column:auto}
+.panel{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.panel h2{margin-bottom:4px}.sub{color:var(--mute);font-size:14px;margin:0 0 8px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#physfig{min-height:230px}.v #physfig{min-height:540px}
+svg text{font:12.5px Inter,sans-serif}
+.q{color:var(--c);font-weight:600;white-space:nowrap}
+.steps{margin:0;padding-left:1.3em}.steps li{margin-bottom:14px}.steps li::marker{font-weight:700}
+.steps p{margin:4px 0}.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin:3px 0;line-height:1.5}
+.note{background:var(--panel);border-radius:8px;padding:8px 10px;margin-top:6px}
+.scroll{overflow-x:auto}
+.vt{border-collapse:collapse;font-size:14px;margin-top:6px}
+.vt th,.vt td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.vt th{text-align:left;font-weight:600}
+.vt td.v{color:var(--v);font-weight:600}
+.vt .cur{background:var(--panel);outline:2px solid var(--s);outline-offset:-2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 8px}
+.tnow{font:700 18px "Space Grotesk",sans-serif;min-width:5.5em}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0}
+@media(max-width:1000px){.v .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.v .phys{grid-column:1/-1}}
+@media(max-width:720px){.setup,.grid,.v .grid{grid-template-columns:minmax(0,1fr)}.frow{grid-template-columns:14px minmax(0,1fr) minmax(0,1fr) 44px}.frow .fname{grid-column:2/4}.frow .num{grid-column:2;grid-row:2}.frow select{grid-column:3;grid-row:2}.frow .rm{grid-row:1;grid-column:4}.num input{width:5em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band" id="app">
+  <div class="top">
+    <div>
+      <h1>Forces help us understand motion</h1>
+      <p class="lead">Add up to three forces on an object. See the same situation as a free body diagram, as worked calculations, and as the dots it leaves every second for 10 s.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Motion mode">
+      <button id="mv" aria-pressed="true">Vertical motion</button>
+      <button id="mh" aria-pressed="false">Horizontal motion</button>
+    </div>
+  </div>
+
+  <div class="setup">
+    <div class="card">
+      <h3>Object</h3>
+      <label class="field"><span style="color:var(--m)">Mass, m</span><span class="num"><input id="mass" type="number" min="0" step="any" inputmode="decimal" value="1" aria-label="Mass in kilograms"> kg</span></label>
+      <div class="field"><span style="color:var(--v)">Initial velocity, u</span>
+        <span class="num"><input id="umag" type="number" min="0" step="any" inputmode="decimal" value="0" aria-label="Initial speed in metres per second"> m/s</span>
+        <select id="udir" aria-label="Direction of initial velocity"></select>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Forces on the object (up to 3)</h3>
+      <div id="forces"></div>
+      <button class="add" id="add">+ Add a force</button>
+    </div>
+  </div>
+
+  <div class="key" id="key" aria-label="Colour key"></div>
+</div>
+
+<div class="band" id="reps" style="padding-top:0">
+  <div class="grid">
+    <section class="panel">
+      <h2>Pictorial representation</h2>
+      <p class="sub">Free body diagram. Arrow lengths are drawn to scale.</p>
+      <label class="chk"><input type="checkbox" id="shownet" checked> Show resultant force (dashed)</label>
+      <div class="fig"><svg id="fbd" role="img" aria-label="Free body diagram"></svg></div>
+    </section>
+    <section class="panel">
+      <h2>Mathematical representation</h2>
+      <p class="sub">Resultant force, acceleration and velocity, step by step.</p>
+      <div id="math"></div>
+    </section>
+    <section class="panel phys">
+      <h2>Physical representation</h2>
+      <p class="sub" id="physsub">Position of the object every 1 s, from t = 0 to 10 s.</p>
+      <div class="ctl">
+        <span class="tnow" id="tnow">t = 10 s</span>
+        <button id="t0">Reset</button>
+        <button id="tb" aria-label="Back one second">◀ 1 s</button>
+        <button id="play">Play</button>
+        <button id="tf" aria-label="Forward one second">1 s ▶</button>
+        <button id="tall">Show all</button>
+        <label class="chk"><input type="checkbox" id="lab"> Label times and positions</label>
+      </div>
+      <div class="fig" id="physfig"><svg id="phys" role="img" aria-label="Dots showing the position of the object each second"></svg></div>
+      <p class="sub" id="turnnote"></p>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={mode:'v',m:'1',uMag:'0',uDir:1,forces:[{name:'',mag:'5',dir:-1},{name:'',mag:'3',dir:1}],t:10,labels:false,net:true,timer:null};
+const W={v:{'1':'down','-1':'up'},h:{'1':'right','-1':'left'}};
+const FULL={v:{'1':'downwards','-1':'upwards'},h:{'1':'to the right','-1':'to the left'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=x=>{const r=Math.round(x*100)/100;return Math.abs(r)<1e-9?0:r};
+const fmt=x=>{const r=rnd(x);return r<0?'−'+Math.abs(r):String(r)};
+const sg=x=>{const r=rnd(x);return r>0?'+'+r:r<0?'−'+Math.abs(r):'0'};
+const nm=(f,i)=>f.name.trim()||'F'+(i+1);
+const mag=f=>Math.max(0,parseFloat(f.mag)||0);
+const col=i=>`var(--f${i+1})`;
+const sgn=x=>x>0?1:x<0?-1:0;
+
+function calc(){
+  const m=parseFloat(S.m), ok=m>0&&isFinite(m);
+  const Fn=Math.round(S.forces.reduce((s,f)=>s+f.dir*mag(f),0)*1e6)/1e6;
+  const a=ok?Fn/m:0, u=S.uDir*Math.max(0,parseFloat(S.uMag)||0);
+  const ts=[0,1,2,3,4,5,6,7,8,9,10];
+  const v=ts.map(t=>u+a*t), s=ts.map(t=>u*t+0.5*a*t*t);
+  const tTurn=(a!==0&&u!==0&&sgn(a)!==sgn(u))?-u/a:null;
+  return {ok,m,Fn,a,u,ts,v,s,tTurn};
+}
+
+function rows(){
+  $('forces').innerHTML=S.forces.length?S.forces.map((f,i)=>`<div class="frow" data-i="${i}" style="--c:${col(i)}">
+    <span class="sw"></span>
+    <input class="fname" aria-label="Name of force ${i+1}" placeholder="F${i+1}" value="${esc(f.name)}" maxlength="18">
+    <label class="num"><input class="fmag" type="number" min="0" step="any" inputmode="decimal" aria-label="Magnitude of force ${i+1} in newtons" value="${esc(f.mag)}"> N</label>
+    <select class="fdir" aria-label="Direction of force ${i+1}">${(S.mode==='v'?['-1','1']:['1','-1']).map(d=>`<option value="${d}"${f.dir==d?' selected':''}>${W[S.mode][d]}</option>`).join('')}</select>
+    <button class="rm" aria-label="Remove force ${i+1}">✕</button></div>`).join(''):'<p class="empty">No forces yet. Add one to begin.</p>';
+  $('add').disabled=S.forces.length>=3;
+  $('udir').innerHTML=(S.mode==='v'?['-1','1']:['1','-1']).map(d=>`<option value="${d}"${S.uDir==d?' selected':''}>${W[S.mode][d]}</option>`).join('');
+}
+
+function key(){
+  const k=S.forces.map((f,i)=>`<span style="--c:${col(i)}"><i></i>${esc(nm(f,i))}</span>`);
+  k.push(`<span style="--c:var(--fn)"><i></i>Resultant force, F<sub>net</sub></span>`,`<span style="--c:var(--m)"><i></i>Mass, m</span>`,`<span style="--c:var(--a)"><i></i>Acceleration, a</span>`,`<span style="--c:var(--v)"><i></i>Velocity, u and v</span>`,`<span style="--c:var(--s)"><i></i>Time and position</span>`);
+  $('key').innerHTML=k.join('');
+}
+
+function mathHTML(c){
+  const P=W[S.mode]['1'],N=W[S.mode]['-1'],F=FULL[S.mode];
+  const q=(v,t)=>`<span class="q" style="--c:${v}">${t}</span>`;
+  const FN=t=>q('var(--fn)',t), A=t=>q('var(--a)',t), V=t=>q('var(--v)',t), M=t=>q('var(--m)',t);
+  let h=`<ol class="steps"><li><b>Sign convention</b><p>Take <b>${P}</b> as positive (+) and <b>${N}</b> as negative (−).</p></li>`;
+  h+='<li><b>Resultant force</b>';
+  if(!S.forces.length) h+=`<p class="eq">${FN('F<sub>net</sub> = 0 N')}</p><p class="note">No forces act on the object.</p>`;
+  else{
+    h+=`<p class="eq">${FN('F<sub>net</sub>')} = ${S.forces.map((f,i)=>q(col(i),esc(nm(f,i)))).join(' + ')}</p>`;
+    h+=`<p class="eq">= ${S.forces.map((f,i)=>q(col(i),`(${sg(f.dir*mag(f))} N)`)).join(' + ')}</p>`;
+    h+=`<p class="eq">= ${FN(sg(c.Fn)+' N')}</p>`;
+    h+=`<p class="note">${c.Fn===0?'The forces are <b>balanced</b>. The resultant force is zero.':`The forces are <b>unbalanced</b>. The resultant force is ${FN(fmt(Math.abs(c.Fn))+' N '+F[sgn(c.Fn)])}.`}</p>`;
+  }
+  h+='</li><li><b>Acceleration</b>';
+  if(!c.ok){h+=`<p class="note">Enter a mass greater than 0 kg to find the acceleration.</p></li></ol>`;return h}
+  h+=`<p class="eq">${A('a')} = ${FN('F<sub>net</sub>')} ÷ ${M('m')}</p><p class="eq">= ${FN(`(${sg(c.Fn)} N)`)} ÷ ${M(`(${fmt(c.m)} kg)`)}</p><p class="eq">= ${A(sg(c.a)+' m/s²')}</p>`;
+  h+=`<p class="note">${c.a===0?'Zero acceleration. The velocity does not change.':`The acceleration is ${A(fmt(Math.abs(c.a))+' m/s² '+F[sgn(c.a)])}. Every second, the velocity changes by ${A(fmt(Math.abs(c.a))+' m/s')} ${F[sgn(c.a)]}.`}</p></li>`;
+  h+=`<li><b>Velocity each second</b><p class="eq">${V('u')} = ${V(sg(c.u)+' m/s')}</p><p class="eq">${V('v')} = ${V('u')} + ${A('a')}t</p>`;
+  h+=`<p class="eq">At t = 1 s: ${V('v')} = ${V(`(${sg(c.u)})`)} + ${A(`(${sg(c.a)})`)}(1) = ${V(sg(c.v[1])+' m/s')}</p>`;
+  h+=`<div class="scroll"><table class="vt"><tr><th>t / s</th>${c.ts.map(t=>`<td${t===S.t?' class="cur"':''}>${t}</td>`).join('')}</tr><tr><th>${V('v')} / m s⁻¹</th>${c.v.map((x,i)=>`<td class="v${i===S.t?' cur':''}">${sg(x)}</td>`).join('')}</tr></table></div>`;
+  let msg;
+  if(c.a===0) msg=c.u===0?'No resultant force and no initial velocity: the object stays at rest.':`No resultant force: the object keeps moving at a constant ${V(fmt(Math.abs(c.u))+' m/s')} ${F[sgn(c.u)]}. No resultant force is needed to keep it moving.`;
+  else if(c.tTurn===null) msg=`The resultant force acts in the direction of motion, so the object speeds up ${F[sgn(c.a)]}.`;
+  else if(c.tTurn<10) msg=`The resultant force acts against the motion. The object slows down, stops at t = ${fmt(c.tTurn)} s, then speeds up ${F[sgn(c.a)]}.`;
+  else msg=`The resultant force acts against the motion, so the object slows down throughout the 10 s${c.tTurn===10?' and stops at t = 10 s':''}.`;
+  h+=`<p class="note">${msg}</p></li></ol>`;
+  return h;
+}
+
+function arrow(x1,y1,x2,y2,c,dash){
+  const ang=Math.atan2(y2-y1,x2-x1),hl=10,hw=6;
+  const bx=x2-hl*Math.cos(ang),by=y2-hl*Math.sin(ang);
+  const p=[[x2,y2],[bx+hw*Math.sin(ang),by-hw*Math.cos(ang)],[bx-hw*Math.sin(ang),by+hw*Math.cos(ang)]].map(a=>a.join(',')).join(' ');
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" style="stroke:${c};stroke-width:3.5${dash?';stroke-dasharray:7 5':''}"/><polygon points="${p}" style="fill:${c}"/>`;
+}
+function placer(init){
+  const boxes=init||[];
+  return (x,y,w,anchor)=>{const x0=anchor==='end'?x-w:anchor==='middle'?x-w/2:x;const b=[x0,y-11,x0+w,y+3];
+    const hit=boxes.some(o=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));return {hit,add:()=>boxes.push(b)}};
+}
+const tw=s=>s.length*7+4;
+
+function drawFBD(c){
+  const svg=$('fbd'),Wd=svg.clientWidth,Ht=svg.clientHeight;if(!Wd)return;
+  const vert=S.mode==='v',bw=88,bh=58;
+  const cx=vert&&S.net?Wd/2-26:Wd/2,cy=!vert&&S.net?Ht/2-24:Ht/2;
+  const mx=Math.max(1e-9,...S.forces.map(mag),Math.abs(c.Fn));
+  const lw=Math.max(60,...S.forces.map((f,i)=>tw(`${nm(f,i)} = ${fmt(mag(f))} N`)));
+  const L=Math.max(30,vert?Ht/2-bh/2-34:Wd/2-bw/2-14),k=L/mx;
+  const pl=placer([[cx-bw/2-2,cy-bh/2-2,cx+bw/2+2,cy+bh/2+2]]);let o='';
+  o+=`<rect x="${cx-bw/2}" y="${cy-bh/2}" width="${bw}" height="${bh}" rx="6" style="fill:var(--panel);stroke:var(--m);stroke-width:2"/>`;
+  o+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" style="fill:var(--m);font-weight:600">m = ${esc(fmt(parseFloat(S.m)||0))} kg</text>`;
+  pl(cx,cy+5,tw('m = 00 kg'),'middle').add();
+  [1,-1].forEach(d=>{
+    const g=S.forces.map((f,i)=>({f,i})).filter(e=>e.f.dir===d);
+    g.forEach((e,j)=>{
+      const off=(j-(g.length-1)/2)*(vert?28:26)+(vert?0:6),len=mag(e.f)*k,cl=col(e.i);
+      let x1,y1,x2,y2;
+      if(vert){x1=x2=cx+off;y1=cy+d*bh/2;y2=y1+d*len}else{y1=y2=cy+off;x1=cx+d*bw/2;x2=x1+d*len}
+      if(len>0.5)o+=arrow(x1,y1,x2,y2,cl);
+      const t=`${nm(e.f,e.i)} = ${fmt(mag(e.f))} N`,w=tw(t);
+      let lx,ly,an,step;
+      if(vert){lx=x2;ly=d<0?y2-8:y2+18;an='middle';step=[0,-1,1,-2,2,-3,3].map(s=>[s*0,(d<0?-1:1)*Math.abs(s)*15])}
+      else{lx=Math.min(Wd-w/2-2,Math.max(w/2+2,(x1+x2)/2));ly=y2-7;an='middle';step=[0,-1,-2,-3,-4].map(s=>[0,s*15])}
+      let pick=step[0];for(const s of step){if(!pl(lx+s[0],ly+s[1],w,an).hit){pick=s;break}}
+      pl(lx+pick[0],ly+pick[1],w,an).add();
+      o+=`<text x="${lx+pick[0]}" y="${ly+pick[1]}" text-anchor="${an}" style="fill:${cl};font-weight:600">${esc(t)}</text>`;
+    });
+  });
+  if(S.net){
+    const d=sgn(c.Fn),len=Math.abs(c.Fn)*k;
+    if(d===0)o+=`<text x="${cx}" y="${vert?cy+bh/2+28:cy+bh/2+30}" text-anchor="middle" style="fill:var(--fn);font-weight:600">F<tspan dy="3" font-size="10">net</tspan><tspan dy="-3"> = 0 N (balanced)</tspan></text>`;
+    else if(vert){const x=cx+bw/2+30;o+=arrow(x,cy,x,cy+d*len,'var(--fn)',1)+`<text x="${x+8}" y="${cy+d*len/2+4}" style="fill:var(--fn);font-weight:600">F<tspan dy="3" font-size="10">net</tspan><tspan dy="-3"> = ${fmt(Math.abs(c.Fn))} N</tspan></text>`}
+    else{const y=cy+bh/2+30;o+=arrow(cx,y,cx+d*len,y,'var(--fn)',1)+`<text x="${cx+d*len/2}" y="${y+20}" text-anchor="middle" style="fill:var(--fn);font-weight:600">F<tspan dy="3" font-size="10">net</tspan><tspan dy="-3"> = ${fmt(Math.abs(c.Fn))} N</tspan></text>`}
+  }
+  svg.innerHTML=o;
+}
+
+function nice(r){const p=Math.pow(10,Math.floor(Math.log10(r))),n=r/p;return (n<1.5?1:n<3?2:n<7?5:10)*p}
+
+function drawPhys(c){
+  const svg=$('phys'),Wd=svg.clientWidth,Ht=svg.clientHeight;if(!Wd)return;
+  const vert=S.mode==='v';
+  let lo=Math.min(0,...c.s),hi=Math.max(0,...c.s);
+  if(hi-lo<1e-9){lo-=1;hi+=1}
+  const pa=vert?34:40,pb=vert?30:40,len=(vert?Ht:Wd)-pa-pb;
+  const pos=s=>(s-lo)/(hi-lo)*len;
+  const base=vert?Math.max(150,Wd*0.5):Ht*0.4,gap=36;
+  const P=(s,l)=>vert?[base+l*gap,pa+pos(s)]:[pa+pos(s),base+l*gap];
+  const lane=i=>c.tTurn!==null&&c.ts[i]>c.tTurn?1:0;
+  const used=new Set(c.ts.map((_,i)=>lane(i)));
+  let o='';
+  const st=nice((hi-lo)/(vert?6:Math.max(3,Math.min(8,Wd/110))));
+  if(vert){
+    const ax=54;o+=`<line x1="${ax}" y1="${pa}" x2="${ax}" y2="${Ht-pb}" style="stroke:var(--mute)"/>`;
+    for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st){const y=P(v,0)[1];o+=`<line x1="${ax-5}" y1="${y}" x2="${ax}" y2="${y}" style="stroke:var(--mute)"/><text x="${ax-8}" y="${y+4}" text-anchor="end" style="fill:var(--mute)">${fmt(v)}</text>`}
+    o+=`<text x="4" y="16" style="fill:var(--mute)">position / m (down +)</text>`;
+  }else{
+    const ay=Ht-34;o+=`<line x1="${pa}" y1="${ay}" x2="${Wd-pb}" y2="${ay}" style="stroke:var(--mute)"/>`;
+    for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st){const x=P(v,0)[0];o+=`<line x1="${x}" y1="${ay}" x2="${x}" y2="${ay+5}" style="stroke:var(--mute)"/><text x="${x}" y="${ay+18}" text-anchor="middle" style="fill:var(--mute)">${fmt(v)}</text>`}
+    o+=`<text x="${Wd-pb}" y="${ay-6}" text-anchor="end" style="fill:var(--mute)">position / m (right +)</text>`;
+  }
+  used.forEach(l=>{const a=P(lo,l),b=P(hi,l);o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--line);stroke-width:2"/>`});
+  const s0=P(0,0);o+=vert?`<line x1="${s0[0]-14}" y1="${s0[1]}" x2="${s0[0]+14+(used.has(1)?gap:0)}" y2="${s0[1]}" style="stroke:var(--mute);stroke-dasharray:3 3"/>`:`<line x1="${s0[0]}" y1="${s0[1]-14}" x2="${s0[0]}" y2="${s0[1]+14+(used.has(1)?gap:0)}" style="stroke:var(--mute);stroke-dasharray:3 3"/>`;
+  if(used.has(1)&&c.tTurn!==null){const tp=P(c.u*c.tTurn+0.5*c.a*c.tTurn*c.tTurn,0),tq=P(c.u*c.tTurn+0.5*c.a*c.tTurn*c.tTurn,1);o+=`<path d="M${tp[0]},${tp[1]} L${tq[0]},${tq[1]}" style="stroke:var(--v);stroke-width:1.5;stroke-dasharray:4 3;fill:none"/>`}
+  for(let i=0;i<=S.t;i++){const p=P(c.s[i],lane(i));o+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" style="fill:var(--s)"/>`}
+  const cp=P(c.s[S.t],lane(S.t));o+=`<circle cx="${cp[0]}" cy="${cp[1]}" r="11" style="fill:none;stroke:var(--s);stroke-width:2"/>`;
+  if(S.labels){
+    const groups=[];
+    for(let i=0;i<=S.t;i++){const p=P(c.s[i],lane(i)),g=groups[groups.length-1];
+      if(g&&g.l===lane(i)&&Math.hypot(g.p[0]-p[0],g.p[1]-p[1])<1)g.b=i;else groups.push({a:i,b:i,l:lane(i),p})}
+    const pl=placer();
+    groups.forEach(g=>{
+      const t=`${g.a}${g.b>g.a?'–'+g.b:''} s, ${sg(c.s[g.a])} m`,w=tw(t),[x,y]=g.p;
+      let cands,an;
+      if(vert){an=g.l?'start':'end';const lx=g.l?x+14:x-14;cands=[0,-14,14,-28,28,-42,42].map(d=>[lx,y+4+d])}
+      else{an='middle';const cx2=Math.min(Wd-w/2-2,Math.max(w/2+2,x));cands=g.l?[0,1,2].map(k=>[cx2,y+22+k*14]):[0,1,2,3,4].map(k=>[cx2,y-12-k*14])}
+      let pick=cands.find(cd=>!pl(cd[0],cd[1],w,an).hit)||cands[0];
+      pl(pick[0],pick[1],w,an).add();
+      o+=`<text x="${pick[0]}" y="${pick[1]}" text-anchor="${an}" style="fill:var(--s)">${esc(t)}</text>`;
+    });
+  }
+  svg.innerHTML=o;
+  $('tnow').textContent=`t = ${S.t} s`;
+  $('turnnote').textContent=used.has(1)?'The object turns back. Dots after it stops are drawn on a second track so they do not hide earlier dots.':'';
+}
+
+function update(){
+  const c=calc();
+  document.body.classList.toggle('v',S.mode==='v');
+  key();
+  $('math').innerHTML=mathHTML(c);
+  drawFBD(c);drawPhys(c);
+}
+
+function setMode(m){
+  S.mode=m;$('mv').setAttribute('aria-pressed',m==='v');$('mh').setAttribute('aria-pressed',m==='h');
+  stop();rows();update();
+}
+function stop(){clearInterval(S.timer);S.timer=null;$('play').textContent='Play'}
+function setT(t){S.t=Math.max(0,Math.min(10,t));update()}
+
+$('mv').onclick=()=>setMode('v');$('mh').onclick=()=>setMode('h');
+$('mass').oninput=e=>{S.m=e.target.value;update()};
+$('umag').oninput=e=>{S.uMag=e.target.value;update()};
+$('udir').onchange=e=>{S.uDir=+e.target.value;update()};
+$('add').onclick=()=>{if(S.forces.length<3){S.forces.push({name:'',mag:'2',dir:1});rows();update()}};
+$('forces').addEventListener('input',e=>{const r=e.target.closest('.frow');if(!r)return;const f=S.forces[+r.dataset.i];
+  if(e.target.classList.contains('fname'))f.name=e.target.value;
+  if(e.target.classList.contains('fmag'))f.mag=e.target.value;
+  if(e.target.classList.contains('fdir'))f.dir=+e.target.value;update()});
+$('forces').addEventListener('click',e=>{if(!e.target.classList.contains('rm'))return;S.forces.splice(+e.target.closest('.frow').dataset.i,1);rows();update()});
+$('shownet').onchange=e=>{S.net=e.target.checked;update()};
+$('lab').onchange=e=>{S.labels=e.target.checked;update()};
+$('t0').onclick=()=>{stop();setT(0)};
+$('tb').onclick=()=>{stop();setT(S.t-1)};
+$('tf').onclick=()=>{stop();setT(S.t+1)};
+$('tall').onclick=()=>{stop();setT(10)};
+$('play').onclick=()=>{
+  if(S.timer){stop();return}
+  if(S.t>=10)setT(0);
+  $('play').textContent='Pause';
+  S.timer=setInterval(()=>{if(S.t>=10){stop();return}setT(S.t+1)},800);
+};
+
+rows();update();
+const ro=new ResizeObserver(()=>{const c=calc();drawFBD(c);drawPhys(c)});
+ro.observe($('fbd'));ro.observe($('phys'));
+}
+</script>
+</body>
+</html>
