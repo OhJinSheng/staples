@@ -81,6 +81,8 @@
     width: 100%; height: 100%;
     border: 0; object-fit: cover;
   }
+  /* Interactive screenshots: keep the top visible, trim only the bottom */
+  .stage img.shot { object-position: top; }
   .stage .hit {
     position: absolute; inset: 0;
     border: 0; padding: 0; background: none; cursor: pointer;
@@ -242,7 +244,7 @@
       return stage;
     }
     if (t.preview) {
-      stage.appendChild(el("img", { src: t.preview, alt: `Preview of ${t.title}`, loading: "lazy" }));
+      stage.appendChild(el("img", { class: "shot", src: t.preview, alt: `Preview of ${t.title}`, loading: "lazy" }));
       const a = el("a", { class: "hit", href: t.file, target: "_blank", rel: "noopener", "aria-label": `Open ${t.title}` });
       a.appendChild(el("span", { class: "open-label" }, "Tap to open ↗"));
       stage.appendChild(a);
