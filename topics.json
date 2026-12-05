@@ -18,6 +18,30 @@
     "preview": "images/curve-meets-line.jpeg",
     "videos": []
   },
+ {
+    "title": "Kinematics",
+    "subject": "Physics",
+    "description": "Motion Graphs, Gradients, Areas under Graphs",
+    "file": "interactives/kinematics.html",
+    "preview": "images/kinematics.jpeg",
+    "videos": []
+  },
+ {
+    "title": "Analysis of Moments",
+    "subject": "Physics",
+    "description": "Horizontal and Vertical Levers",
+    "file": "interactives/analysis of moments.html",
+    "preview": "images/analysis of moments.jpeg",
+    "videos": []
+  },
+ {
+    "title": "Angled Levers",
+    "subject": "Physics",
+    "description": "Analysis of moments in angled levers",
+    "file": "interactives/angled levers.html",
+    "preview": "images/angled levers.jpeg",
+    "videos": []
+  },
   {
     "title": "Forces and Motion",
     "subject": "Physics",
@@ -26,9 +50,10 @@
     "preview": "images/forces-and-motion.jpeg",
     "videos": [
       { "id": "C-P0S1FOYJ4", "label": "Forces and Motion Overview" },
-      { "id": "kG6R-GADAjs", "label": "Net force causes acceleration from rest" },
-      { "id": "hXYNonn1yyw", "label": "No net force causes constant velocity" },
+      { "id": "kG6R-GADAjs", "label": "Net force causes acceleration from rest" }
+      { "id": "hXYNonn1yyw", "label": "No net force causes constant velocity" }
       { "id": "1iNxahnjJQE", "label": "Net force causes deceleration" }
     ]
+
   }
 ]
