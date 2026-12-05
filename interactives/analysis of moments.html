@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis of Moments of Forces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Styling follows the "Forces and Motion" interactive:
+   white ground, grey panels, Space Grotesk + Inter,
+   each quantity owns one colour in every panel, light and dark themes */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#151a22,#e8ebf0);--mute:light-dark(#5b6472,#9aa4b2);
+--panel:light-dark(#f5f6f8,#151b23);--line:light-dark(#d9dde3,#2b333e);--card:light-dark(#ffffff,#0f141b);
+--f1:light-dark(#1d4ed8,#7ea6ff);--f2:light-dark(#c2410c,#ff9a5c);--f3:light-dark(#7e22ce,#c99bff);
+--f4:light-dark(#15803d,#5ad38a);--f5:light-dark(#a16207,#f2c14e);--f6:light-dark(#475569,#a9b6c8);
+--f7:light-dark(#db2777,#ff7fc4);--f8:light-dark(#0284c7,#5cc8ff);
+--ac:light-dark(#0f766e,#43d3c0);--cw:light-dark(#be123c,#ff6f8f);
+--lever:light-dark(#e2e8f0,#2b333e);--leverline:light-dark(#475569,#a9b6c8);--s:light-dark(#1f2937,#e5e7eb)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1400px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,42px);text-wrap:balance}
+h2{font-size:20px}
+.lead{color:var(--mute);max-width:72ch;margin:8px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--ink);font:600 15px Inter,sans-serif;padding:10px 16px;border-radius:9px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg.small{display:flex;padding:3px;border-radius:10px}
+.seg.small button{flex:1;padding:6px 8px;min-height:40px;font-size:15px}
+input{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--f1);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px}
+.key>span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.key i.dash{background:none;border-top:2px dashed var(--mute);border-radius:0;height:0;width:16px}
+.key i.dot{border-radius:50%}
+
+.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.main-grid.vertical-mode{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 400px}
+.left-panels{display:flex;flex-direction:column;gap:16px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.settings-panel{background:var(--panel)}
+.panel-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.panel-header h2{margin-bottom:4px}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.toggle-btn{font:600 18px Inter,sans-serif;min-height:44px;min-width:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
+.panel-content.hidden{display:none}
+
+.settings-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 14px;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:default}
+.reset-btn{margin-left:auto}
+.max-note{font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);margin:4px 0 10px}
+
+.force-item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:12px;margin-bottom:12px}
+.force-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.force-label{font:700 18px "Space Grotesk",sans-serif;color:var(--c);min-width:30px}
+.icon-btn{font:600 14px Inter,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 10px;flex:none}
+.icon-btn.rm{width:44px;padding:0;font-size:15px}
+.icon-btn[aria-pressed=true]{background:var(--panel);color:var(--mute)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid+.fgrid{margin-top:10px}
+.flabel{display:block;font-size:14px;font-weight:600;margin-bottom:4px;color:var(--mute)}
+.flabel.c{color:var(--c)}
+.num{display:flex;align-items:center;gap:6px}
+.note{background:var(--panel);border-radius:8px;padding:8px 10px;margin:8px 0 0;font-size:15px}
+
+#diagramCanvas,#resultCanvas{display:block;width:100%;height:300px}
+#diagramCanvas{touch-action:pan-y}
+#resultCanvas{height:240px}
+
+.calculations-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.vertical-mode .calculations-grid{grid-template-columns:1fr}
+.calculation-row{margin-bottom:12px}
+.calculation-title{font-weight:600;margin-bottom:4px;color:var(--c)}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;line-height:1.7}
+.q{color:var(--c);font-weight:600;white-space:nowrap}
+
+.result-comparison{text-align:center;line-height:1.6;margin:4px 0 8px}
+.comparison-symbol{font:700 24px "Space Grotesk",sans-serif;margin:0 4px}
+.result-note{text-align:center;margin:0 0 12px}
+
+@media(max-width:1024px){
+  .main-grid{grid-template-columns:minmax(0,1fr)}
+  .main-grid.vertical-mode{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .settings-panel{order:-1;grid-column:1/-1}
+}
+@media(max-width:720px){
+  .main-grid.vertical-mode,.calculations-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>Analysis of Moments of Forces</h1>
+      <p class="lead">Provide details of the forces and find out how they help understand the motion of the lever.</p>
+      <p class="lead"><b>Note:</b> The pivot can be dragged along the lever; perpendicular distances are always measured from the pivot. Units for perpendicular distances and moments are arbitrary.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Lever orientation">
+      <button id="modeH" aria-pressed="true" onclick="switchMode('horizontal')">⬌ Horizontal lever</button>
+      <button id="modeV" aria-pressed="false" onclick="switchMode('vertical')">⬍ Vertical lever</button>
+    </div>
+  </div>
+  <div class="key" id="key" aria-label="Colour key"></div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="main-grid" id="mainGrid"></div>
+</div>
+
+<span id="colorProbe" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"></span>
+
+<script>
+const MAX_FORCES = 8;
+const PIVOT_MIN = 0.05;
+const PIVOT_MAX = 0.95;
+const ARROW_MAX = 80;
+const ARROW_MIN = 20;
+const LABEL_FONT = '600 15px Inter, sans-serif';
+const NAME_FONT = '400 12px Inter, sans-serif';
+const MARKER_FONT = '600 13px Inter, sans-serif';
+
+let mode = 'horizontal';
+let forces = [];
+let pivotPosition = 0.5;
+let isDraggingPivot = false;
+
+let diagramCanvas, diagramCtx, resultCanvas, resultCtx;
+let diagramView = null;   // last diagram geometry, for pivot hit-testing
+let pal = null;           // resolved theme colours for the canvases
+
+/* ---------- Helpers ---------- */
+
+const escapeAttr = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function nonNegative(value) {
+    const n = parseFloat(value);
+    return isNaN(n) ? 0 : Math.max(0, n);
+}
+function formatNum(n) {
+    const r = Math.round(n * 100) / 100;
+    return Math.round(r * 10) === r * 10 ? r.toFixed(1) : r.toFixed(2);
+}
+const isComplete = f => !!(f.direction && f.position);
+const isDrawable = f => f.visible && isComplete(f) && f.magnitude > 0;
+const fvar = f => `var(--f${f.ci + 1})`;
+const forceLabel = (f, i) => `F${i + 1} = ${f.magnitude} N`;
+const arrowLength = (f, maxMag) => Math.max(ARROW_MIN, ARROW_MAX * f.magnitude / maxMag);
+
+// Resolve CSS colour variables (including light-dark()) for canvas drawing
+function resolvePalette() {
+    const probe = document.getElementById('colorProbe');
+    const get = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+    pal = {
+        f: [1,2,3,4,5,6,7,8].map(n => get(`--f${n}`)),
+        ac: get('--ac'), cw: get('--cw'), mute: get('--mute'), line: get('--line'),
+        card: get('--card'), ink: get('--ink'), s: get('--s'),
+        lever: get('--lever'), leverLine: get('--leverline')
+    };
+}
+const fcol = f => pal.f[f.ci];
+
+function prepareCanvas(canvas, ctx, cssW, cssH, logicalW, logicalH) {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.height = cssH + 'px';
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    const s = cssW / logicalW;
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
+    ctx.clearRect(0, 0, logicalW, logicalH);
+    return s;
+}
+
+function drawLabel(ctx, text, x, y, font, color, align = 'center', baseline = 'middle') {
+    ctx.font = font;
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    const w = ctx.measureText(text).width;
+    const h = parseInt(font.match(/(\d+)px/)[1], 10);
+    const left = align === 'center' ? x - w / 2 : (align === 'left' ? x : x - w);
+    const top = baseline === 'middle' ? y - h / 2 : (baseline === 'top' ? y : y - h);
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = pal.card;
+    ctx.fillRect(left - 3, top - 2, w + 6, h + 4);
+    ctx.restore();
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+}
+
+function dottedLine(ctx, x1, y1, x2, y2, color, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+}
+
+/* ---------- Layout ---------- */
+
+function resizeCanvas() {
+    if (!diagramCanvas || !resultCanvas) return;
+    resolvePalette();
+    drawDiagram();
+    drawResult();
+}
+
+function initializeApp() {
+    resolvePalette();
+    buildPanels();
+    window.addEventListener('resize', resizeCanvas);
+    if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', resizeCanvas);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(resizeCanvas);
+    renderForces();
+    updateCalculations();
+}
+
+function setModeButtons() {
+    document.getElementById('modeH').setAttribute('aria-pressed', mode === 'horizontal');
+    document.getElementById('modeV').setAttribute('aria-pressed', mode === 'vertical');
+}
+
+function switchMode(newMode) {
+    if (mode === newMode) return;
+    if (forces.length > 0 &&
+        !confirm('Switching the lever orientation will remove all the forces you have entered. Continue?')) {
+        return;
+    }
+    mode = newMode;
+    forces = [];
+    pivotPosition = 0.5;
+    setModeButtons();
+    document.getElementById('mainGrid').classList.toggle('vertical-mode', mode === 'vertical');
+    buildPanels();
+    renderForces();
+    updateCalculations();
+}
+
+function panelHeader(title, sub, toggleName) {
+    return `
+        <div class="panel-header">
+            <div><h2>${title}</h2><p class="sub">${sub}</p></div>
+            <button class="toggle-btn" aria-label="Collapse ${title}" onclick="togglePanel('${toggleName}')">−</button>
+        </div>`;
+}
+
+function diagramPanel() {
+    return `<section class="panel">
+        ${panelHeader('Diagram', 'Drag the pivot to move it along the lever.', 'diagram')}
+        <div class="panel-content" id="diagram-content"><canvas id="diagramCanvas"></canvas></div>
+    </section>`;
+}
+function calculationsPanel() {
+    return `<section class="panel">
+        ${panelHeader('Calculations', 'Moment = force × perpendicular distance from the pivot.', 'calculations')}
+        <div class="panel-content" id="calculations-content"><div id="calculationsDisplay"></div></div>
+    </section>`;
+}
+function resultPanel() {
+    return `<section class="panel">
+        ${panelHeader('Result', 'Compare the two sums of moments.', 'result')}
+        <div class="panel-content" id="result-content"><div id="resultDisplay"></div><canvas id="resultCanvas"></canvas></div>
+    </section>`;
+}
+function settingsPanel() {
+    return `<section class="panel settings-panel">
+        ${panelHeader('Settings', `Forces on the lever (up to ${MAX_FORCES}).`, 'settings')}
+        <div class="panel-content" id="settings-content">
+            <div class="settings-header">
+                <button class="btn" id="addForceBtn" onclick="addForce()">+ Add a force</button>
+                <span class="max-note" id="maxNote"></span>
+                <button class="btn reset-btn" onclick="resetAll()">Reset all</button>
+            </div>
+            <div id="forcesContainer"></div>
+        </div>
+    </section>`;
+}
+
+function buildPanels() {
+    const grid = document.getElementById('mainGrid');
+    grid.innerHTML = mode === 'horizontal'
+        ? `<div class="left-panels">${diagramPanel()}${calculationsPanel()}${resultPanel()}</div>${settingsPanel()}`
+        : `<div class="left-panels">${diagramPanel()}${resultPanel()}</div>${calculationsPanel()}${settingsPanel()}`;
+    reinitializeCanvases();
+}
+
+function reinitializeCanvases() {
+    diagramCanvas = document.getElementById('diagramCanvas');
+    resultCanvas = document.getElementById('resultCanvas');
+    if (!diagramCanvas || !resultCanvas) return;
+    diagramCtx = diagramCanvas.getContext('2d');
+    resultCtx = resultCanvas.getContext('2d');
+
+    diagramCanvas.addEventListener('mousedown', handleMouseDown);
+    diagramCanvas.addEventListener('mousemove', handleMouseMove);
+    diagramCanvas.addEventListener('mouseup', handleMouseUp);
+    diagramCanvas.addEventListener('mouseleave', handleMouseUp);
+    diagramCanvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+    diagramCanvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+    diagramCanvas.addEventListener('touchend', handleMouseUp);
+    diagramCanvas.addEventListener('touchcancel', handleMouseUp);
+
+    resizeCanvas();
+}
+
+function renderKey() {
+    const items = forces.map((f, i) => {
+        const label = f.name.trim() ? `F${i + 1} (${escapeAttr(f.name.trim())})` : `F${i + 1}`;
+        return `<span style="--c:${fvar(f)}"><i></i><span>${label} and d<sub>${i + 1}</sub></span></span>`;
+    });
+    items.push(
+        `<span style="--c:var(--lever);"><i style="outline:1.5px solid var(--leverline);outline-offset:-1.5px"></i>Lever</span>`,
+        `<span style="--c:var(--s)"><i class="dot"></i>Pivot</span>`,
+        `<span><i class="dash"></i>Line through pivot / line of action</span>`,
+        `<span style="--c:var(--ac)"><i></i>Anti-clockwise moments</span>`,
+        `<span style="--c:var(--cw)"><i></i>Clockwise moments</span>`
+    );
+    document.getElementById('key').innerHTML = items.join('');
+}
+
+/* ---------- Forces ---------- */
+
+function addForce() {
+    if (forces.length >= MAX_FORCES) return;
+    forces.push({
+        id: Date.now() + Math.random(),
+        name: '', magnitude: 0, direction: null, position: null, distance: 0,
+        ci: forces.length, visible: true
+    });
+    renderForces();
+    updateCalculations();
+}
+
+function deleteForce(id) {
+    forces = forces.filter(f => f.id !== id);
+    forces.forEach((f, i) => { f.ci = i; });
+    renderForces();
+    updateCalculations();
+}
+
+function toggleForceVisibility(id) {
+    const force = forces.find(f => f.id === id);
+    if (force) {
+        force.visible = !force.visible;
+        renderForces();
+    }
+}
+
+function updateForce(id, field, value) {
+    const force = forces.find(f => f.id === id);
+    if (force) {
+        force[field] = value;
+        if (field === 'name') renderKey();
+        drawDiagram();
+        updateCalculations();
+    }
+}
+
+function chooseOption(id, field, value) {
+    updateForce(id, field, value);
+    renderForces();
+}
+
+function renderForces() {
+    const container = document.getElementById('forcesContainer');
+    const opts = mode === 'horizontal'
+        ? { dir: [['up', '↑ up'], ['down', '↓ down']], pos: [['left', 'left'], ['right', 'right']] }
+        : { dir: [['left', '← left'], ['right', 'right →']], pos: [['above', 'above'], ['below', 'below']] };
+
+    if (forces.length === 0) {
+        container.innerHTML = '<p class="empty">No forces yet. Add one to begin.</p>';
+    } else {
+        container.innerHTML = forces.map((f, i) => {
+            const n = i + 1;
+            const seg = (list, field) => list.map(([val, text]) =>
+                `<button aria-pressed="${f[field] === val}" onclick="chooseOption(${f.id}, '${field}', '${val}')">${text}</button>`).join('');
+            let warning = '';
+            if (!isComplete(f)) {
+                const missing = [];
+                if (!f.direction) missing.push('direction');
+                if (!f.position) missing.push('position');
+                warning = `<p class="note">Choose a ${missing.join(' and ')} to include this force.</p>`;
+            }
+            return `<div class="force-item" style="--c:${fvar(f)}">
+                <div class="force-header">
+                    <span class="force-label">F${n}</span>
+                    <input type="text" placeholder="name, e.g. by box" maxlength="24" value="${escapeAttr(f.name)}"
+                        aria-label="Name of force ${n}" oninput="updateForce(${f.id}, 'name', this.value)">
+                    <button class="icon-btn" aria-pressed="${!f.visible}" title="${f.visible ? 'Hide from diagram (still counted)' : 'Show in diagram'}"
+                        onclick="toggleForceVisibility(${f.id})">${f.visible ? 'Hide' : 'Show'}</button>
+                    <button class="icon-btn rm" aria-label="Remove force ${n}" onclick="deleteForce(${f.id})">✕</button>
+                </div>
+                <div class="fgrid">
+                    <div>
+                        <span class="flabel">Magnitude</span>
+                        <span class="num"><input type="number" min="0" step="0.1" inputmode="decimal" value="${f.magnitude}"
+                            aria-label="Magnitude of force ${n} in newtons"
+                            oninput="updateForce(${f.id}, 'magnitude', nonNegative(this.value))"
+                            onchange="this.value = nonNegative(this.value)"> N</span>
+                    </div>
+                    <div>
+                        <span class="flabel">Direction</span>
+                        <div class="seg small" role="group" aria-label="Direction of force ${n}">${seg(opts.dir, 'direction')}</div>
+                    </div>
+                </div>
+                <div class="fgrid">
+                    <div>
+                        <span class="flabel c">Perpendicular distance, d<sub>${n}</sub></span>
+                        <input type="number" min="0" step="0.1" inputmode="decimal" value="${f.distance}"
+                            aria-label="Perpendicular distance d${n}"
+                            oninput="updateForce(${f.id}, 'distance', nonNegative(this.value))"
+                            onchange="this.value = nonNegative(this.value)">
+                    </div>
+                    <div>
+                        <span class="flabel">Position from pivot</span>
+                        <div class="seg small" role="group" aria-label="Position of force ${n}">${seg(opts.pos, 'position')}</div>
+                    </div>
+                </div>
+                ${warning}
+            </div>`;
+        }).join('');
+    }
+
+    const full = forces.length >= MAX_FORCES;
+    document.getElementById('addForceBtn').disabled = full;
+    document.getElementById('maxNote').textContent = full ? `Maximum of ${MAX_FORCES} forces` : '';
+
+    renderKey();
+    drawDiagram();
+}
+
+/* ---------- Diagram ---------- */
+
+function drawDiagram() {
+    if (!diagramCanvas || !pal) return;
+    if (mode === 'horizontal') drawHorizontalDiagram();
+    else drawVerticalDiagram();
+}
+
+function distanceScaleFor(spaceA, maxA, spaceB, maxB) {
+    const a = maxA > 0 ? Math.max(spaceA, 1) / maxA : 30;
+    const b = maxB > 0 ? Math.max(spaceB, 1) / maxB : 30;
+    return Math.min(a, b, 30);
+}
+
+function drawLeverBar(ctx, x, y, w, h) {
+    ctx.fillStyle = pal.lever;
+    ctx.strokeStyle = pal.leverLine;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, 4); else ctx.rect(x, y, w, h);
+    ctx.fill();
+    ctx.stroke();
+}
+
+function drawMarker(ctx, x1, y1, x2, y2, color, tickVertical) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    if (tickVertical) {
+        ctx.moveTo(x1, y1 - 5); ctx.lineTo(x1, y1 + 5);
+        ctx.moveTo(x2, y2 - 5); ctx.lineTo(x2, y2 + 5);
+    } else {
+        ctx.moveTo(x1 - 5, y1); ctx.lineTo(x1 + 5, y1);
+        ctx.moveTo(x2 - 5, y2); ctx.lineTo(x2 + 5, y2);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawHorizontalDiagram() {
+    const canvas = diagramCanvas, ctx = diagramCtx;
+    const cssW = canvas.clientWidth;
+    if (!cssW) return;
+
+    const active = forces.map((f, i) => ({ f, i })).filter(o => isDrawable(o.f));
+    const markers = active.filter(o => o.f.distance > 0);
+    const maxMag = Math.max(1, ...active.map(o => o.f.magnitude));
+
+    const leverHeight = 20, leverMargin = 60;
+    const topZone = ARROW_MAX + 50;
+    const leverY = topZone + leverHeight / 2 + 5;
+    const leverTop = leverY - leverHeight / 2;
+    const leverBottom = leverY + leverHeight / 2;
+    const markerStart = leverBottom + ARROW_MAX + 65;
+    const markerGap = 30;
+
+    const W = cssW;
+    const H = markerStart + Math.max(markers.length, 1) * markerGap;
+    const s = prepareCanvas(canvas, ctx, cssW, H, W, H);
+
+    const leverWidth = W - 2 * leverMargin;
+    const pivotX = leverMargin + leverWidth * pivotPosition;
+    diagramView = { scale: s, leverMargin, leverWidth, pivotX, pivotY: leverY };
+
+    drawLeverBar(ctx, leverMargin, leverTop, leverWidth, leverHeight);
+
+    let maxLeft = 0, maxRight = 0;
+    markers.forEach(({ f }) => {
+        if (f.position === 'left') maxLeft = Math.max(maxLeft, f.distance);
+        else maxRight = Math.max(maxRight, f.distance);
+    });
+    const distanceScale = distanceScaleFor(pivotX - leverMargin - 15, maxLeft, leverMargin + leverWidth - pivotX - 15, maxRight);
+    const xOf = f => f.position === 'left' ? pivotX - f.distance * distanceScale : pivotX + f.distance * distanceScale;
+
+    if (markers.length > 0) {
+        dottedLine(ctx, pivotX, leverBottom, pivotX, markerStart + (markers.length - 1) * markerGap, pal.mute);
+    }
+
+    markers.forEach(({ f, i }, k) => {
+        const fx = xOf(f);
+        const y = markerStart + k * markerGap;
+        dottedLine(ctx, fx, leverBottom, fx, y, fcol(f), 0.55);
+        drawMarker(ctx, pivotX, y, fx, y, fcol(f), true);
+        drawLabel(ctx, `d${i + 1} = ${f.distance}`, (pivotX + fx) / 2, y, MARKER_FONT, fcol(f));
+    });
+
+    active.forEach(({ f, i }) => {
+        const fx = xOf(f);
+        const len = arrowLength(f, maxMag);
+        const c = fcol(f);
+        if (f.direction === 'up') {
+            const tipY = leverTop - len;
+            drawArrow(ctx, fx, leverTop, fx, tipY, c);
+            drawLabel(ctx, forceLabel(f, i), fx, tipY - 6, LABEL_FONT, c, 'center', 'bottom');
+            if (f.name) drawLabel(ctx, f.name, fx, tipY - 26, NAME_FONT, c, 'center', 'bottom');
+        } else {
+            const tipY = leverBottom + len;
+            drawArrow(ctx, fx, leverBottom, fx, tipY, c);
+            drawLabel(ctx, forceLabel(f, i), fx, tipY + 6, LABEL_FONT, c, 'center', 'top');
+            if (f.name) drawLabel(ctx, f.name, fx, tipY + 26, NAME_FONT, c, 'center', 'top');
+        }
+    });
+
+    drawPivot(ctx, pivotX, leverY, 10);
+}
+
+function drawVerticalDiagram() {
+    const canvas = diagramCanvas, ctx = diagramCtx;
+    const cssW = canvas.clientWidth;
+    if (!cssW) return;
+
+    const active = forces.map((f, i) => ({ f, i })).filter(o => isDrawable(o.f));
+    const markers = active.filter(o => o.f.distance > 0);
+    const maxMag = Math.max(1, ...active.map(o => o.f.magnitude));
+
+    let labelW = 0;
+    active.forEach(({ f, i }) => {
+        ctx.font = LABEL_FONT;
+        labelW = Math.max(labelW, ctx.measureText(forceLabel(f, i)).width);
+        if (f.name) {
+            ctx.font = NAME_FONT;
+            labelW = Math.max(labelW, ctx.measureText(f.name).width);
+        }
+    });
+    labelW = Math.min(labelW, 160);
+
+    const leverWidth = 20, markerGap = 28;
+    const armZone = leverWidth / 2 + ARROW_MAX + 8 + labelW + 18;
+
+    const sideIndex = { left: 0, right: 0 };
+    const markerSlot = new Map();
+    markers.forEach(o => {
+        markerSlot.set(o, sideIndex[o.f.direction]);
+        sideIndex[o.f.direction] += 1;
+    });
+    const halfNeeded = Math.max(armZone + sideIndex.left * markerGap + 15, armZone + sideIndex.right * markerGap + 15, 150);
+
+    const logicalW = Math.max(cssW, 2 * halfNeeded);
+    const logicalH = 520;
+    const scale = cssW / logicalW;
+    const s = prepareCanvas(canvas, ctx, cssW, Math.round(logicalH * scale), logicalW, logicalH);
+
+    const leverX = logicalW / 2, leverMargin = 50;
+    const leverHeight = logicalH - 2 * leverMargin;
+    const pivotY = leverMargin + leverHeight * pivotPosition;
+    diagramView = { scale: s, leverMargin, leverHeight, pivotX: leverX, pivotY };
+
+    drawLeverBar(ctx, leverX - leverWidth / 2, leverMargin, leverWidth, leverHeight);
+
+    let maxAbove = 0, maxBelow = 0;
+    markers.forEach(({ f }) => {
+        if (f.position === 'above') maxAbove = Math.max(maxAbove, f.distance);
+        else maxBelow = Math.max(maxBelow, f.distance);
+    });
+    const distanceScale = distanceScaleFor(pivotY - leverMargin - 15, maxAbove, leverMargin + leverHeight - pivotY - 15, maxBelow);
+    const yOf = f => f.position === 'above' ? pivotY - f.distance * distanceScale : pivotY + f.distance * distanceScale;
+    const markerX = o => {
+        const off = armZone + markerSlot.get(o) * markerGap;
+        return o.f.direction === 'left' ? leverX - off : leverX + off;
+    };
+
+    if (markers.length > 0) {
+        const xs = markers.map(markerX);
+        dottedLine(ctx, Math.min(leverX, ...xs), pivotY, Math.max(leverX, ...xs), pivotY, pal.mute);
+    }
+
+    markers.forEach(o => {
+        const { f, i } = o;
+        const fy = yOf(f), mx = markerX(o);
+        const edgeX = leverX + (f.direction === 'left' ? -leverWidth / 2 : leverWidth / 2);
+        dottedLine(ctx, edgeX, fy, mx, fy, fcol(f), 0.55);
+        drawMarker(ctx, mx, pivotY, mx, fy, fcol(f), false);
+        ctx.save();
+        ctx.translate(mx, (pivotY + fy) / 2);
+        ctx.rotate(-Math.PI / 2);
+        drawLabel(ctx, `d${i + 1} = ${f.distance}`, 0, 0, MARKER_FONT, fcol(f));
+        ctx.restore();
+    });
+
+    active.forEach(({ f, i }) => {
+        const fy = yOf(f);
+        const len = arrowLength(f, maxMag);
+        const toLeft = f.direction === 'left';
+        const startX = leverX + (toLeft ? -leverWidth / 2 : leverWidth / 2);
+        const tipX = toLeft ? startX - len : startX + len;
+        const c = fcol(f);
+        drawArrow(ctx, startX, fy, tipX, fy, c);
+        const textX = toLeft ? tipX - 8 : tipX + 8;
+        const align = toLeft ? 'right' : 'left';
+        if (f.name) {
+            drawLabel(ctx, forceLabel(f, i), textX, fy - 8, LABEL_FONT, c, align, 'middle');
+            drawLabel(ctx, f.name, textX, fy + 10, NAME_FONT, c, align, 'middle');
+        } else {
+            drawLabel(ctx, forceLabel(f, i), textX, fy, LABEL_FONT, c, align, 'middle');
+        }
+    });
+
+    drawPivot(ctx, leverX, pivotY, 10);
+}
+
+function drawPivot(ctx, x, y, r) {
+    ctx.fillStyle = pal.s;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = pal.card;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+}
+
+function drawArrow(ctx, fromX, fromY, toX, toY, color) {
+    const headLength = 11;
+    const angle = Math.atan2(toY - fromY, toX - fromX);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(fromX, fromY);
+    ctx.lineTo(toX - 6 * Math.cos(angle), toY - 6 * Math.sin(angle));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(toX, toY);
+    ctx.lineTo(toX - headLength * Math.cos(angle - Math.PI / 6), toY - headLength * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(toX - headLength * Math.cos(angle + Math.PI / 6), toY - headLength * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+}
+
+/* ---------- Result ---------- */
+
+function getOutcome() {
+    const m = calculateMoments();
+    let outcome;
+    if (m.antiClockwiseForces.length === 0 && m.clockwiseForces.length === 0) outcome = 'none';
+    else if (Math.abs(m.antiClockwise - m.clockwise) < 1e-6) outcome = 'equal';
+    else outcome = m.antiClockwise > m.clockwise ? 'anti' : 'clock';
+    return { ...m, outcome };
+}
+
+function drawResult() {
+    if (!resultCanvas || !pal) return;
+    const cssW = resultCanvas.clientWidth;
+    if (!cssW) return;
+    const cssH = mode === 'horizontal' ? 240 : 340;
+    prepareCanvas(resultCanvas, resultCtx, cssW, cssH, cssW, cssH);
+    const { outcome } = getOutcome();
+    if (mode === 'horizontal') drawHorizontalResult(cssW, cssH, outcome);
+    else drawVerticalResult(cssW, cssH, outcome);
+}
+
+function drawRotationArrow(ctx, cx, cy, r, clockwise, centreAngle, color) {
+    const span = Math.PI / 3;
+    const start = clockwise ? centreAngle - span : centreAngle + span;
+    const end = clockwise ? centreAngle + span : centreAngle - span;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, start, end, !clockwise);
+    ctx.stroke();
+    const ex = cx + r * Math.cos(end), ey = cy + r * Math.sin(end);
+    const heading = clockwise ? end + Math.PI / 2 : end - Math.PI / 2;
+    const head = 12;
+    ctx.beginPath();
+    ctx.moveTo(ex + 4 * Math.cos(heading), ey + 4 * Math.sin(heading));
+    ctx.lineTo(ex - head * Math.cos(heading - Math.PI / 6), ey - head * Math.sin(heading - Math.PI / 6));
+    ctx.lineTo(ex - head * Math.cos(heading + Math.PI / 6), ey - head * Math.sin(heading + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawGhost(ctx, x, y, w, h) {
+    ctx.save();
+    ctx.strokeStyle = pal.mute;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(x, y, w, h);
+    ctx.restore();
+}
+
+function drawHorizontalResult(W, H, outcome) {
+    const ctx = resultCtx;
+    const leverLength = Math.min(W - 120, 500);
+    const leftEnd = (W - leverLength) / 2;
+    const centerY = H / 2 + 25;
+    const leverHeight = 16;
+    const pivotX = leftEnd + leverLength * pivotPosition;
+
+    const maxArm = leverLength * Math.max(pivotPosition, 1 - pivotPosition);
+    const clearance = Math.min(centerY, H - centerY) - 15;
+    const tilt = Math.min(0.3, Math.asin(Math.min(1, clearance / maxArm)));
+    const angle = outcome === 'anti' ? -tilt : outcome === 'clock' ? tilt : 0;
+
+    if (angle !== 0) drawGhost(ctx, leftEnd, centerY - leverHeight / 2, leverLength, leverHeight);
+
+    ctx.save();
+    ctx.translate(pivotX, centerY);
+    ctx.rotate(angle);
+    if (outcome === 'none') ctx.globalAlpha = 0.5;
+    drawLeverBar(ctx, -leverLength * pivotPosition, -leverHeight / 2, leverLength, leverHeight);
+    ctx.restore();
+
+    if (outcome === 'anti' || outcome === 'clock') {
+        drawRotationArrow(ctx, pivotX, centerY, 55, outcome === 'clock', -Math.PI / 2, outcome === 'clock' ? pal.cw : pal.ac);
+    }
+    drawPivot(ctx, pivotX, centerY, 8);
+}
+
+function drawVerticalResult(W, H, outcome) {
+    const ctx = resultCtx;
+    const leverLength = Math.min(H - 80, 260);
+    const topEnd = (H - leverLength) / 2;
+    const centerX = W / 2;
+    const leverWidth = 16;
+    const pivotY = topEnd + leverLength * pivotPosition;
+
+    const maxArm = leverLength * Math.max(pivotPosition, 1 - pivotPosition);
+    const clearance = W / 2 - 15;
+    const tilt = Math.min(0.3, Math.asin(Math.min(1, clearance / maxArm)));
+    const angle = outcome === 'anti' ? -tilt : outcome === 'clock' ? tilt : 0;
+
+    if (angle !== 0) drawGhost(ctx, centerX - leverWidth / 2, topEnd, leverWidth, leverLength);
+
+    ctx.save();
+    ctx.translate(centerX, pivotY);
+    ctx.rotate(angle);
+    if (outcome === 'none') ctx.globalAlpha = 0.5;
+    drawLeverBar(ctx, -leverWidth / 2, -leverLength * pivotPosition, leverWidth, leverLength);
+    ctx.restore();
+
+    if (outcome === 'anti' || outcome === 'clock') {
+        drawRotationArrow(ctx, centerX, pivotY, 55, outcome === 'clock', 0, outcome === 'clock' ? pal.cw : pal.ac);
+    }
+    drawPivot(ctx, centerX, pivotY, 8);
+}
+
+/* ---------- Calculations ---------- */
+
+function calculateMoments() {
+    let antiClockwise = 0, clockwise = 0;
+    const antiClockwiseForces = [], clockwiseForces = [];
+
+    forces.forEach((force, index) => {
+        if (force.magnitude === 0 || force.distance === 0 || !isComplete(force)) return;
+        const moment = force.magnitude * force.distance;
+        const isAntiClockwise = mode === 'horizontal'
+            ? (force.direction === 'up' && force.position === 'right') || (force.direction === 'down' && force.position === 'left')
+            : (force.direction === 'right' && force.position === 'below') || (force.direction === 'left' && force.position === 'above');
+        if (isAntiClockwise) {
+            antiClockwise += moment;
+            antiClockwiseForces.push({ force, index, moment });
+        } else {
+            clockwise += moment;
+            clockwiseForces.push({ force, index, moment });
+        }
+    });
+    return { antiClockwise, clockwise, antiClockwiseForces, clockwiseForces };
+}
+
+function buildSumHtml(titleWord, colorVar, items, total) {
+    let html = `<div class="calculation-row" style="--c:${colorVar}">`;
+    html += `<div class="calculation-title">Sum of <u>${titleWord}</u> moments</div><div class="eq">`;
+    if (items.length > 0) {
+        items.forEach((item, i) => {
+            const n = item.index + 1;
+            html += `<span class="q" style="--c:${fvar(item.force)}">F<sub>${n}</sub> × d<sub>${n}</sub></span>`;
+            if (i < items.length - 1) html += ' +<br>';
+        });
+        html += '<br>= ';
+        items.forEach((item, i) => {
+            html += `<span class="q" style="--c:${fvar(item.force)}">(${item.force.magnitude} × ${item.force.distance})</span>`;
+            if (i < items.length - 1) html += ' +<br>';
+        });
+        html += `<br>= <span class="q">${formatNum(total)}</span>`;
+    } else {
+        html += '<span class="q">0</span>';
+    }
+    return html + '</div></div>';
+}
+
+function updateCalculations() {
+    const m = getOutcome();
+    const anti = buildSumHtml('anti-clockwise', 'var(--ac)', m.antiClockwiseForces, m.antiClockwise);
+    const clock = buildSumHtml('clockwise', 'var(--cw)', m.clockwiseForces, m.clockwise);
+
+    let html = mode === 'horizontal' ? `<div class="calculations-grid">${anti}${clock}</div>` : clock + anti;
+
+    const incomplete = forces.map((f, i) => ({ f, i })).filter(o => !isComplete(o.f) && (o.f.magnitude > 0 || o.f.distance > 0));
+    if (incomplete.length > 0) {
+        html += `<p class="note">Not included yet (direction or position not chosen): ${incomplete.map(o => `F<sub>${o.i + 1}</sub>`).join(', ')}</p>`;
+    }
+    document.getElementById('calculationsDisplay').innerHTML = html;
+
+    const antiText = '<span class="q" style="--c:var(--ac)">Sum of <u>anti-clockwise</u> moments</span>';
+    const clockText = '<span class="q" style="--c:var(--cw)">Sum of <u>clockwise</u> moments</span>';
+    let resultHtml;
+
+    if (m.outcome === 'none') {
+        resultHtml = '<p class="note result-note">Add forces with a magnitude, direction, distance and position to see the result.</p>';
+    } else {
+        let symbol;
+        if (m.outcome === 'equal') symbol = '=';
+        else if (mode === 'horizontal') symbol = m.outcome === 'anti' ? '&gt;' : '&lt;';
+        else symbol = m.outcome === 'clock' ? '&gt;' : '&lt;';
+
+        const first = mode === 'horizontal' ? antiText : clockText;
+        const second = mode === 'horizontal' ? clockText : antiText;
+        resultHtml = `<div class="result-comparison">${first} <span class="comparison-symbol">${symbol}</span> ${second}</div>`;
+
+        if (m.outcome === 'equal') {
+            resultHtml += '<p class="note result-note">The lever is in <b>equilibrium</b> (balanced).</p>';
+        } else if (m.outcome === 'anti') {
+            resultHtml += '<p class="note result-note">The lever <b class="q" style="--c:var(--ac)">rotates anti-clockwise</b> about the pivot.</p>';
+        } else {
+            resultHtml += '<p class="note result-note">The lever <b class="q" style="--c:var(--cw)">rotates clockwise</b> about the pivot.</p>';
+        }
+    }
+    document.getElementById('resultDisplay').innerHTML = resultHtml;
+    drawResult();
+}
+
+function resetAll() {
+    forces = [];
+    pivotPosition = 0.5;
+    renderForces();
+    updateCalculations();
+}
+
+function togglePanel(panelName) {
+    const content = document.getElementById(panelName + '-content');
+    const button = content.previousElementSibling.querySelector('.toggle-btn');
+    content.classList.toggle('hidden');
+    const hidden = content.classList.contains('hidden');
+    button.textContent = hidden ? '+' : '−';
+    button.setAttribute('aria-label', (hidden ? 'Expand ' : 'Collapse ') + panelName);
+    if (!hidden) resizeCanvas();
+}
+
+/* ---------- Pivot dragging ---------- */
+
+function toLogical(clientX, clientY) {
+    const rect = diagramCanvas.getBoundingClientRect();
+    const s = diagramView ? diagramView.scale : 1;
+    return { x: (clientX - rect.left - diagramCanvas.clientLeft) / s, y: (clientY - rect.top - diagramCanvas.clientTop) / s };
+}
+
+function hitsPivot(clientX, clientY) {
+    if (!diagramView) return false;
+    const p = toLogical(clientX, clientY);
+    const r = 18 / diagramView.scale;
+    return Math.abs(p.x - diagramView.pivotX) < r && Math.abs(p.y - diagramView.pivotY) < r;
+}
+
+function movePivotTo(clientX, clientY) {
+    if (!diagramView) return;
+    const p = toLogical(clientX, clientY);
+    pivotPosition = mode === 'horizontal'
+        ? clamp((p.x - diagramView.leverMargin) / diagramView.leverWidth, PIVOT_MIN, PIVOT_MAX)
+        : clamp((p.y - diagramView.leverMargin) / diagramView.leverHeight, PIVOT_MIN, PIVOT_MAX);
+    drawDiagram();
+    drawResult();
+}
+
+function handleMouseDown(e) {
+    if (hitsPivot(e.clientX, e.clientY)) {
+        isDraggingPivot = true;
+        e.preventDefault();
+    }
+}
+function handleMouseMove(e) {
+    if (isDraggingPivot) movePivotTo(e.clientX, e.clientY);
+    else diagramCanvas.style.cursor = hitsPivot(e.clientX, e.clientY) ? 'grab' : 'default';
+}
+function handleMouseUp() { isDraggingPivot = false; }
+function handleTouchStart(e) {
+    const t = e.touches[0];
+    if (hitsPivot(t.clientX, t.clientY)) {
+        isDraggingPivot = true;
+        e.preventDefault();
+    }
+}
+function handleTouchMove(e) {
+    if (!isDraggingPivot) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    movePivotTo(t.clientX, t.clientY);
+}
+
+initializeApp();
+</script>
+</body>
+</html>

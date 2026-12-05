@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinematics- Motion, Graphs, Gradients and Areas Under Graphs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, classroom-ready lab bench; precise, unfussy
+   IDEA: a physics workbook page where one motion is shown as dots, numbers and graphs
+   PICTURE: dot trail, data table and three linked graphs, all live
+   COLOUR and TYPE: white ground; each physical quantity owns one colour in every panel; Space Grotesk + Inter
+   LAYOUT: settings on top, motion below, table and graphs side by side; stacks on smaller screens */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#151a22,#e8ebf0);--mute:light-dark(#5b6472,#9aa4b2);
+--panel:light-dark(#f5f6f8,#151b23);--line:light-dark(#d9dde3,#2b333e);--card:light-dark(#ffffff,#0f141b);
+--grid:light-dark(#eef0f3,#1b222c);--faint:light-dark(#a3aab5,#5d6775);
+--d:light-dark(#1d4ed8,#7ea6ff);--v:light-dark(#a16207,#f2c14e);--a:light-dark(#0f766e,#43d3c0);
+--tr:light-dark(#c2410c,#ff9a5c);--err:light-dark(#be123c,#ff6f8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1400px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,42px);text-wrap:balance}
+h2{font-size:20px}
+.lead{color:var(--mute);max-width:72ch;margin:8px 0 0}
+.q{color:var(--c);font-weight:600;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band" id="app">
+
+<style>
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+</style>
+  <h1>Kinematics- Motion, Graphs, Gradients and Areas Under Graphs</h1>
+  <p class="lead">Choose a type of motion and step through it one second at a time. See the same motion as a trail of dots, as a table of values, and as distance-time, speed-time and acceleration-time graphs. Use gradient triangles to find speed and acceleration, and the area under the speed-time graph to find distance.</p>
+  <div class="key" id="key" aria-label="Colour key"></div>
+
+<style>
+#panelsContainer{margin-top:20px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);margin-bottom:16px}
+.panel.dragging{border-color:var(--ink);opacity:.7}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.panel:not(.collapsed) .phead{margin-bottom:4px}
+.panel.collapsed .pbody{display:none}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.pctl{display:flex;gap:6px;flex-shrink:0}
+.pctl button,.ctl button,.btn{font:600 15px Inter,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 14px}
+.pctl button.ib{width:44px;padding:0}
+.pctl button:disabled,.ctl button:disabled{opacity:.4;cursor:default}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--d);outline-offset:2px}
+input.invalid{border-color:var(--err);outline:2px solid var(--err);outline-offset:0}
+</style>
+<div id="panelsContainer">
+
+<!-- ========== SETTINGS ========== -->
+<style>
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:16px;margin-bottom:10px}
+.card select{width:100%}
+.params{display:none}.params.active{display:block}
+.field{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.field>.fl{width:15em;font-weight:600}
+.num{display:inline-flex;align-items:center;gap:6px}.num input{width:7em}
+.err{display:none;flex-basis:100%;width:fit-content;background:var(--err);color:var(--bg);font-size:13px;font-weight:600;padding:5px 9px;border-radius:6px;margin-left:15.6em}
+.err.show{display:block}
+.note{display:none;background:var(--panel);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:15px}
+.note.show{display:block}
+.card .note{background:var(--card)}
+.note.bad{border-left:4px solid var(--err)}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin:3px 0;line-height:1.5}
+@media(max-width:820px){.setup{grid-template-columns:minmax(0,1fr)}.field>.fl{width:100%}.err{margin-left:0}}
+</style>
+<section class="panel" data-panel="settings">
+  <div class="phead">
+    <h2>Settings</h2>
+    <div class="pctl">
+      <button class="ib" data-move="-1" aria-label="Move panel up">▲</button>
+      <button class="ib" data-move="1" aria-label="Move panel down">▼</button>
+      <button onclick="togglePanel(this)">Hide</button>
+    </div>
+  </div>
+  <div class="pbody">
+    <p class="sub">Change any value and every panel updates.</p>
+    <div class="setup">
+      <div class="card">
+        <h3>Type of motion</h3>
+        <select id="motionType" aria-label="Type of motion" onchange="onMotionTypeChange()">
+          <option value="stationary">Stationary</option>
+          <option value="constantSpeed">Moving at constant speed</option>
+          <option value="constantAccel">Moving at increasing speed (constant acceleration)</option>
+          <option value="increasingAccel">Moving at increasing speed (increasing acceleration)</option>
+          <option value="decreasingAccel">Moving at increasing speed (decreasing acceleration)</option>
+          <option value="constantDecel">Moving at decreasing speed (constant deceleration)</option>
+        </select>
+        <div class="note show" id="eqnNote"></div>
+        <div style="margin-top:12px"><button class="btn" onclick="resetAll()">Reset All</button></div>
+      </div>
+
+      <div class="card">
+        <h3>Values</h3>
+        <div id="params-stationary" class="params active">
+          <div class="field"><label class="fl" for="initialPos">Initial position</label><span class="num"><input id="initialPos" type="number" step="10" inputmode="decimal" value="0" oninput="onParamInput()"> m</span><div class="err" id="error-initialPos"></div></div>
+        </div>
+        <div id="params-constantSpeed" class="params">
+          <div class="field"><label class="fl" for="constantSpeed">Constant speed, <span class="q" style="--c:var(--v)">v</span></label><span class="num"><input id="constantSpeed" type="number" step="0.1" inputmode="decimal" value="5" oninput="onParamInput()"> m/s</span><div class="err" id="error-constantSpeed"></div></div>
+        </div>
+        <div id="params-constantAccel" class="params">
+          <div class="field"><label class="fl" for="constantAccelV0">Initial velocity, <span class="q" style="--c:var(--v)">u</span></label><span class="num"><input id="constantAccelV0" type="number" step="0.1" inputmode="decimal" value="0" oninput="onParamInput()"> m/s</span><div class="err" id="error-constantAccelV0"></div></div>
+          <div class="field"><label class="fl" for="constantAccel">Constant acceleration, <span class="q" style="--c:var(--a)">a</span></label><span class="num"><input id="constantAccel" type="number" step="0.1" inputmode="decimal" value="5" oninput="onParamInput()"> m/s²</span><div class="err" id="error-constantAccel"></div></div>
+        </div>
+        <div id="params-increasingAccel" class="params">
+          <div class="field"><label class="fl" for="increasingAccelV0">Initial velocity, <span class="q" style="--c:var(--v)">u</span></label><span class="num"><input id="increasingAccelV0" type="number" step="0.1" inputmode="decimal" value="0" oninput="onParamInput()"> m/s</span><div class="err" id="error-increasingAccelV0"></div></div>
+          <div class="field"><label class="fl" for="increasingAccelK">Rate of increase, k (<span class="q" style="--c:var(--a)">a</span> = kt)</label><span class="num"><input id="increasingAccelK" type="number" step="0.1" inputmode="decimal" value="1" oninput="onParamInput()"> m/s³</span><div class="err" id="error-increasingAccelK"></div></div>
+        </div>
+        <div id="params-decreasingAccel" class="params">
+          <div class="field"><label class="fl" for="decreasingAccelV0">Initial velocity, <span class="q" style="--c:var(--v)">u</span></label><span class="num"><input id="decreasingAccelV0" type="number" step="0.1" inputmode="decimal" value="0" oninput="onParamInput()"> m/s</span><div class="err" id="error-decreasingAccelV0"></div></div>
+          <div class="field"><label class="fl" for="decreasingAccelA0">Initial acceleration, <span class="q" style="--c:var(--a)">a₀</span></label><span class="num"><input id="decreasingAccelA0" type="number" step="1" inputmode="decimal" value="100" oninput="onParamInput()"> m/s²</span><div class="err" id="error-decreasingAccelA0"></div></div>
+          <div class="field"><label class="fl" for="decreasingAccelK">Rate of decrease, k (<span class="q" style="--c:var(--a)">a</span> = a₀ − kt)</label><span class="num"><input id="decreasingAccelK" type="number" step="0.1" inputmode="decimal" value="1" oninput="onParamInput()"> m/s³</span><div class="err" id="error-decreasingAccelK"></div></div>
+        </div>
+        <div id="params-constantDecel" class="params">
+          <div class="field"><label class="fl" for="decelInitialV">Initial velocity, <span class="q" style="--c:var(--v)">u</span></label><span class="num"><input id="decelInitialV" type="number" step="0.1" inputmode="decimal" value="10" oninput="onParamInput()"> m/s</span><div class="err" id="error-decelInitialV"></div></div>
+          <div class="field"><label class="fl" for="constantDecel">Constant deceleration, <span class="q" style="--c:var(--a)">a</span></label><span class="num"><input id="constantDecel" type="number" step="0.1" inputmode="decimal" value="5" oninput="onParamInput()"> m/s²</span><div class="err" id="error-constantDecel"></div></div>
+        </div>
+        <div class="note" id="motionNote"></div>
+        <div class="note bad" id="invalidNote">Enter a value within the range shown to update the other panels.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== MOTION ========== -->
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 8px}
+.tnow{font:700 18px "Space Grotesk",sans-serif;min-width:5.5em}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--ink)}
+#motionCanvas{display:block;width:100%;height:200px}
+</style>
+<section class="panel" data-panel="motion">
+  <div class="phead">
+    <h2>Motion</h2>
+    <div class="pctl">
+      <button class="ib" data-move="-1" aria-label="Move panel up">▲</button>
+      <button class="ib" data-move="1" aria-label="Move panel down">▼</button>
+      <button onclick="togglePanel(this)">Hide</button>
+    </div>
+  </div>
+  <div class="pbody">
+    <p class="sub">Position of the body every 1 s, from t = 0 to 8 s. Earlier dots are fainter.</p>
+    <div class="ctl">
+      <span class="tnow" id="tnow">t = 0 s</span>
+      <button onclick="resetMotion()">Reset</button>
+      <button id="backBtn" onclick="stepBack()" aria-label="Back one second">◀ 1 s</button>
+      <button id="playBtn" onclick="togglePlay()">Play</button>
+      <button id="stepBtn" onclick="stepMotion()" aria-label="Forward one second">1 s ▶</button>
+      <button id="allBtn" onclick="showAll()">Show all</button>
+      <label class="chk"><input type="checkbox" id="showLabels" checked onchange="drawMotion()"> Label times and positions</label>
+    </div>
+    <canvas id="motionCanvas" role="img" aria-label="Dots showing the position of the body each second"></canvas>
+    <p class="sub" id="turnNote" style="margin-top:6px"></p>
+  </div>
+</section>
+
+<!-- ========== TABLE + GRAPHS ========== -->
+<style>
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start;margin-bottom:16px}
+.bottom .panel{margin-bottom:0}
+@media(max-width:1150px){.bottom{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+.vt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.vt th,.vt td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card)}
+.vt th{text-align:right;font-weight:600;vertical-align:bottom}
+.vt th:first-child,.vt td:first-child{position:sticky;left:0;z-index:2;text-align:center;border-right:1px solid var(--line)}
+.vt tr.cur td{background:var(--panel)}
+.vt td.calc{color:var(--mute);font-size:13px}
+.vt td.on{font-weight:700;color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:0 18px}
+.area-opts{display:none;flex-wrap:wrap;gap:0 14px;align-items:center;border-top:1px solid var(--line);margin-top:4px}
+.trace{background:var(--panel);border-radius:10px;padding:8px 12px;margin:8px 0 14px}
+.trace label{font-weight:600}
+.slider{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+.slider input{flex:1;accent-color:var(--tr);min-height:36px;padding:0;border:0;background:none}
+.readout{font-weight:600;font-size:14px;color:var(--mute)}
+.gwrap{margin-bottom:16px}
+.gtitle{font:700 16px "Space Grotesk",Inter,sans-serif;margin-bottom:6px}
+.gtitle .hint{font:400 13px Inter,sans-serif;color:var(--mute)}
+canvas.graph{display:block;width:100%;height:320px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+#speedGraph{touch-action:pan-y}
+</style>
+<div class="bottom" id="bottomRow">
+
+<section class="panel" data-panel="table">
+  <div class="phead">
+    <h2>Data table</h2>
+    <div class="pctl">
+      <button class="ib" data-swap="-1" aria-label="Move panel left">◀</button>
+      <button class="ib" data-swap="1" aria-label="Move panel right">▶</button>
+      <button onclick="togglePanel(this)">Hide</button>
+    </div>
+  </div>
+  <div class="pbody">
+    <p class="sub">Tick the speed-time or acceleration-time graph to add those columns. A row turns bold when its gradient triangle is shown.</p>
+    <div class="scroll"><table class="vt" id="dataTable"></table></div>
+    <div class="note" id="tableNote"></div>
+  </div>
+</section>
+
+<section class="panel" data-panel="graphs">
+  <div class="phead">
+    <h2>Graphs</h2>
+    <div class="pctl">
+      <button class="ib" data-swap="-1" aria-label="Move panel left">◀</button>
+      <button class="ib" data-swap="1" aria-label="Move panel right">▶</button>
+      <button onclick="togglePanel(this)">Hide</button>
+    </div>
+  </div>
+  <div class="pbody">
+    <div class="opts">
+      <label class="chk"><input type="checkbox" id="showDistanceGraph" checked onchange="redrawAll()"> <span id="lblShowDistance">Distance-time graph</span></label>
+      <label class="chk"><input type="checkbox" id="showSpeedGraph" onchange="redrawAll()"> <span id="lblShowSpeed">Speed-time graph</span></label>
+      <label class="chk"><input type="checkbox" id="showAccelGraph" onchange="redrawAll()"> Acceleration-time graph</label>
+    </div>
+    <div class="area-opts" id="areaControlSection">
+      <label class="chk"><input type="checkbox" id="showAreaUnderGraph" onchange="redrawAll()"> <span id="lblShowArea">Show area under the speed-time graph</span></label>
+      <div class="ctl" style="margin:0"><button onclick="resetArea()">Reset area</button></div>
+    </div>
+
+    <div class="trace">
+      <label for="traceSlider">Trace line</label>
+      <div class="slider"><span>0 s</span><input type="range" id="traceSlider" min="0" max="8" step="0.1" value="0" oninput="redrawGraphs()"><span>8 s</span></div>
+      <div class="readout" id="traceReadout">t = 0.0 s</div>
+    </div>
+
+    <div class="gwrap" id="distanceGraphContainer">
+      <div class="gtitle"><span id="titleDistance">Distance-time graph</span> <span class="hint">(Click on the points to show/hide gradient triangles)</span></div>
+      <canvas id="distanceGraph" class="graph"></canvas>
+    </div>
+    <div class="gwrap" id="speedGraphContainer" style="display:none">
+      <div class="gtitle"><span id="titleSpeed">Speed-time graph</span> <span class="hint">(Click on the points to show/hide gradient triangles)</span></div>
+      <canvas id="speedGraph" class="graph"></canvas>
+    </div>
+    <div class="gwrap" id="accelGraphContainer" style="display:none">
+      <div class="gtitle">Acceleration-time graph</div>
+      <canvas id="accelGraph" class="graph"></canvas>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+</div>
+<span id="probe" style="display:none"></span>
+
+<script>
+// ===================================================================
+// Configuration
+// ===================================================================
+const FIELDS = {
+  initialPos:        { min: 0, max: 100, unit: 'm',    def: 0 },
+  constantSpeed:     { min: 0, max: 20,  unit: 'm/s',  def: 5 },
+  constantAccelV0:   { min: 0, max: 100, unit: 'm/s',  def: 0 },
+  constantAccel:     { min: 0, max: 20,  unit: 'm/s²', def: 5 },
+  increasingAccelV0: { min: 0, max: 100, unit: 'm/s',  def: 0 },
+  increasingAccelK:  { min: 1, max: 10,  unit: 'm/s³', def: 1 },
+  decreasingAccelV0: { min: 0, max: 100, unit: 'm/s',  def: 0 },
+  decreasingAccelA0: { min: 0, max: 100, unit: 'm/s²', def: 100 },
+  decreasingAccelK:  { min: 1, max: 10,  unit: 'm/s³', def: 1 },
+  decelInitialV:     { min: 0, max: 100, unit: 'm/s',  def: 10 },
+  constantDecel:     { min: 0, max: 20,  unit: 'm/s²', def: 5 }
+};
+const TYPE_FIELDS = {
+  stationary: ['initialPos'],
+  constantSpeed: ['constantSpeed'],
+  constantAccel: ['constantAccelV0', 'constantAccel'],
+  increasingAccel: ['increasingAccelV0', 'increasingAccelK'],
+  decreasingAccel: ['decreasingAccelV0', 'decreasingAccelA0', 'decreasingAccelK'],
+  constantDecel: ['decelInitialV', 'constantDecel']
+};
+const EQNS = {
+  stationary: 's = s₀,   v = 0,   a = 0',
+  constantSpeed: 's = vt,   a = 0',
+  constantAccel: 's = ut + ½at²,   v = u + at',
+  increasingAccel: 's = ut + ⅙kt³,   v = u + ½kt²,   a = kt',
+  decreasingAccel: 's = ut + ½a₀t² − ⅙kt³,   v = u + a₀t − ½kt²,   a = a₀ − kt',
+  constantDecel: 's = ut − ½at²,   v = u − at'
+};
+const GRAPH_H = 320;
+const GM = { l: 60, r: 60, t: 30, b: 70 };
+
+// ===================================================================
+// State
+// ===================================================================
+let P = { type: 'stationary' };
+let currentStep = 0;
+let triangleStates = { distance: {}, speed: {} };
+let areaBounds = { t1: 3, t2: 5 };
+let inputsValid = true;
+let tTurn = null;
+let Q = { s: 'Distance', v: 'Speed' };
+let C = {};
+let playTimer = null;
+const graphGeom = {};
+const $ = id => document.getElementById(id);
+
+// Colours come from the CSS tokens, so the canvases follow light and dark themes
+function refreshColors() {
+  const probe = $('probe');
+  const get = name => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color; };
+  C = { ink: get('--ink'), mute: get('--mute'), line: get('--line'), grid: get('--grid'), faint: get('--faint'),
+        card: get('--card'), panel: get('--panel'), d: get('--d'), v: get('--v'), a: get('--a'), tr: get('--tr') };
+}
+
+// ===================================================================
+// Equations of motion (analytical)
+// ===================================================================
+function pos(t) {
+  switch (P.type) {
+    case 'stationary':      return P.initialPos;
+    case 'constantSpeed':   return P.constantSpeed * t;
+    case 'constantAccel':   return P.constantAccelV0 * t + 0.5 * P.constantAccel * t * t;
+    case 'increasingAccel': return P.increasingAccelV0 * t + P.increasingAccelK * t ** 3 / 6;
+    case 'decreasingAccel': return P.decreasingAccelV0 * t + 0.5 * P.decreasingAccelA0 * t * t - P.decreasingAccelK * t ** 3 / 6;
+    case 'constantDecel':   return P.decelInitialV * t - 0.5 * P.constantDecel * t * t;
+  }
+  return 0;
+}
+function vel(t) {
+  switch (P.type) {
+    case 'stationary':      return 0;
+    case 'constantSpeed':   return P.constantSpeed;
+    case 'constantAccel':   return P.constantAccelV0 + P.constantAccel * t;
+    case 'increasingAccel': return P.increasingAccelV0 + 0.5 * P.increasingAccelK * t * t;
+    case 'decreasingAccel': return P.decreasingAccelV0 + P.decreasingAccelA0 * t - 0.5 * P.decreasingAccelK * t * t;
+    case 'constantDecel':   return P.decelInitialV - P.constantDecel * t;
+  }
+  return 0;
+}
+function acc(t) {
+  switch (P.type) {
+    case 'stationary':
+    case 'constantSpeed':   return 0;
+    case 'constantAccel':   return P.constantAccel;
+    case 'increasingAccel': return P.increasingAccelK * t;
+    case 'decreasingAccel': return P.decreasingAccelA0 - P.decreasingAccelK * t;
+    case 'constantDecel':   return -P.constantDecel;
+  }
+  return 0;
+}
+const FN = { distance: pos, speed: vel, accel: acc };
+
+function triangleSpan(t) {
+  if (t === 0) return [0, 2];
+  if (t === 8) return [6, 8];
+  return [t - 1, t + 1];
+}
+
+function firstNegative(f) {
+  let prev = f(0);
+  for (let i = 1; i <= 800; i++) {
+    const t = i / 100, cur = f(t);
+    if (prev >= 0 && cur < -1e-9) {
+      let lo = t - 0.01, hi = t;
+      for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (f(m) >= 0) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    }
+    prev = cur;
+  }
+  return null;
+}
+
+const r2 = x => { const r = Math.round(x * 100) / 100; return Math.abs(r) < 1e-9 ? 0 : r; };
+const f2 = x => r2(x).toFixed(2);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// ===================================================================
+// Inputs
+// ===================================================================
+function readField(id) {
+  const raw = $(id).value.trim();
+  const v = raw === '' ? NaN : Number(raw);
+  const { min, max } = FIELDS[id];
+  return { value: v, ok: Number.isFinite(v) && v >= min && v <= max };
+}
+
+function validateActiveFields() {
+  const type = $('motionType').value;
+  let allOk = true;
+  Object.keys(FIELDS).forEach(id => {
+    const active = TYPE_FIELDS[type].includes(id);
+    const { ok } = readField(id);
+    const bad = active && !ok;
+    const f = FIELDS[id];
+    $(id).classList.toggle('invalid', bad);
+    $('error-' + id).textContent = `Value must be between ${f.min} and ${f.max} ${f.unit}`;
+    $('error-' + id).classList.toggle('show', bad);
+    if (bad) allOk = false;
+  });
+  return allOk;
+}
+
+function onParamInput() { recompute(); }
+
+function onMotionTypeChange() {
+  const type = $('motionType').value;
+  document.querySelectorAll('.params').forEach(p => p.classList.remove('active'));
+  $('params-' + type).classList.add('active');
+  $('eqnNote').innerHTML = `<div class="eq">${EQNS[type]}</div>`;
+  recompute();
+}
+
+function recompute() {
+  stopPlay();
+  inputsValid = validateActiveFields();
+  $('invalidNote').classList.toggle('show', !inputsValid);
+  if (!inputsValid) { updateButtons(); return; }
+
+  const type = $('motionType').value;
+  P = { type };
+  TYPE_FIELDS[type].forEach(id => { P[id] = readField(id).value; });
+
+  currentStep = 0;
+  triangleStates = { distance: {}, speed: {} };
+  updateLabelsAndNotes();
+  redrawAll();
+}
+
+function updateLabelsAndNotes() {
+  tTurn = firstNegative(vel);
+  const reverses = tTurn !== null;
+  Q = reverses ? { s: 'Displacement', v: 'Velocity' } : { s: 'Distance', v: 'Speed' };
+
+  const notes = [];
+  if (reverses) {
+    notes.push(`<b>Sign convention:</b> take the starting direction as positive (+). The body comes to rest at t ≈ ${tTurn.toFixed(2)} s and then moves back, so values are shown as displacement and velocity. Negative values mean the body is moving the opposite way.`);
+  }
+  if (P.type === 'decreasingAccel') {
+    const aNeg = firstNegative(acc);
+    if (aNeg !== null) notes.push(`With these values the acceleration becomes negative after t ≈ ${aNeg.toFixed(2)} s, so the speed starts to decrease from then on.`);
+  }
+  $('motionNote').innerHTML = notes.join('<br><br>');
+  $('motionNote').classList.toggle('show', notes.length > 0);
+  $('tableNote').textContent = reverses ? 'Negative values: the body is moving the opposite way.' : '';
+  $('tableNote').classList.toggle('show', reverses);
+
+  $('lblShowDistance').textContent = `${Q.s}-time graph`;
+  $('lblShowSpeed').textContent = `${Q.v}-time graph`;
+  $('lblShowArea').textContent = `Show area under the ${Q.v.toLowerCase()}-time graph`;
+  $('titleDistance').textContent = `${Q.s}-time graph`;
+  $('titleSpeed').textContent = `${Q.v}-time graph`;
+  drawKey();
+}
+
+function drawKey() {
+  const items = [[`--d`, `${Q.s}, s`], [`--v`, `${Q.v}, v`], [`--a`, 'Acceleration, a'], [`--tr`, 'Trace line'], [`--ink`, 'Time, t']];
+  $('key').innerHTML = items.map(([c, t]) => `<span style="--c:var(${c})"><i></i>${t}</span>`).join('');
+}
+
+// ===================================================================
+// Time controls
+// ===================================================================
+function updateButtons() {
+  $('stepBtn').disabled = !inputsValid || currentStep >= 8;
+  $('allBtn').disabled = !inputsValid || currentStep >= 8;
+  $('backBtn').disabled = !inputsValid || currentStep <= 0;
+  $('playBtn').disabled = !inputsValid;
+  $('tnow').textContent = `t = ${currentStep} s`;
+}
+function setStep(n) { currentStep = clamp(n, 0, 8); redrawAll(); }
+function stepMotion() { stopPlay(); if (inputsValid) setStep(currentStep + 1); }
+function stepBack()   { stopPlay(); if (inputsValid) setStep(currentStep - 1); }
+function showAll()    { stopPlay(); if (inputsValid) setStep(8); }
+function resetMotion() {
+  stopPlay();
+  if (!inputsValid) return;
+  triangleStates = { distance: {}, speed: {} };
+  setStep(0);
+}
+function stopPlay() { clearInterval(playTimer); playTimer = null; $('playBtn').textContent = 'Play'; }
+function togglePlay() {
+  if (playTimer) { stopPlay(); return; }
+  if (!inputsValid) return;
+  if (currentStep >= 8) setStep(0);
+  $('playBtn').textContent = 'Pause';
+  playTimer = setInterval(() => { if (currentStep >= 8) { stopPlay(); return; } setStep(currentStep + 1); }, 800);
+}
+
+function resetArea() { areaBounds = { t1: 3, t2: 5 }; redrawGraphs(); }
+
+function resetAll() {
+  $('motionType').value = 'stationary';
+  Object.keys(FIELDS).forEach(id => { $(id).value = FIELDS[id].def; });
+  areaBounds = { t1: 3, t2: 5 };
+  $('traceSlider').value = 0;
+  $('showDistanceGraph').checked = true;
+  $('showSpeedGraph').checked = false;
+  $('showAccelGraph').checked = false;
+  $('showAreaUnderGraph').checked = false;
+  $('showLabels').checked = true;
+  onMotionTypeChange();
+}
+
+function redrawAll() {
+  refreshColors();
+  updateButtons();
+  drawMotion();
+  redrawGraphs();
+}
+
+// ===================================================================
+// Panels: show/hide, move with buttons, drag with mouse/touch/pen
+// ===================================================================
+function togglePanel(button) {
+  const panel = button.closest('.panel');
+  panel.classList.toggle('collapsed');
+  button.textContent = panel.classList.contains('collapsed') ? 'Show' : 'Hide';
+  if (!panel.classList.contains('collapsed')) requestAnimationFrame(redrawAll);
+}
+const unitOf = panel => panel.parentElement.id === 'bottomRow' ? $('bottomRow') : panel;
+
+function moveUnit(unit, dir) {
+  const box = $('panelsContainer'), items = [...box.children], i = items.indexOf(unit), j = i + dir;
+  if (j < 0 || j >= items.length) return;
+  box.insertBefore(unit, dir < 0 ? items[j] : items[j].nextSibling);
+  afterReorder();
+}
+function swapBottom(panel, dir) {
+  const row = $('bottomRow'), kids = [...row.children], i = kids.indexOf(panel), j = i + dir;
+  if (j < 0 || j >= kids.length) return;
+  row.insertBefore(panel, dir < 0 ? kids[j] : kids[j].nextSibling);
+  row.style.gridTemplateColumns = row.firstElementChild.dataset.panel === 'table' ? '' :
+    (matchMedia('(max-width:1150px)').matches ? '' : 'minmax(0,1.15fr) minmax(0,1fr)');
+  afterReorder();
+}
+function afterReorder() { updateMoveButtons(); requestAnimationFrame(redrawAll); }
+function updateMoveButtons() {
+  const items = [...$('panelsContainer').children];
+  document.querySelectorAll('[data-move]').forEach(b => {
+    const i = items.indexOf(b.closest('.panel')), d = +b.dataset.move;
+    b.disabled = i + d < 0 || i + d >= items.length;
+  });
+  const kids = [...$('bottomRow').children];
+  document.querySelectorAll('[data-swap]').forEach(b => {
+    const i = kids.indexOf(b.closest('.panel')), d = +b.dataset.swap;
+    b.disabled = i + d < 0 || i + d >= kids.length;
+  });
+}
+function initPanels() {
+  document.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => moveUnit(b.closest('.panel'), +b.dataset.move)));
+  document.querySelectorAll('[data-swap]').forEach(b => b.addEventListener('click', () => swapBottom(b.closest('.panel'), +b.dataset.swap)));
+  let dragged = null;
+  document.querySelectorAll('.phead').forEach(h => {
+    h.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      dragged = h.closest('.panel');
+      dragged.classList.add('dragging');
+      h.setPointerCapture(e.pointerId);
+    });
+    h.addEventListener('pointermove', e => {
+      if (!dragged) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const target = el && el.closest('.panel');
+      if (!target || target === dragged) return;
+      const passed = (node, dir, horiz) => {
+        const r = node.getBoundingClientRect();
+        return horiz ? (dir > 0 ? e.clientX > r.left + r.width / 2 : e.clientX < r.left + r.width / 2)
+                     : (dir > 0 ? e.clientY > r.top + r.height / 2 : e.clientY < r.top + r.height / 2);
+      };
+      const dIn = dragged.parentElement.id === 'bottomRow', tIn = target.parentElement.id === 'bottomRow';
+      if (dIn && tIn) {
+        const kids = [...$('bottomRow').children];
+        const dir = kids.indexOf(target) > kids.indexOf(dragged) ? 1 : -1;
+        const stacked = matchMedia('(max-width:1150px)').matches;
+        if (passed(target, dir, !stacked)) swapBottom(dragged, dir);
+      } else {
+        const unit = dIn ? $('bottomRow') : dragged, tu = unitOf(target);
+        const items = [...$('panelsContainer').children], di = items.indexOf(unit), ti = items.indexOf(tu);
+        if (ti < 0 || ti === di) return;
+        const dir = ti > di ? 1 : -1;
+        if (passed(tu, dir, false)) moveUnit(unit, dir);
+      }
+    });
+    const end = () => { if (dragged) { dragged.classList.remove('dragging'); dragged = null; } };
+    h.addEventListener('pointerup', end);
+    h.addEventListener('pointercancel', end);
+  });
+  updateMoveButtons();
+}
+
+// ===================================================================
+// Drawing helpers
+// ===================================================================
+function setupCanvas(canvas, cssH) {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 10) return null;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, cssH);
+  ctx.fillStyle = C.card;
+  ctx.fillRect(0, 0, rect.width, cssH);
+  return { ctx, W: rect.width, H: cssH };
+}
+function niceAxis(lo, hi) {
+  lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+  if (hi - lo < 1e-9) hi = lo + 5;
+  const rough = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(rough)));
+  const mults = mag >= 10 ? [1, 2, 2.5, 5, 10] : [1, 2, 5, 10];
+  let iv = mag * 10;
+  for (const m of mults) if (mag * m >= rough - 1e-12) { iv = mag * m; break; }
+  iv = Math.max(iv, 1);
+  const min = Math.floor(lo / iv + 1e-9) * iv;
+  let max = Math.ceil(hi / iv - 1e-9) * iv;
+  if (max <= min) max = min + iv;
+  return { min, max, iv };
+}
+const fmtTick = v => { const r = Math.round(v * 100) / 100; return r < 0 ? '−' + Math.abs(r) : String(r); };
+const FONT = (w, s) => `${w} ${s}px Inter, system-ui, sans-serif`;
+
+// ===================================================================
+// Motion panel: dot trail
+// ===================================================================
+function drawMotion() {
+  const usedTwo = tTurn !== null && tTurn < 8;
+  const cssH = usedTwo ? 250 : 200;
+  $('motionCanvas').style.height = cssH + 'px';
+  const c = setupCanvas($('motionCanvas'), cssH);
+  if (!c) return;
+  const { ctx, W, H } = c;
+  let lo = 0, hi = 0;
+  for (let t = 0; t <= 8; t++) { lo = Math.min(lo, pos(t)); hi = Math.max(hi, pos(t)); }
+  if (hi - lo < 100) hi = lo + 100;
+  const ax = niceAxis(lo, hi);
+  const m = 44;
+  const X = s => m + (s - ax.min) / (ax.max - ax.min) * (W - 2 * m);
+  const lane = t => (tTurn !== null && t > tTurn) ? 1 : 0;
+  const trackY = usedTwo ? [90, 140] : [116];
+  const axisY = H - 46;
+
+  // position axis
+  ctx.strokeStyle = C.mute; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(m, axisY); ctx.lineTo(W - m, axisY); ctx.stroke();
+  ctx.font = FONT(400, 12.5); ctx.fillStyle = C.mute; ctx.textAlign = 'center';
+  const n = Math.round((ax.max - ax.min) / ax.iv);
+  const skip = Math.ceil(n / Math.max(2, Math.floor((W - 2 * m) / 56)));
+  for (let k = 0; k <= n; k++) {
+    const v = ax.min + k * ax.iv, x = X(v);
+    ctx.beginPath(); ctx.moveTo(x, axisY); ctx.lineTo(x, axisY + 5); ctx.stroke();
+    if (k % skip === 0 || k === n) ctx.fillText(fmtTick(v), x, axisY + 18);
+  }
+  ctx.textAlign = 'right';
+  ctx.fillText(Q.s === 'Displacement' ? 'position / m (starting direction +)' : 'position / m', W - m, axisY + 36);
+
+  // tracks
+  ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+  (usedTwo ? [0, 1] : [0]).forEach(l => { ctx.beginPath(); ctx.moveTo(X(ax.min), trackY[l]); ctx.lineTo(X(ax.max), trackY[l]); ctx.stroke(); });
+  // start marker
+  ctx.setLineDash([3, 3]); ctx.strokeStyle = C.mute; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(X(pos(0)), trackY[0] - 14); ctx.lineTo(X(pos(0)), (usedTwo ? trackY[1] : trackY[0]) + 14); ctx.stroke();
+  // turning point link
+  if (usedTwo) {
+    ctx.strokeStyle = C.v; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    const xt = X(pos(tTurn));
+    ctx.beginPath(); ctx.moveTo(xt, trackY[0]); ctx.lineTo(xt, trackY[1]); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // dots, earlier ones fainter (linear fade)
+  for (let t = 0; t <= currentStep; t++) {
+    ctx.globalAlpha = currentStep === 0 ? 1 : 0.2 + 0.8 * t / currentStep;
+    ctx.fillStyle = C.d;
+    ctx.beginPath(); ctx.arc(X(pos(t)), trackY[lane(t)], 7, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = C.d; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(X(pos(currentStep)), trackY[lane(currentStep)], 12, 0, 2 * Math.PI); ctx.stroke();
+
+  // labels: dots at the same place share one label
+  if ($('showLabels').checked) {
+    const groups = [];
+    for (let t = 0; t <= currentStep; t++) {
+      const x = X(pos(t)), l = lane(t), g = groups[groups.length - 1];
+      if (g && g.l === l && Math.abs(g.x - x) < 1) g.b = t; else groups.push({ a: t, b: t, l, x });
+    }
+    const placed = [];
+    ctx.font = FONT(400, 12.5);
+    groups.slice().reverse().forEach(g => {
+      const txt = `${g.a}${g.b > g.a ? '–' + g.b : ''} s, ${fmtTick(r2(pos(g.a)))} m`;
+      const w = ctx.measureText(txt).width + 6;
+      const cx = clamp(g.x, w / 2 + 2, W - w / 2 - 2);
+      const ys = g.l === 0 ? [0, 1, 2, 3, 4].map(k => trackY[0] - 18 - k * 15) : [0, 1, 2].map(k => trackY[1] + 26 + k * 14);
+      const y = ys.find(yy => yy > 10 && yy < axisY - 8 && !placed.some(p => Math.abs(p.y - yy) < 12 && Math.abs(p.x - cx) < (p.w + w) / 2));
+      if (y === undefined) return;
+      placed.push({ x: cx, y, w });
+      ctx.globalAlpha = currentStep === 0 ? 1 : 0.45 + 0.55 * g.b / currentStep;
+      ctx.fillStyle = C.ink; ctx.textAlign = 'center';
+      ctx.fillText(txt, cx, y);
+    });
+    ctx.globalAlpha = 1;
+  }
+  $('turnNote').textContent = usedTwo
+    ? 'The body turns back. Dots after it stops are drawn on a second track so they do not hide earlier dots.' : '';
+}
+
+// ===================================================================
+// Table
+// ===================================================================
+function updateTable() {
+  const showSpeed = $('showSpeedGraph').checked, showAccel = $('showAccelGraph').checked;
+  const q = (c, t) => `<span class="q" style="--c:var(${c})">${t}</span>`;
+  let h = `<thead><tr><th>Time,<br>t / s</th><th>${q('--d', Q.s + ',<br>s / m')}</th>`;
+  if (showSpeed) h += `<th>${q('--v', Q.v + ',<br>v / m s⁻¹')}</th><th>${q('--v', Q.v + '<br>calculation')}</th>`;
+  if (showAccel) h += `<th>${q('--a', 'Acceleration,<br>a / m s⁻²')}</th><th>${q('--a', 'Acceleration<br>calculation')}</th>`;
+  h += '</tr></thead><tbody>';
+  for (let t = 0; t <= currentStep; t++) {
+    h += `<tr${t === currentStep ? ' class="cur"' : ''}><td>${t}</td><td>${f2(pos(t))}</td>`;
+    if (showSpeed) {
+      const v = vel(t), on = !!triangleStates.distance[t];
+      h += `<td class="${on ? 'on' : ''}">${f2(v)}</td><td class="calc${on ? ' on' : ''}">Δs = ${f2(v * 2)}, Δt = 2</td>`;
+    }
+    if (showAccel) {
+      const a = acc(t), on = !!triangleStates.speed[t];
+      h += `<td class="${on ? 'on' : ''}">${f2(a)}</td><td class="calc${on ? ' on' : ''}">Δv = ${f2(a * 2)}, Δt = 2</td>`;
+    }
+    h += '</tr>';
+  }
+  $('dataTable').innerHTML = h + '</tbody>';
+}
+
+// ===================================================================
+// Graphs
+// ===================================================================
+function redrawGraphs() {
+  const show = { distance: $('showDistanceGraph').checked, speed: $('showSpeedGraph').checked, accel: $('showAccelGraph').checked };
+  $('distanceGraphContainer').style.display = show.distance ? 'block' : 'none';
+  $('speedGraphContainer').style.display = show.speed ? 'block' : 'none';
+  $('accelGraphContainer').style.display = show.accel ? 'block' : 'none';
+  $('areaControlSection').style.display = show.speed ? 'flex' : 'none';
+  if (!C.ink) refreshColors();
+  Object.keys(show).forEach(k => { if (show[k]) drawGraph(k); });
+  const t = parseFloat($('traceSlider').value);
+  $('traceReadout').textContent = `t = ${t.toFixed(1)} s` + (t > currentStep ? ` (press 1 s ▶ until t = ${Math.ceil(t)} s to see values)` : '');
+  updateTable();
+}
+
+function triangleGeometry(kind, t) {
+  const slope = kind === 'distance' ? vel(t) : acc(t), c = FN[kind](t), [t1, t2] = triangleSpan(t);
+  return { t1, t2, slope, yA: c - slope * (t - t1), yC: c + slope * (t2 - t) };
+}
+
+function drawGraph(kind) {
+  const cv = setupCanvas($(kind + 'Graph'), GRAPH_H);
+  if (!cv) return;
+  const { ctx, W, H } = cv;
+  const f = FN[kind], n = currentStep;
+  const color = kind === 'distance' ? C.d : kind === 'speed' ? C.v : C.a;
+
+  let lo = f(0), hi = f(0);
+  for (let t = 0; t <= n + 1e-9; t += 0.05) { lo = Math.min(lo, f(t)); hi = Math.max(hi, f(t)); }
+  const tris = [];
+  if (kind !== 'accel') {
+    Object.keys(triangleStates[kind]).forEach(k => {
+      const t = +k;
+      if (!triangleStates[kind][t] || t > n) return;
+      const g = triangleGeometry(kind, t);
+      tris.push({ t, ...g });
+      lo = Math.min(lo, g.yA, g.yC); hi = Math.max(hi, g.yA, g.yC);
+    });
+  }
+  const ax = niceAxis(lo, hi);
+  const plotW = W - GM.l - GM.r, plotH = H - GM.t - GM.b;
+  const X = t => GM.l + plotW * t / 8;
+  const Y = v => H - GM.b - (v - ax.min) / (ax.max - ax.min) * plotH;
+  graphGeom[kind] = { W, plotW };
+
+  // grid and ticks
+  ctx.lineWidth = 1; ctx.font = FONT(400, 12.5);
+  ctx.textAlign = 'right';
+  const nT = Math.round((ax.max - ax.min) / ax.iv);
+  for (let k = 0; k <= nT; k++) {
+    const v = ax.min + k * ax.iv, y = Y(v);
+    ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(GM.l, y); ctx.lineTo(W - GM.r, y); ctx.stroke();
+    ctx.fillStyle = C.mute; ctx.fillText(fmtTick(v), GM.l - 8, y + 4);
+  }
+  ctx.textAlign = 'center';
+  for (let t = 0; t <= 8; t++) {
+    ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(X(t), GM.t); ctx.lineTo(X(t), H - GM.b); ctx.stroke();
+    ctx.fillStyle = C.mute; ctx.fillText(t, X(t), H - GM.b + 18);
+  }
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(GM.l, GM.t); ctx.lineTo(GM.l, H - GM.b); ctx.lineTo(W - GM.r, H - GM.b); ctx.stroke();
+  if (ax.min < 0) { ctx.strokeStyle = C.mute; ctx.beginPath(); ctx.moveTo(GM.l, Y(0)); ctx.lineTo(W - GM.r, Y(0)); ctx.stroke(); }
+
+  const yLabel = kind === 'distance' ? `${Q.s}, s / m` : kind === 'speed' ? `${Q.v}, v / m s⁻¹` : 'Acceleration, a / m s⁻²';
+  ctx.save(); ctx.translate(16, GM.t + plotH / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = color; ctx.font = FONT(600, 13); ctx.fillText(yLabel, 0, 0); ctx.restore();
+  ctx.fillStyle = C.ink; ctx.font = FONT(600, 13); ctx.fillText('Time, t / s', GM.l + plotW / 2, H - 10);
+
+  // area under the speed-time graph (behind the curve)
+  let area = null;
+  if (kind === 'speed' && $('showAreaUnderGraph').checked && n >= 1) {
+    const t2 = Math.min(areaBounds.t2, n), t1 = Math.min(areaBounds.t1, t2 - 1);
+    area = { t1, t2, value: 0 };
+    const N = Math.round((t2 - t1) * 100);
+    ctx.globalAlpha = 0.25; ctx.fillStyle = C.d;
+    ctx.beginPath(); ctx.moveTo(X(t1), Y(0));
+    for (let i = 0; i <= N; i++) { const t = t1 + (t2 - t1) * i / N; ctx.lineTo(X(t), Y(vel(t))); }
+    ctx.lineTo(X(t2), Y(0)); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+    const dt = (t2 - t1) / N;   // trapezoidal rule on the exact v(t)
+    for (let i = 0; i < N; i++) { const ta = t1 + i * dt; area.value += (vel(ta) + vel(ta + dt)) * dt / 2; }
+  }
+
+  // gradient triangles; labels never overlap
+  const placed = [];
+  const hit = r => placed.some(p => r.x < p.x + p.w && r.x + r.w > p.x && r.y < p.y + p.h && r.y + r.h > p.y);
+  const spot = (x, y, w, h, align) => {
+    const left = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+    for (const dy of [0, 36, -36, 72, -72, 108, -108, 144]) {
+      const top = clamp(y + dy - 13, 4, H - GM.b - h), r = { x: left, y: top, w, h };
+      if (!hit(r)) { placed.push(r); return top + 13; }
+    }
+    const top = clamp(y - 13, 4, H - GM.b - h); placed.push({ x: left, y: top, w, h }); return top + 13;
+  };
+  tris.forEach(g => {
+    const x1 = X(g.t1), x2 = X(g.t2), yA = Y(g.yA), yC = Y(g.yC);
+    const tc = kind === 'distance' ? C.v : C.a;
+    ctx.globalAlpha = 0.2; ctx.fillStyle = tc;
+    ctx.beginPath(); ctx.moveTo(x1, yA); ctx.lineTo(x2, yA); ctx.lineTo(x2, yC); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = tc; ctx.lineWidth = 2; ctx.stroke();
+
+    const dT = g.t2 - g.t1, rise = g.slope * dT;
+    const riseTxt = kind === 'distance' ? `Δs = ${f2(rise)} m` : `Δv = ${f2(rise)} m/s`;
+    const gradTxt = kind === 'distance' ? `${Q.v} = ${f2(g.slope)} m/s` : `Acceleration = ${f2(g.slope)} m/s²`;
+    ctx.font = FONT(600, 13); ctx.textAlign = 'center'; ctx.fillStyle = C.ink;
+    const dtTxt = `Δt = ${dT} s`;
+    ctx.fillText(dtTxt, (x1 + x2) / 2, spot((x1 + x2) / 2, g.slope >= 0 ? yA + 16 : yA - 6, ctx.measureText(dtTxt).width + 4, 16, 'center'));
+    const w = Math.max(ctx.measureText(riseTxt).width, ctx.measureText(gradTxt).width) + 4;
+    let tx = x2 + 8, align = 'left';
+    if (tx + w > W - 4) { tx = x1 - 8; align = 'right'; }
+    ctx.textAlign = align;
+    const ty = spot(tx, (yA + yC) / 2, w, 34, align);
+    ctx.fillStyle = C.ink; ctx.fillText(riseTxt, tx, ty);
+    ctx.fillStyle = tc; ctx.fillText(gradTxt, tx, ty + 17);
+  });
+
+  // smooth curve from the equation, then the 1 s points
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(f(0)));
+  for (let t = 0.05; t <= n + 1e-9; t += 0.05) ctx.lineTo(X(t), Y(f(t)));
+  ctx.stroke();
+  for (let t = 0; t <= n; t++) {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(t), Y(f(t)), 5, 0, 2 * Math.PI); ctx.fill();
+    if (kind !== 'accel' && triangleStates[kind][t]) {
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(t), Y(f(t)), 9, 0, 2 * Math.PI); ctx.stroke();
+    }
+  }
+
+  // area handles and value
+  if (area) {
+    [area.t1, area.t2].forEach(t => {
+      ctx.strokeStyle = C.d; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(X(t), GM.t); ctx.lineTo(X(t), H - GM.b); ctx.stroke();
+      ctx.fillStyle = C.d; ctx.beginPath(); ctx.arc(X(t), GM.t + plotH / 2, 7, 0, 2 * Math.PI); ctx.fill();
+      ctx.font = FONT(600, 12); ctx.textAlign = 'center'; ctx.fillText(`t = ${t} s`, X(t), GM.t - 10);
+    });
+    ctx.font = FONT(600, 14); ctx.fillStyle = C.d; ctx.textAlign = 'center';
+    ctx.fillText(`Area = ${f2(area.value)} m`, clamp((X(area.t1) + X(area.t2)) / 2, 70, W - 70), H - GM.b + 38);
+    graphGeom.speed.handles = { x1: X(area.t1), x2: X(area.t2) };
+  } else if (kind === 'speed') graphGeom.speed.handles = null;
+
+  // trace line with value popup
+  const tt = parseFloat($('traceSlider').value);
+  if (tt <= n + 1e-9) {
+    const lx = X(tt), val = f(tt);
+    ctx.strokeStyle = C.tr; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(lx, GM.t); ctx.lineTo(lx, H - GM.b); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.tr; ctx.beginPath(); ctx.arc(lx, Y(val), 4, 0, 2 * Math.PI); ctx.fill();
+    const sym = kind === 'distance' ? 's' : kind === 'speed' ? 'v' : 'a';
+    const unit = kind === 'distance' ? 'm' : kind === 'speed' ? 'm/s' : 'm/s²';
+    const txt = `t = ${tt.toFixed(1)} s, ${sym} = ${f2(val)} ${unit}`;
+    ctx.font = FONT(600, 12);
+    const bw = ctx.measureText(txt).width + 14, bh = 24;
+    let bx = lx + 8; if (bx + bw > W - 4) bx = lx - 8 - bw;
+    const by = clamp(Y(val) - 34, GM.t, H - GM.b - bh);
+    ctx.fillStyle = C.card; ctx.strokeStyle = C.tr; ctx.lineWidth = 1.5;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 6); else ctx.rect(bx, by, bw, bh);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 7, by + 16);
+  }
+}
+
+// ===================================================================
+// Graph interaction: triangles (click/tap) and area handles (drag)
+// ===================================================================
+function initGraphInteraction() {
+  let suppressClick = false, dragging = null;
+  ['distance', 'speed'].forEach(kind => {
+    const canvas = $(kind + 'Graph');
+    canvas.addEventListener('click', e => {
+      if (kind === 'speed' && suppressClick) { suppressClick = false; return; }
+      const geo = graphGeom[kind]; if (!geo) return;
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (x < GM.l - 12 || x > geo.W - GM.r + 12 || y < GM.t - 12 || y > GRAPH_H - GM.b + 12) return;
+      const tc = (x - GM.l) / geo.plotW * 8, tn = Math.round(tc);
+      if (Math.abs(tc - tn) < 0.3 && tn >= 0 && tn <= currentStep) {
+        if (triangleStates[kind][tn]) delete triangleStates[kind][tn]; else triangleStates[kind][tn] = true;
+        redrawGraphs();
+      }
+    });
+  });
+  const sc = $('speedGraph');
+  sc.addEventListener('pointerdown', e => {
+    suppressClick = false;
+    const geo = graphGeom.speed;
+    if (!$('showAreaUnderGraph').checked || !geo || !geo.handles) return;
+    const x = e.clientX - sc.getBoundingClientRect().left, tol = e.pointerType === 'mouse' ? 10 : 22;
+    const d1 = Math.abs(x - geo.handles.x1), d2 = Math.abs(x - geo.handles.x2);
+    if (Math.min(d1, d2) > tol) return;
+    dragging = d1 <= d2 ? 't1' : 't2';
+    suppressClick = true;
+    sc.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  sc.addEventListener('pointermove', e => {
+    const geo = graphGeom.speed; if (!geo) return;
+    const x = e.clientX - sc.getBoundingClientRect().left;
+    if (!dragging) {
+      const h = geo.handles;
+      sc.style.cursor = h && $('showAreaUnderGraph').checked && (Math.abs(x - h.x1) < 10 || Math.abs(x - h.x2) < 10) ? 'ew-resize' : 'pointer';
+      return;
+    }
+    const t = clamp(Math.round((x - GM.l) / geo.plotW * 8), 0, currentStep);
+    const t2Now = Math.min(areaBounds.t2, currentStep), t1Now = Math.min(areaBounds.t1, t2Now - 1);
+    areaBounds = dragging === 't1' ? { t1: Math.min(t, t2Now - 1), t2: t2Now } : { t1: t1Now, t2: Math.max(t, t1Now + 1) };
+    redrawGraphs();
+  });
+  sc.addEventListener('pointerup', () => { dragging = null; });
+  sc.addEventListener('pointercancel', () => { dragging = null; suppressClick = false; });
+}
+
+// ===================================================================
+// Start-up
+// ===================================================================
+initPanels();
+initGraphInteraction();
+onMotionTypeChange();
+
+let resizeTimer = null;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(redrawAll, 100); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+document.fonts && document.fonts.ready.then(redrawAll);
+</script>
+</body>
+</html>
