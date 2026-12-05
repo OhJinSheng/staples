@@ -32,7 +32,9 @@
     "description": "Horizontal and Vertical Levers",
     "file": "interactives/analysis of moments.html",
     "preview": "images/analysis of moments.jpeg",
-    "videos": []
+    "videos": [
+      { "id": "X5nnj7Pd9eg", "label": "Moments Overview" }
+    ]
   },
  {
     "title": "Angled Levers",
