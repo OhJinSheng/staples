@@ -26,7 +26,7 @@
     "preview": "images/kinematics.jpeg",
     "videos": [
       { "id": "NGzi--WZO_w", "label": "01 constant speed walkthrough" },
-      { "id": "Pi-BCWSVXk", "label": "02 constant acceleration walkthrough" },
+      { "id": "ZPi-BCWSVXk", "label": "02 constant acceleration walkthrough" },
       { "id": "CT2ESVCj9yY", "label": "03 constant deceleration walkthrough" },
       { "id": "wphGLvpjtTY", "label": "04 increasing acceleration walkthrough" }
     ]
