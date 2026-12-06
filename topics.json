@@ -24,7 +24,12 @@
     "description": "Motion Graphs, Gradients, Areas under Graphs",
     "file": "interactives/kinematics.html",
     "preview": "images/kinematics.jpeg",
-    "videos": []
+    "videos": [
+      { "id": "NGzi--WZO_w", "label": "01 constant speed walkthrough" },
+      { "id": "Pi-BCWSVXk", "label": "02 constant acceleration walkthrough" },
+      { "id": "CT2ESVCj9yY", "label": "03 constant deceleration walkthrough" },
+      { "id": "wphGLvpjtTY", "label": "04 increasing acceleration walkthrough" }
+    ]
   },
  {
     "title": "Analysis of Moments",
