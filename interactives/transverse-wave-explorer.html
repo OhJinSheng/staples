@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transverse Wave Explorer</title>
+<meta name="claude:search" content="An interactive physics explorer for transverse waves on a rope. Students change amplitude, frequency and wave speed, watch a displacement–distance graph made of particles, pick particles to see their displacement–time graphs, and drag wavelength and period markers. Live working shows T = 1/f, v = fλ and v = λ/T as speed = distance ÷ time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<style>
+/* VOICE: clear, exact lab graphing for Sec 3/4 students — calm, no props.
+   IDEA: a data-logger printout: two linked traces on graph paper with measuring brackets.
+   PICTURE: the live wave itself, made of tappable particles, plus the linked d–t trace.
+   COLOUR and TYPE: white/black ground; colour = meaning (λ teal, T magenta, f indigo, particles red/blue/amber). Archivo.
+   LAYOUT: controls, then the two graphs stacked; working beside them on wide screens, below on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121418);--ink:light-dark(#15181d,#eceef1);--mut:light-dark(#5d6672,#9ea6b2);--line:light-dark(#dfe3e8,#2a2f37);--card:light-dark(#f5f6f8,#1a1d23);--lam:light-dark(#0b8a73,#35d3b3);--T:light-dark(#b8327a,#ff74b8);--f:light-dark(#3949ab,#93a1ff);--red:light-dark(#d62d20,#ff5f52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.fig{position:relative}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;outline:none}
+.fig>canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--f)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cl{color:var(--lam);font-weight:700}.cT{color:var(--T);font-weight:700}.cf{color:var(--f);font-weight:700}.cv{font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:8px;border-top:6px solid var(--ink)}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;font-stretch:112%;text-wrap:balance}
+.lede{margin:0;max-width:68ch;color:var(--mut)}
+.tag{display:inline-block;margin-top:10px;font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
+</style>
+<header class="band">
+  <h1>Transverse wave explorer</h1>
+  <p class="lede">Each dot is a particle of a rope. The particles only move up and down, while the wave travels to the right. Change the wave, read the wavelength and period off the graphs, and check them against the wave equation.</p>
+  <span class="tag">5086 Physics · 9 General properties of waves (c), (d)</span>
+</header>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px;align-items:start;padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.sl label output{font-weight:700}
+.sl small{display:block;font-size:13px;color:var(--mut);margin-top:-2px}
+input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Archivo,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:46px;padding:0 8px}
+.stepinfo{flex-basis:100%;font-size:13px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btns{grid-column:1/-1}
+@media(max-width:600px){.ctl{grid-template-columns:1fr}}
+</style>
+<section class="band ctl" aria-label="Wave controls">
+  <div class="sl"><label for="inA"><span>Amplitude <i>A</i></span><output id="oA" class="num">6 cm</output></label><input id="inA" type="range" min="2" max="10" step="1" value="6"></div>
+  <div class="sl"><label for="inF"><span class="cf">Frequency <i>f</i></span><output id="oF" class="num cf">1.00 Hz</output></label><input id="inF" type="range" min="0.5" max="2" step="0.25" value="1"></div>
+  <div class="sl"><label for="inV"><span>Wave speed <i>v</i></span><output id="oV" class="num">2.0 m/s</output></label><input id="inV" type="range" min="1" max="3" step="0.5" value="2"><small>Set by the rope (the medium), not by the source</small></div>
+  <div class="btns">
+    <button id="bPlay" class="pri" aria-label="Pause">❚❚ Pause</button>
+    <div class="seg" role="group" aria-label="Playback speed"><button data-s="0.25" aria-pressed="false">¼×</button><button data-s="0.5" aria-pressed="true">½×</button><button data-s="1" aria-pressed="false">1×</button></div>
+    <button id="bBack" aria-label="Step back">⏮ Step</button>
+    <button id="bStep" aria-label="Step forward">Step ⏭</button>
+    <button id="bReset">Reset time</button>
+    <small class="stepinfo" id="stepInfo"></small>
+  </div>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
+.gh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px;margin:0 0 4px}
+.gh h2{font-size:19px;margin:0;font-weight:700}
+.gh p{margin:0;font-size:14px;color:var(--mut)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+#g1w{height:300px}#g2w{height:270px}
+@media(max-width:600px){#g1w{height:250px}#g2w{height:230px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:2px 4px 2px 10px;border-radius:20px;border:1.5px solid currentColor}
+.chip button{min-height:30px;min-width:30px;padding:0;border:0;background:none;color:inherit;font-size:16px}
+.phase{font-size:14px;margin:4px 0 0;padding-left:16px}
+.phase:empty{display:none}
+.g2{margin-top:26px}
+</style>
+<div class="band main">
+<section aria-label="Graphs">
+  <div class="gh"><h2>Displacement–distance graph</h2><p class="num">a snapshot of the whole rope at <b id="tNow1">t = 0.00 s</b> · wave travels → at <b id="vNow">2.0 m/s</b></p></div>
+  <div class="fig" id="g1w"><canvas id="g1" tabindex="0" aria-label="Displacement against distance. Tap a particle to track it. Drag the wavelength bracket, or use arrow keys."></canvas></div>
+  <p class="hint">Tap a particle to track it (up to 3). Drag the <span class="cl">λ</span> bracket anywhere along the rope: its two ends always land on points in phase — same displacement, moving the same way.</p>
+
+  <div class="g2">
+  <div class="gh"><h2>Displacement–time graph</h2><p>how the selected particles move as time passes</p></div>
+  <div class="chips" id="chips"></div>
+  <div class="fig" id="g2w"><canvas id="g2" tabindex="0" aria-label="Displacement against time for the selected particles. Drag the period bracket, or use arrow keys. Drag elsewhere to scrub time."></canvas></div>
+  <p class="hint">Drag the <span class="cT">T</span> bracket: one full oscillation fits between its ends wherever you start. Drag anywhere else on this graph to scrub time — both graphs move together.</p>
+  <ul class="phase" id="phase"></ul>
+  </div>
+</section>
+
+<style>
+aside h2{font-size:19px;margin:0 0 10px;font-weight:700}
+.card{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:16px;font-weight:700}
+.eq{font-size:16px;margin:6px 0}
+.eq .big{font-size:20px}
+.eq{line-height:1.5;padding-block:2px}.eq .katex{font-size:1em}.eq.big .katex{font-size:1.08em}
+.fg{display:block;font-size:13px;color:var(--mut);line-height:1.3;margin-top:4px}
+.katex .cf{color:var(--f)}.katex .cl{color:var(--lam)}.katex .cT{color:var(--T)}
+.card p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.trk{margin-top:10px;padding:10px 12px;border:1.5px dashed var(--line);border-radius:10px;font-size:15px}
+.trk:empty{display:none}
+.eq.num,.trk.num{white-space:normal}
+#bOne{width:100%;margin-top:10px}
+details{font-size:15px}summary{cursor:pointer;font-weight:700;min-height:32px}
+details li{margin:4px 0}
+</style>
+<aside aria-label="Working">
+  <h2>Working</h2>
+  <div class="card">
+    <h3>Wave equation</h3>
+    <div class="eq"><small class="fg">From the graph</small><span id="k2m"></span></div>
+    <div class="eq big" id="k2"></div>
+  </div>
+  <div class="card">
+    <h3>Period from frequency</h3>
+    <div class="eq" id="k1"></div>
+    <div class="eq"><small class="fg">From the graph</small><span id="k1m"></span></div>
+  </div>
+  <div class="card">
+    <h3>Speed = distance ÷ time</h3>
+    <p style="margin:0 0 4px">In one period, every particle makes one full oscillation and the wave moves forward by exactly one wavelength.</p>
+    <div class="eq" id="k3a"></div>
+    <div class="eq big" id="k3"></div>
+    <p>Since <span id="k3n"></span>, dividing by <i>T</i> is the same as multiplying by <i>f</i>.</p>
+    <button id="bOne" class="pri">▶ Run for exactly one period</button>
+    <div class="trk num" id="trk" aria-live="polite"></div>
+  </div>
+  <details class="card">
+    <summary>Try this</summary>
+    <ul>
+      <li>Double the frequency. What happens to λ and to <i>T</i>? Does <i>v</i> change?</li>
+      <li>Change only the amplitude. Do λ, <i>T</i> or <i>v</i> change?</li>
+      <li>Select two particles exactly one λ apart. Compare their displacement–time graphs.</li>
+      <li>Now select two particles half a λ apart. What is different?</li>
+      <li>Make the rope faster (larger <i>v</i>) at the same <i>f</i>. What happens to λ?</li>
+    </ul>
+  </details>
+</aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script>
+{
+const X = 8, TW = 4, YM = 15, BR = 12.6, MAXSEL = 3;
+const S = {A:6, f:1, v:2, t:0, play:true, spd:0.5, sel:[1.0], x1:1.5, t1:0.75, trk:null, until:null};
+const lam = () => S.v / S.f, per = () => 1 / S.f;
+const ph = (x, t) => 2 * Math.PI * (S.f * t - x / lam());
+const disp = (x, t) => S.A * Math.sin(ph(x, t));
+const vel = (x, t) => Math.cos(ph(x, t));
+const r2 = n => Math.round(n * 100) / 100;
+const f2 = n => (Math.round(n * 100) / 100).toFixed(2);
+const p3 = n => Number(n).toPrecision(3);
+const tLoop = () => ((S.t % TW) + TW) % TW;
+const $ = id => document.getElementById(id);
+
+const PAL = {
+  light:{bg:'#fff',grid:'#eef0f3',major:'#d9dde3',axis:'#15181d',ink:'#15181d',mut:'#5d6672',dot:'#a3abb6',p:['#d62d20','#1f6fd1','#c97a00'],lam:'#0b8a73',T:'#b8327a',pill:'#fff'},
+  dark:{bg:'#121418',grid:'#1c2026',major:'#2c323b',axis:'#eceef1',ink:'#eceef1',mut:'#9ea6b2',dot:'#59626e',p:['#ff5f52','#5aa2ff','#ffb13d'],lam:'#35d3b3',T:'#ff74b8',pill:'#121418'}
+};
+const mq = matchMedia('(prefers-color-scheme: dark)');
+let C = PAL.light;
+function theme(){
+  const a = document.documentElement.getAttribute('data-theme');
+  C = (a === 'dark' || (a !== 'light' && mq.matches)) ? PAL.dark : PAL.light;
+}
+theme();
+const themeObs = new MutationObserver(theme);
+themeObs.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+mq.addEventListener('change', theme);
+
+// canvas setup
+function mk(id){
+  const c = $(id), g = {c, ctx:c.getContext('2d'), W:0, H:0};
+  const ro = new ResizeObserver(() => {
+    const d = devicePixelRatio || 1, r = c.getBoundingClientRect();
+    g.W = r.width; g.H = r.height; c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
+    g.ctx.setTransform(d, 0, 0, d, 0, 0);
+  });
+  ro.observe(c); g.ro = ro;
+  return g;
+}
+const G1 = mk('g1'), G2 = mk('g2');
+function geo(g, xmax){
+  const L = g.W < 520 ? 36 : 48, R = g.W - 12, T = 8, B = g.H - 34;
+  return {L, R, T, B, X:v => L + v / xmax * (R - L), Y:v => (T + B) / 2 - v / YM * (B - T) / 2, ix:p => (p - L) / (R - L) * xmax};
+}
+
+function grid(g, m, xmax, minor, major, xlab){
+  const c = g.ctx;
+  c.fillStyle = C.bg; c.fillRect(0, 0, g.W, g.H);
+  c.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += minor){
+    const isM = Math.abs(v / major - Math.round(v / major)) < 1e-6;
+    c.strokeStyle = isM ? C.major : C.grid;
+    c.beginPath(); c.moveTo(Math.round(m.X(v)) + .5, m.T); c.lineTo(Math.round(m.X(v)) + .5, m.B); c.stroke();
+  }
+  for (let v = -14; v <= 14; v += 2){
+    c.strokeStyle = v % 4 === 0 ? C.major : C.grid;
+    c.beginPath(); c.moveTo(m.L, Math.round(m.Y(v)) + .5); c.lineTo(m.R, Math.round(m.Y(v)) + .5); c.stroke();
+  }
+  c.strokeStyle = C.axis; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(m.L, m.Y(0)); c.lineTo(m.R, m.Y(0)); c.moveTo(m.L, m.T); c.lineTo(m.L, m.B); c.stroke();
+  c.fillStyle = C.mut; c.font = '12px Archivo, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
+  const step = (g.W < 520 && major < 1) ? 1 : major;
+  for (let v = 0; v <= xmax + 1e-9; v += step) c.fillText(String(+v.toFixed(2)), m.X(v), m.B + 4);
+  c.textAlign = 'right'; c.fillText(xlab, m.R, m.B + 18);
+  c.textBaseline = 'middle';
+  for (let v = -12; v <= 12; v += 4) c.fillText(String(v), m.L - 5, m.Y(v));
+  c.save(); c.translate(11, (m.T + m.B) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center';
+  c.fillText('displacement / cm', 0, 0); c.restore();
+  // ±A guides
+  c.setLineDash([4, 4]); c.strokeStyle = C.mut; c.lineWidth = 1;
+  [S.A, -S.A].forEach(v => { c.beginPath(); c.moveTo(m.L, m.Y(v)); c.lineTo(m.R, m.Y(v)); c.stroke(); });
+  c.setLineDash([]);
+}
+
+function arrow(c, x1, y1, x2, y2, col, w = 2, both = false){
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 7;
+  c.strokeStyle = c.fillStyle = col; c.lineWidth = w;
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  const head = (x, y, an) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x - h * Math.cos(an - .45), y - h * Math.sin(an - .45)); c.lineTo(x - h * Math.cos(an + .45), y - h * Math.sin(an + .45)); c.closePath(); c.fill(); };
+  if (Math.hypot(x2 - x1, y2 - y1) > 4){ head(x2, y2, a); if (both) head(x1, y1, a + Math.PI); }
+}
+function pill(c, x, y, txt, col, m){
+  c.font = '700 13px Archivo, sans-serif';
+  const w = c.measureText(txt).width + 14;
+  x = Math.max(m.L + w / 2 + 2, Math.min(m.R - w / 2 - 2, x));
+  c.fillStyle = C.pill; c.strokeStyle = col; c.lineWidth = 1.5;
+  c.beginPath(); c.roundRect(x - w / 2, y - 11, w, 22, 11); c.fill(); c.stroke();
+  c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x, y + 1);
+}
+function bracket(c, m, a, b, yv, col, label, pts){
+  const ya = m.Y(yv), xa = m.X(a), xb = m.X(b);
+  c.setLineDash([3, 3]); c.strokeStyle = col; c.lineWidth = 1.2;
+  pts.forEach(p => { c.beginPath(); c.moveTo(m.X(p[0]), ya); c.lineTo(m.X(p[0]), m.Y(p[1])); c.stroke(); });
+  c.setLineDash([]);
+  [xa, xb].forEach(x => { c.beginPath(); c.moveTo(x, ya - 7); c.lineTo(x, ya + 7); c.stroke(); });
+  arrow(c, xa, ya, xb, ya, col, 2, true);
+  pts.forEach(p => { c.fillStyle = C.bg; c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); c.arc(m.X(p[0]), m.Y(p[1]), 6, 0, 7); c.fill(); c.stroke(); });
+  pill(c, (xa + xb) / 2, ya, label, col, m);
+}
+
+function draw1(){
+  const g = G1; if (!g.W) return;
+  const c = g.ctx, m = geo(g, X), t = S.t, L = lam();
+  grid(g, m, X, .5, 1, 'distance / m');
+  // tracks of selected particles
+  S.sel.forEach((x, i) => {
+    c.strokeStyle = C.p[i]; c.globalAlpha = .22; c.lineWidth = 8; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(m.X(x), m.Y(S.A)); c.lineTo(m.X(x), m.Y(-S.A)); c.stroke();
+    c.globalAlpha = 1; c.lineCap = 'butt';
+  });
+  // wave curve
+  c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath();
+  for (let p = m.L; p <= m.R; p += 2){ const x = m.ix(p); p === m.L ? c.moveTo(p, m.Y(disp(x, t))) : c.lineTo(p, m.Y(disp(x, t))); }
+  c.stroke();
+  // particles
+  const sp = (m.R - m.L) / 80, rr = Math.max(1.6, Math.min(3.4, sp * .36));
+  c.fillStyle = C.dot;
+  for (let k = 0; k <= 80; k++){ const x = k / 10; c.beginPath(); c.arc(m.X(x), m.Y(disp(x, t)), rr, 0, 7); c.fill(); }
+  // tracker
+  if (S.trk){
+    const tr = S.trk, xc = tr.x0 + S.v * (t - tr.t0), yb = m.Y(-BR);
+    c.globalAlpha = .35; flag(c, m.X(tr.x0), m.Y(disp(tr.x0, tr.t0)), C.ink); c.globalAlpha = 1;
+    flag(c, m.X(xc), m.Y(disp(xc, t)), C.ink);
+    c.setLineDash([2, 3]); c.strokeStyle = C.mut; c.lineWidth = 1;
+    [tr.x0, xc].forEach(x => { c.beginPath(); c.moveTo(m.X(x), yb); c.lineTo(m.X(x), m.Y(disp(x, x === tr.x0 ? tr.t0 : t))); c.stroke(); });
+    c.setLineDash([]);
+    arrow(c, m.X(tr.x0), yb, m.X(xc), yb, C.ink, 2);
+    if (xc - tr.x0 > .3) pill(c, (m.X(tr.x0) + m.X(xc)) / 2, yb, 'Δx = ' + f2(xc - tr.x0) + ' m', C.ink, m);
+  }
+  // wavelength bracket
+  const a = S.x1, b = S.x1 + L;
+  bracket(c, m, a, b, BR, C.lam, 'λ = ' + f2(L) + ' m', [[a, disp(a, t)], [b, disp(b, t)]]);
+  // selected particles
+  S.sel.forEach((x, i) => {
+    const px = m.X(x), py = m.Y(disp(x, t)), vv = vel(x, t);
+    arrow(c, px, py, px, py - vv * 26, C.p[i], 2.5);
+    c.fillStyle = C.p[i]; c.strokeStyle = C.bg; c.lineWidth = 2;
+    c.beginPath(); c.arc(px, py, 6.5, 0, 7); c.fill(); c.stroke();
+    c.font = '700 13px Archivo, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
+    c.fillText('P' + (i + 1), px, m.Y(-S.A) + 6);
+  });
+  c.fillStyle = C.mut; c.font = '12px Archivo, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle';
+  c.fillText('+A', m.R - 2, m.Y(S.A) - 9); c.fillText('−A', m.R - 2, m.Y(-S.A) + 9);
+}
+function flag(c, x, y, col){
+  c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x, y - 30); c.stroke();
+  c.beginPath(); c.moveTo(x, y - 30); c.lineTo(x + 14, y - 25); c.lineTo(x, y - 20); c.closePath(); c.fill();
+}
+
+function draw2(){
+  const g = G2; if (!g.W) return;
+  const c = g.ctx, m = geo(g, TW), tl = tLoop(), P = per();
+  grid(g, m, TW, .25, .5, 'time / s');
+  if (!S.sel.length){
+    c.fillStyle = C.mut; c.font = '15px Archivo, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('Tap a particle on the wave above to plot it here', (m.L + m.R) / 2, m.Y(7));
+    return;
+  }
+  S.sel.forEach((x, i) => {
+    c.strokeStyle = C.p[i];
+    [[0, TW, .25, 1.5], [0, tl, 1, 2.4]].forEach(([s, e, al, w]) => {
+      c.globalAlpha = al; c.lineWidth = w; c.beginPath();
+      for (let p = m.X(s); p <= m.X(e) + .01; p += 1.5){ const tt = m.ix(p); p === m.X(s) ? c.moveTo(p, m.Y(disp(x, tt))) : c.lineTo(p, m.Y(disp(x, tt))); }
+      c.stroke();
+    });
+    c.globalAlpha = 1;
+  });
+  // amplitude arrow on P1 at its last crest
+  const x0 = S.sel[0], w = x0 / lam() + .25, tc = (w - Math.floor(w)) / S.f;
+  let ta = tc; while (ta + P <= TW - .05) ta += P;
+  if (ta > S.t1 + P + .15 || ta < S.t1 - .15){
+    arrow(c, m.X(ta), m.Y(0), m.X(ta), m.Y(S.A), C.mut, 1.5, true);
+    c.fillStyle = C.mut; c.font = '700 12px Archivo, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    const rt = m.X(ta) > m.R - 70; c.textAlign = rt ? 'right' : 'left';
+    c.fillText('A = ' + S.A + ' cm', m.X(ta) + (rt ? -6 : 6), m.Y(S.A / 2));
+  }
+  // period bracket on P1
+  const a = S.t1, b = S.t1 + P;
+  bracket(c, m, a, b, BR, C.T, 'T = ' + p3(P) + ' s', [[a, disp(x0, a)], [b, disp(x0, b)]]);
+  // flags mirroring the crest tracker: P1 at start of run, and P1 now
+  let flagged = false;
+  if (S.trk){
+    const ta0 = S.trk.tl0, tb = ta0 + (S.t - S.trk.t0), yb = m.Y(-BR);
+    if (tb <= TW + 1e-6 && tb >= ta0){
+      flagged = true;
+      c.setLineDash([2, 3]); c.strokeStyle = C.mut; c.lineWidth = 1;
+      [ta0, tb].forEach(tt => { c.beginPath(); c.moveTo(m.X(tt), yb); c.lineTo(m.X(tt), m.Y(disp(x0, tt))); c.stroke(); });
+      c.setLineDash([]);
+      c.globalAlpha = .35; flag(c, m.X(ta0), m.Y(disp(x0, ta0)), C.ink); c.globalAlpha = 1;
+      flag(c, m.X(tb), m.Y(disp(x0, tb)), C.ink);
+      arrow(c, m.X(ta0), yb, m.X(tb), yb, C.ink, 2);
+      if (tb - ta0 > .15) pill(c, (m.X(ta0) + m.X(tb)) / 2, yb, 'Δt = ' + f2(tb - ta0) + ' s', C.ink, m);
+    }
+  }
+  // time cursor
+  c.strokeStyle = C.ink; c.lineWidth = 1.2; c.beginPath(); c.moveTo(m.X(tl), m.T); c.lineTo(m.X(tl), m.B); c.stroke();
+  S.sel.forEach((x, i) => { c.fillStyle = C.p[i]; c.strokeStyle = C.bg; c.lineWidth = 2; c.beginPath(); c.arc(m.X(tl), m.Y(disp(x, tl)), 6, 0, 7); c.fill(); c.stroke(); });
+  c.fillStyle = C.ink; c.font = '700 12px Archivo, sans-serif'; c.textBaseline = 'bottom';
+  const lx = m.X(tl), lbl = 't = ' + f2(tl) + ' s';
+  if (!flagged){ c.textAlign = lx > m.R - 70 ? 'right' : 'left'; c.fillText(lbl, lx + (lx > m.R - 70 ? -5 : 5), m.Y(-BR) + 8); }
+}
+
+// ---------- text panels ----------
+const KC = {};
+function K(id, tex){
+  if (KC[id] === tex) return; KC[id] = tex;
+  const el = $(id);
+  try { katex.render(tex, el, {trust:true, strict:false, throwOnError:false}); }
+  catch (e) { el.textContent = tex.replace(/\\htmlClass\{\w+\}/g, '').replace(/\\dfrac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)').replace(/\\(text|mathbf)\{([^}]*)\}/g, '$2').replace(/\\lambda/g, 'λ').replace(/\\times/g, '×').replace(/\\,|[{}]/g, ' '); }
+}
+K('k3a', '\\text{speed} = \\dfrac{\\text{distance}}{\\text{time}}');
+K('k3n', 'T = \\dfrac{1}{f}:\\ \\dfrac{\\lambda}{T} = f\\lambda');
+function txt(){
+  const L = lam(), P = per(), lr = r2(L), pr = Number(p3(P));
+  $('oA').textContent = S.A + ' cm';
+  $('oF').textContent = S.f.toFixed(2) + ' Hz';
+  $('oV').textContent = S.v.toFixed(1) + ' m/s';
+  $('stepInfo').textContent = 'Each step moves time on by T/8 = ' + p3(P / 8) + ' s — 8 steps make one period, and the wave moves forward λ/8 = ' + f2(L / 8) + ' m per step.';
+  $('vNow').textContent = S.v.toFixed(1) + ' m/s';
+  const t1 = r2(S.t1), x1 = r2(S.x1);
+  const u = q => '\\,\\text{' + q + '}', C_ = (c, b) => '\\htmlClass{' + c + '}{' + b + '}';
+  const F = S.f.toFixed(2) + u('Hz'), Tt = p3(P) + u('s'), Ll = f2(L) + u('m'), Vv = p3(S.f * L) + u('m/s');
+  K('k1', 'T = \\dfrac{1}{' + C_('cf', 'f') + '} = \\dfrac{1}{' + C_('cf', F) + '} = ' + C_('cT', Tt));
+  K('k1m', 't_2 - t_1 = ' + f2(t1 + pr) + ' - ' + f2(t1) + ' = ' + C_('cT', Tt));
+  K('k2m', 'x_2 - x_1 = ' + f2(x1 + lr) + ' - ' + f2(x1) + ' = ' + C_('cl', Ll));
+  K('k2', 'v = ' + C_('cf', 'f') + '\\,' + C_('cl', '\\lambda') + ' = ' + C_('cf', F) + ' \\times ' + C_('cl', Ll) + ' = \\mathbf{' + Vv + '}');
+  K('k3', 'v = \\dfrac{' + C_('cl', '\\lambda') + '}{' + C_('cT', 'T') + '} = \\dfrac{' + C_('cl', Ll) + '}{' + C_('cT', Tt) + '} = \\mathbf{' + Vv + '}');
+  chips();
+}
+function chips(){
+  const pal = C.p;
+  $('chips').innerHTML = S.sel.map((x, i) => `<span class="chip num" style="color:${pal[i]}">P${i + 1} at x = ${x.toFixed(1)} m<button data-i="${i}" aria-label="Remove P${i + 1}">✕</button></span>`).join('');
+  const L = lam(), out = [];
+  for (let i = 1; i < S.sel.length; i++){
+    const d = Math.abs(S.sel[i] - S.sel[0]), n = d / L, fr = n - Math.floor(n);
+    let s;
+    if (fr < .01 || fr > .99) s = 'in phase — they move exactly together';
+    else if (Math.abs(fr - .5) < .01) s = 'exactly out of phase — when one is at a crest, the other is at a trough';
+    else s = 'out of phase — P' + (i + 1) + ' lags behind by ' + p3(fr) + ' of a cycle';
+    out.push(`<li><b style="color:${C.p[i]}">P${i + 1}</b> is ${d.toFixed(1)} m from P1 = <b>${p3(n)} λ</b>: ${s}.</li>`);
+  }
+  $('phase').innerHTML = out.join('');
+}
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  S.sel.splice(+b.dataset.i, 1); clampT(); txt();
+});
+function trkTxt(){
+  const el = $('trk');
+  if (!S.trk){ el.textContent = ''; return; }
+  const dt = S.t - S.trk.t0, dx = S.v * dt;
+  el.innerHTML = `${S.trk.crest ? 'The flagged crest' : 'The flagged point on the wave'} has moved<br>Δx = <b>${f2(dx)} m</b> in Δt = <b>${f2(dt)} s</b>` +
+    (dt > .05 ? `<br>speed = Δx ÷ Δt = <b>${p3(dx / dt)} m/s</b>` : '') +
+    (S.sel.length ? `<br>Meanwhile <b style="color:${C.p[0]}">P1</b> has made <b>${p3(dt / per())}</b> oscillation${Math.abs(dt / per() - 1) < .002 ? '' : 's'}.` : '') +
+    (S.until === null && Math.abs(dt - per()) < .002 ? `<br>After one period it has moved one wavelength: <span class="cl">${f2(lam())} m</span> in <span class="cT">${p3(per())} s</span>.` : '');
+}
+
+// ---------- clamps & controls ----------
+function clampX(){ S.x1 = Math.max(0, Math.min(X - lam(), S.x1)); }
+function clampT(){ S.t1 = Math.max(0, Math.min(TW - per(), S.t1)); }
+function snapT(){
+  if (!S.sel.length) return;
+  const w = S.sel[0] / lam() + .25; S.t1 = (w - Math.floor(w)) / S.f; clampT();
+}
+function setPlay(p){
+  S.play = p; if (!p) S.until = null;
+  $('bPlay').textContent = p ? '❚❚ Pause' : '▶ Play';
+  $('bPlay').setAttribute('aria-label', p ? 'Pause' : 'Play');
+}
+function param(){
+  S.A = +$('inA').value; S.f = +$('inF').value; S.v = +$('inV').value;
+  S.trk = null; S.until = null; clampX(); clampT(); txt();
+}
+['inA', 'inF', 'inV'].forEach(id => $(id).addEventListener('input', param));
+$('bPlay').addEventListener('click', () => setPlay(!S.play));
+function step(d){
+  setPlay(false);
+  S.t = Math.max(0, S.t + d * per() / 8);
+  if (S.trk && S.t < S.trk.t0 - 1e-9) S.trk = null;
+  trkTxt();
+}
+$('bStep').addEventListener('click', () => step(1));
+$('bBack').addEventListener('click', () => step(-1));
+$('bReset').addEventListener('click', () => { S.t = 0; S.trk = null; S.until = null; trkTxt(); });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  S.spd = +b.dataset.s;
+  document.querySelectorAll('.seg button').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+}));
+$('bOne').addEventListener('click', () => {
+  const L = lam(), u = S.f * S.t - .25;
+  let x0 = L * (u - Math.floor(u)), crest = true;
+  if (x0 > X - L - .01){ x0 = .2; crest = false; }
+  const P = per();
+  while (tLoop() + P > TW - 1e-9) S.t -= P;   // shift by whole periods so the run fits the time axis (wave looks identical)
+  if (!S.sel.length) S.sel.push(Math.round(x0 * 10) / 10);
+  S.trk = {x0, t0:S.t, tl0:tLoop(), crest};
+  S.x1 = x0; clampX();
+  S.t1 = tLoop(); clampT();
+  S.until = S.t + per(); S.play = true; setPlay(true); S.until = S.t + per();
+  txt();
+});
+
+// ---------- pointer: graph 1 ----------
+function pos(g, e){ const r = g.c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+let drag = null;
+G1.c.addEventListener('pointerdown', e => {
+  const m = geo(G1, X), [px, py] = pos(G1, e);
+  if (Math.abs(py - m.Y(BR)) < 22 && px > m.X(S.x1) - 14 && px < m.X(S.x1 + lam()) + 14){
+    drag = {g:1, off:m.ix(px) - S.x1}; G1.c.setPointerCapture(e.pointerId); return;
+  }
+  if (px < m.L - 8 || px > m.R + 8) return;
+  const x = Math.round(Math.max(0, Math.min(X, m.ix(px))) * 10) / 10;
+  const k = S.sel.findIndex(s => Math.abs(s - x) < .01);
+  if (k >= 0) S.sel.splice(k, 1);
+  else { if (S.sel.length >= MAXSEL) S.sel.shift(); S.sel.push(x); if (S.sel.length === 1) snapT(); }
+  clampT(); txt();
+});
+G1.c.addEventListener('pointermove', e => {
+  const m = geo(G1, X), [px, py] = pos(G1, e);
+  if (drag && drag.g === 1){ S.x1 = Math.round((m.ix(px) - drag.off) * 100) / 100; clampX(); txt(); return; }
+  const over = Math.abs(py - m.Y(BR)) < 22 && px > m.X(S.x1) - 14 && px < m.X(S.x1 + lam()) + 14;
+  G1.c.style.cursor = over ? 'ew-resize' : 'pointer';
+});
+// ---------- pointer: graph 2 ----------
+G2.c.addEventListener('pointerdown', e => {
+  const m = geo(G2, TW), [px, py] = pos(G2, e);
+  if (S.sel.length && Math.abs(py - m.Y(BR)) < 22 && px > m.X(S.t1) - 14 && px < m.X(S.t1 + per()) + 14){
+    drag = {g:2, off:m.ix(px) - S.t1}; G2.c.setPointerCapture(e.pointerId); return;
+  }
+  drag = {g:3}; G2.c.setPointerCapture(e.pointerId); setPlay(false); scrub(m, px);
+});
+G2.c.addEventListener('pointermove', e => {
+  const m = geo(G2, TW), [px, py] = pos(G2, e);
+  if (drag && drag.g === 2){ S.t1 = Math.round((m.ix(px) - drag.off) * 100) / 100; clampT(); txt(); return; }
+  if (drag && drag.g === 3){ scrub(m, px); return; }
+  const over = S.sel.length && Math.abs(py - m.Y(BR)) < 22 && px > m.X(S.t1) - 14 && px < m.X(S.t1 + per()) + 14;
+  G2.c.style.cursor = over ? 'ew-resize' : 'col-resize';
+});
+function scrub(m, px){
+  const base = S.t - tLoop();
+  S.t = base + Math.max(0, Math.min(TW - .001, m.ix(px)));
+  if (S.trk && S.t < S.trk.t0) S.trk = null;
+  trkTxt();
+}
+const endDrag = () => { drag = null; };
+['pointerup', 'pointercancel'].forEach(ev => { G1.c.addEventListener(ev, endDrag); G2.c.addEventListener(ev, endDrag); });
+G1.c.addEventListener('keydown', e => {
+  const d = e.key === 'ArrowRight' ? .05 : e.key === 'ArrowLeft' ? -.05 : 0;
+  if (d){ e.preventDefault(); S.x1 = r2(S.x1 + d); clampX(); txt(); }
+});
+G2.c.addEventListener('keydown', e => {
+  const d = e.key === 'ArrowRight' ? .05 : e.key === 'ArrowLeft' ? -.05 : 0;
+  if (d){ e.preventDefault(); S.t1 = r2(S.t1 + d); clampT(); txt(); }
+});
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (S.play){
+    S.t += dt * S.spd;
+    if (S.until !== null && S.t >= S.until){ S.t = S.until; setPlay(false); }
+  }
+  if (S.trk && S.until === null && S.play){
+    const xc = S.trk.x0 + S.v * (S.t - S.trk.t0);
+    if (xc > X - .05){ const u = S.f * S.t - .25; S.trk = {x0:lam() * (u - Math.floor(u)), t0:S.t, tl0:tLoop(), crest:true}; }
+  }
+  $('tNow1').textContent = 't = ' + f2(tLoop()) + ' s';
+  draw1(); draw2(); if (S.trk) trkTxt();
+  requestAnimationFrame(frame);
+}
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPlay(false);
+txt();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
