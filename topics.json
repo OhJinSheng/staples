@@ -63,4 +63,15 @@
     ]
 
   }
+    {
+    "title": "Transverse Waves",
+    "subject": "Physics",
+    "description": "Wave parameters, graphs, equations",
+    "file": "interactives/transverse-wave-explorer.html",
+    "preview": "images/transverse.png",
+    "videos": [
+      { "id": "S8FEj9anVFw", "label": "Transverse Waves Walkthrough" }
+    ]
+
+  }
 ]
