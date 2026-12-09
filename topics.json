@@ -72,5 +72,15 @@
     "videos": [
       { "id": "S8FEj9anVFw", "label": "Transverse Waves Walkthrough" }
     ]
+  },
+   {
+    "title": "Longitudinal Waves",
+    "subject": "Physics",
+    "description": "Wave parameters, graphs, equations",
+    "file": "interactives/longitudinal-wave-explorer.html",
+    "preview": "images/longitudinal.jpeg",
+    "videos": [
+      { "id": "9ZcFJBnWrDo", "label": "Longitudinal Waves Walkthrough" }
+    ]
   }
 ]
