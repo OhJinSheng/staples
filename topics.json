@@ -26,7 +26,9 @@
     "description": "Intersections between quadratic and linear functions",
     "file": "interactives/curve-meets-line.html",
     "preview": "images/curve-meets-line.jpeg",
-    "videos": []
+    "videos": [
+      { "id": "068pynW3Qos", "label": "Curve meets line" }
+    ]
   },
   {
     "title": "2",
