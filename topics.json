@@ -1,7 +1,7 @@
 [
   {
     "title": "1 Quadratic, 3 Methods",
-    "subject": "A-Math",
+    "subject": "Math",
     "description": "3 ways of solving a quadratic equation",
     "file": "interactives/one_quadratic_three_methods.html",
     "preview": "images/one_quadratic_three_methods.jpeg",
@@ -12,7 +12,7 @@
   },
     {
     "title": "Equations to Quadratics",
-    "subject": "A-Math",
+    "subject": "Math",
     "description": "Manipulating equations to form quadratics",
     "file": "interactives/equations-to-quadratics.html",
     "preview": "images/Equations that turn into quadratics.jpeg",
