@@ -61,6 +61,27 @@
       { "id": "TXFdglhXNmI", "label": "Exponential and log graphs (A-Math)" }
     ]
   },
+  {
+    "title": "(Sec 4) Matrices",
+    "subject": "Math",
+    "description": "Matrices",
+    "file": "",
+    "preview": "",
+    "videos": [
+      { "id": "dRh7wmzOwxU", "label": "Matrices in basketball" }
+    ]
+  },
+  {
+    "title": "(Sec 4) Set Notation",
+    "subject": "Math",
+    "description": "Set Notation",
+    "file": "",
+    "preview": "",
+    "videos": [
+      { "id": "6WLJIlGuATY", "label": "Set Notation in basketball" }
+    ]
+  },
+  
  {
     "title": "Kinematics",
     "subject": "Physics",
