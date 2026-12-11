@@ -41,14 +41,13 @@
     ]
   },
     {
-    "title": "3",
-    "subject": "A-Math",
-    "description": "3 ways of solving a quadratic equation",
-    "file": "interactives/one_quadratic_three_methods.html",
-    "preview": "images/one_quadratic_three_methods.jpeg",
+    "title": "Indices",
+    "subject": "Math",
+    "description": "Indices and operations",
+    "file": "interactives/indices.html",
+    "preview": "images/indices.jpeg",
     "videos": [
-      { "id": "", "label": "" },
-      { "id": "", "label": "" }
+      { "id": "WGEEsybQTS4", "label": "Indices" }
     ]
   },
     {
