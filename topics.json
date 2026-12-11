@@ -10,13 +10,56 @@
       { "id": "", "label": "" }
     ]
   },
-  {
+    {
+    "title": "Equations to Quadratics",
+    "subject": "A-Math",
+    "description": "Manipulating equations to form quadratics",
+    "file": "interactives/equations-to-quadratics.html",
+    "preview": "images/Equations that turn into quadratics.jpeg",
+    "videos": [
+      { "id": "joHignJwTSA", "label": "Manipulating equations to form quadratics" }
+    ]
+  },
+    {
     "title": "Curve Meets Line",
     "subject": "A-Math",
     "description": "Intersections between quadratic and linear functions",
     "file": "interactives/curve-meets-line.html",
     "preview": "images/curve-meets-line.jpeg",
     "videos": []
+  },
+  {
+    "title": "2",
+    "subject": "A-Math",
+    "description": "3 ways of solving a quadratic equation",
+    "file": "interactives/one_quadratic_three_methods.html",
+    "preview": "images/one_quadratic_three_methods.jpeg",
+    "videos": [
+      { "id": "", "label": "" },
+      { "id": "", "label": "" }
+    ]
+  },
+    {
+    "title": "3",
+    "subject": "A-Math",
+    "description": "3 ways of solving a quadratic equation",
+    "file": "interactives/one_quadratic_three_methods.html",
+    "preview": "images/one_quadratic_three_methods.jpeg",
+    "videos": [
+      { "id": "", "label": "" },
+      { "id": "", "label": "" }
+    ]
+  },
+    {
+    "title": "4",
+    "subject": "A-Math",
+    "description": "3 ways of solving a quadratic equation",
+    "file": "interactives/one_quadratic_three_methods.html",
+    "preview": "images/one_quadratic_three_methods.jpeg",
+    "videos": [
+      { "id": "", "label": "" },
+      { "id": "", "label": "" }
+    ]
   },
  {
     "title": "Kinematics",
