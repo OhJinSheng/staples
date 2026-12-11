@@ -21,6 +21,8 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:80
 .sub{color:var(--mute);margin:0 0 18px;max-width:64ch}
 .grid{display:grid;gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
 @media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:881px){#cg{position:sticky;top:12px}}
+@media(min-width:1500px){.wrap{max-width:1880px}.grid{grid-template-columns:340px minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"in g w" "tk g w"}.rc{display:contents}#cin{grid-area:in;margin:0!important}#cg{grid-area:g}#cwk{grid-area:w;margin:0!important}#task{grid-area:tk}.fig{height:min(66vh,680px)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .fig{position:relative;height:clamp(330px,56vh,540px)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:8px}
@@ -51,6 +53,18 @@ h2{font-size:17px;margin:0 0 10px;font-weight:800}
 .wk .d{color:var(--d);font-weight:600}
 .wk .c{color:var(--mute);font-size:13px;margin-top:8px;white-space:normal}
 .wk .s{color:var(--mute);font-size:12px;font-family:Overpass,sans-serif}
+.rt{display:inline-block;margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:var(--soft);font:600 14px/1.4 Overpass,sans-serif;white-space:normal}
+.rt em{font-style:normal;color:var(--d)}
+.tk select,.tk input{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:16px 'JetBrains Mono',monospace;padding:0 8px}
+.tk .q{font:15px/1.6 Overpass,sans-serif;margin:8px 0 10px}
+.tk .q b{font-family:'JetBrains Mono',monospace}
+.tk .ans{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tk .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tk button{min-height:42px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 14px Overpass,sans-serif;cursor:pointer}
+.tk button.go{background:var(--f);border-color:var(--f);color:var(--card)}
+.fb{margin-top:10px;font:15px/1.5 Overpass,sans-serif;min-height:22px}
+.tk select{font-family:Overpass,sans-serif}
+.fb.ok{color:var(--l)}.fb.no{color:var(--err)}
 </style>
 </head>
 <body>
@@ -58,7 +72,7 @@ h2{font-size:17px;margin:0 0 10px;font-weight:800}
 <h1>Where a curve meets a line</h1>
 <p class="sub">Solving quadratic = line is the same as finding where the difference, quadratic − line, crosses the x-axis. The intersections and the x-intercepts line up vertically.</p>
 <div class="grid">
-<div class="card">
+<div class="card" id="cg">
 <div class="tg" id="tg">
 <button aria-pressed="true" data-s="f" style="color:var(--f)"><i></i><span id="lf"></span></button>
 <button aria-pressed="true" data-s="l" style="color:var(--l)"><i></i><span id="ll"></span></button>
@@ -67,8 +81,8 @@ h2{font-size:17px;margin:0 0 10px;font-weight:800}
 <div class="fig"><canvas id="cv" role="img" aria-label="Graph of the quadratic, the line and their difference"></canvas></div>
 <p class="hint" style="margin:8px 0 0">Tap a label above to show or hide that graph. Black dots: where the curve meets the line. Orange dots: where the difference crosses the x-axis. Hollow circles: where the quadratic alone meets the x-axis.</p>
 </div>
-<div>
-<div class="card" style="margin-bottom:18px">
+<div class="rc">
+<div class="card" id="cin" style="margin-bottom:18px">
 <h2>Try a case</h2>
 <div class="pre" id="pre">
 <button data-p="0">Two points</button><button data-p="1">Tangent</button><button data-p="2">Misses</button><button data-p="3">Quadratic has no roots</button>
@@ -83,9 +97,20 @@ h2{font-size:17px;margin:0 0 10px;font-weight:800}
 <div class="grp">Line y = mx + k</div>
 <div id="pl"></div>
 </div>
-<div class="card">
+<div class="card" id="cwk" style="margin-bottom:18px">
 <h2>Working</h2>
 <div class="wk" id="wk"></div>
+</div>
+<div class="card tk" id="task">
+<h2>Find k</h2>
+<label for="tt" class="hint">Choose a question type</label>
+<div style="margin-top:4px"><select id="tt" style="width:100%"><option value="t">Line is a tangent to the curve</option><option value="i">Line intersects the curve at two points</option><option value="n">Line does not intersect the curve</option></select></div>
+<div class="q" id="tq"></div>
+<div class="ans" id="tans"></div>
+<div class="msg" id="tm"></div>
+<div class="btns"><button class="go" id="tcheck">Check</button><button id="tshow">Show working</button><button id="ttry">Try it on the graph</button><button id="tnew">New question</button></div>
+<div class="fb" id="tfb"></div>
+<div class="wk" id="twk" style="margin-top:8px"></div>
 </div>
 </div>
 </div>
@@ -107,6 +132,7 @@ const n2=v=>n(v,2);
 function term(co,s,first){if(co===0)return'';const ab=Math.abs(co);const num=(s&&ab===1)?'':n(ab);return first?(co<0?'−':'')+num+s:' '+(co<0?'−':'+')+' '+num+s}
 function poly(a,b,c){let s='',f=true;[[a,'x²'],[b,'x'],[c,'']].forEach(([v,x])=>{if(v===0)return;s+=term(v,x,f);f=false});return s||'0'}
 const pz=v=>v<0?'('+n(v)+')':n(v);
+const pp=v=>'('+n(v)+')';
 const near0=(v,scale)=>Math.abs(v)<1e-9*(1+scale);
 function roots(A,B,C){const D=B*B-4*A*C;if(near0(D,B*B+Math.abs(4*A*C))){return[-B/(2*A)]}if(D<0)return[];const s=Math.sqrt(D);const r=[(-B-s)/(2*A),(-B+s)/(2*A)];return r.sort((p,q)=>p-q)}
 
@@ -199,20 +225,88 @@ if(show.d)tag('x = '+n2(x),X+(off?(i?30:-30):0),sy(0),C.d,y<0);
 function work(){
 const {a,b,c,m,k}=st,A=a,B=b-m,C=c-k,D=rd(B*B-4*A*C),Df=rd(b*b-4*a*c),R=roots(A,B,C),f=x=>a*x*x+b*x+c;
 const isZ=near0(D,B*B+Math.abs(4*A*C));
-const nat=isZ?'= 0, so the line is a tangent (one point)':D>0?'> 0, so there are two points of intersection':'< 0, so the line does not meet the curve';
-let out='<div>'+poly(a,b,c)+' = '+poly(0,m,k)+'</div>'+
+const xa=m===0&&k===0;
+const sgn=isZ?'= 0':D>0?'> 0':'< 0';
+const rtype=isZ?'two equal roots':D>0?'two real roots':'no real roots';
+const rel=xa?(isZ?'the curve touches the x-axis at one point':D>0?'the curve crosses the x-axis at two points':'the curve does not meet the x-axis'):(isZ?'the line is a tangent to the curve':D>0?'the line intersects the curve at two points':'the line does not intersect the curve');
+const nat=sgn+' → '+rtype;
+let out=xa?'<div class="s">The line y = 0 is the x-axis, so this is solving the equation below by the graphical method</div>'+
+'<div class="d">'+poly(a,b,c)+' = 0</div>'+
+'<div class="s">Discriminant (a = '+n(A)+', b = '+n(B)+', c = '+n(C)+')</div>'
+:'<div>'+poly(a,b,c)+' = '+poly(0,m,k)+'</div>'+
 '<div class="s">Bring everything to the left side</div>'+
 '<div>'+poly(a,b,c)+' − ('+poly(0,m,k)+') = 0</div>'+
 '<div class="d">'+poly(A,B,C)+' = 0</div>'+
-'<div class="s">Discriminant of this combined quadratic (a = '+n(A)+', b = '+n(B)+', c = '+n(C)+')</div>'+
-'<div>b² − 4ac = '+pz(B)+'² − 4'+pz(A)+pz(C)+'</div>'+
-'<div>         = '+n(B*B)+' − ('+n(4*A*C)+') = '+n(isZ?0:D)+'</div>'+
-'<div>'+n(isZ?0:D)+' '+nat+'</div>';
-if(R.length){out+='<div class="s">Solve</div><div>x = ('+n(-B)+(isZ?'':' ± √'+n(D))+') / '+pz(2*A)+'</div><div>x = '+R.map(n2).join(' or ')+'</div><div class="s">Substitute into the line</div>'+R.map(x=>'<div>x = '+n2(x)+': y = '+pz(m)+'('+n2(x)+') + '+pz(k)+' = '+n2(m*x+k)+'</div>').join('')+'<div>Point'+(R.length>1?'s':'')+': '+R.map(x=>'('+n2(x)+', '+n2(f(x))+')').join(' and ')+'</div>'}
-out+='<div class="c">Not useful here: the quadratic on its own has b² − 4ac = '+pz(b)+'² − 4'+pz(a)+pz(c)+' = '+n(Df)+'. That tells you whether the curve meets the x-axis (hollow circles), not whether it meets the line.</div>';
+'<div class="s">Discriminant of this combined quadratic (a = '+n(A)+', b = '+n(B)+', c = '+n(C)+')</div>';
+out+='<div>b² − 4ac = '+pz(B)+'² − 4'+pp(A)+pp(C)+'</div>'+
+'<div>         = '+n(B*B)+' − '+pz(4*A*C)+' = '+n(isZ?0:D)+'</div>'+
+'<div class="rt" id="rtype">b² − 4ac '+nat+'<br><em>'+rel+'</em></div>';
+if(R.length){out+='<div class="s">Solve</div><div>x = ('+n(-B)+(isZ?'':' ± √'+n(D))+') / '+pz(2*A)+'</div><div>x = '+R.map(n2).join(' or ')+'</div>';
+if(xa)out+='<div>Root'+(R.length>1?'s':'')+' where the curve meets the x-axis: x = '+R.map(n2).join(' and ')+'</div>';
+else out+='<div class="s">Substitute into the line</div>'+R.map(x=>'<div>x = '+n2(x)+': y = '+pz(m)+'('+n2(x)+') + '+pz(k)+' = '+n2(m*x+k)+'</div>').join('')+'<div>Point'+(R.length>1?'s':'')+': '+R.map(x=>'('+n2(x)+', '+n2(f(x))+')').join(' and ')+'</div>'}
+if(!xa)out+='<div class="c">Not useful here: the quadratic on its own has b² − 4ac = '+pz(b)+'² − 4'+pp(a)+pp(c)+' = '+n(Df)+'. That tells you whether the curve meets the x-axis (hollow circles), not whether it meets the line.</div>';
 $('wk').innerHTML=out;
 $('lf').textContent='y = '+poly(a,b,c);$('ll').textContent='y = '+poly(0,m,k);$('ld').textContent='y = '+poly(A,B,C);
 }
+
+const tk={a:1,b:2,c:3,m:4};
+const rint=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const kstar=()=>rd(tk.c-((tk.b-tk.m)**2)/(4*tk.a));
+const pnum=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/\s+/g,'');const m=s.match(/^(-?\d*\.?\d+)(?:\/(\d*\.?\d+))?$/);if(!m)return null;const v=m[2]?parseFloat(m[1])/parseFloat(m[2]):parseFloat(m[1]);return isFinite(v)?v:null};
+const flip={'>':'<','<':'>'};
+function want(){const t=$('tt').value;const base=t==='i'?'>':'<';return tk.a>0?base:flip[base]}
+function renderQ(){
+const t=$('tt').value;
+const ask=t==='t'?'Find the value of k for which the line is a tangent to the curve.':t==='i'?'Find the range of values of k for which the line intersects the curve at two points.':'Find the range of values of k for which the line does not intersect the curve.';
+$('tq').innerHTML='Curve <b>y = '+poly(tk.a,tk.b,tk.c)+'</b><br>Line <b>y = '+(tk.m===0?'':term(tk.m,'x',true)+' + ')+'k</b><br>'+ask;
+$('tans').innerHTML=t==='t'?'<b style="font-family:JetBrains Mono,monospace">k =</b><input id="tk" type="text" inputmode="decimal" autocomplete="off" style="width:130px" aria-label="Value of k">':'<b style="font-family:JetBrains Mono,monospace">k</b><select id="ts" aria-label="Inequality sign"><option value="">?</option><option value="&gt;">&gt;</option><option value="&lt;">&lt;</option><option value="≥">≥</option><option value="≤">≤</option></select><input id="tk" type="text" inputmode="decimal" autocomplete="off" style="width:130px" aria-label="Boundary value of k">';
+$('tfb').textContent='';$('tfb').className='fb';$('twk').innerHTML='';$('tm').textContent='';
+$('tk').addEventListener('input',()=>{$('tm').textContent=''});
+if($('ts'))$('ts').addEventListener('change',()=>{$('tm').textContent=''});
+}
+function newQ(){for(let g=0;g<80;g++){const a=[1,1,1,2,-1][rint(0,4)],b=rint(-5,5),c=rint(-5,5),m=rint(-4,4);if(b===m)continue;const ks=c-((b-m)**2)/(4*a);if(Math.abs(ks*4-Math.round(ks*4))>1e-9||Math.abs(ks)>9)continue;Object.assign(tk,{a,b,c,m});break}renderQ()}
+function checkQ(){
+const t=$('tt').value,ks=kstar(),v=pnum($('tk').value),fb=$('tfb');
+if($('tk').value.trim()===''){$('tm').textContent='Enter a value for k first';return}
+if(v===null){$('tm').textContent='Enter a number, such as 2, -1.5 or 9/4';return}
+let ok=false,msg='';
+if(t==='t'){ok=Math.abs(v-ks)<1e-6;msg=ok?'Correct. When k = '+n(ks)+', b² − 4ac = 0, so the equation has two equal roots and the line is a tangent to the curve.':'Not yet. For a tangent, set b² − 4ac = 0 and solve for k. Tap Show working to compare.'}
+else{const sg=$('ts').value;if(!sg){$('tm').textContent='Choose an inequality sign first';return}
+const w=want(),vOk=Math.abs(v-ks)<1e-6,strict=sg==='>'||sg==='<',dir=(sg==='>'||sg==='≥')?'>':'<';
+if(vOk&&dir===w&&strict){ok=true;msg='Correct. For k '+w+' '+n(ks)+', b² − 4ac '+(t==='i'?'> 0, so there are two real roots and the line intersects the curve at two points.':'< 0, so there are no real roots and the line does not intersect the curve.')}
+else if(vOk&&dir===w)msg='Nearly. Leave out the equals sign: when k = '+n(ks)+', b² − 4ac = 0 and the line is a tangent.';
+else if(vOk)msg='The boundary value is right, but check the direction of the inequality.'+(tk.a<0?' Here you divide by a negative number, which flips the sign.':'');
+else msg='Check the boundary value: it is the k that makes b² − 4ac = 0. Tap Show working to compare.'}
+fb.textContent=msg;fb.className='fb '+(ok?'ok':'no');
+}
+function showQ(){
+const t=$('tt').value,{a,b,c,m}=tk,B=b-m,Q=rd(B*B-4*a*c),co=4*a,ks=kstar();
+const op=t==='t'?'=':t==='i'?'>':'<',res=t==='t'?'=':want();
+const lin=(q,cf)=>(q===0?'':n(q)+' ')+(q===0?(cf<0?'−':''):(cf<0?'− ':'+ '))+(Math.abs(cf)===1?'':n(Math.abs(cf)))+'k';
+let h='<div>'+poly(a,b,c)+' = '+(m===0?'':term(m,'x',true)+' + ')+'k</div>'+
+'<div class="d">'+poly(a,B,c)+' − k = 0</div>'+
+'<div class="s">So a = '+n(a)+', b = '+n(B)+', c = '+n(c)+' − k</div>'+
+'<div>b² − 4ac = '+pz(B)+'² − 4'+pp(a)+'('+n(c)+' − k)</div>'+
+'<div>         = '+lin(Q,co)+'</div>'+
+'<div class="s">'+(t==='t'?'Tangent: two equal roots, so b² − 4ac = 0':t==='i'?'Two points: two real roots, so b² − 4ac > 0':'No intersection: no real roots, so b² − 4ac < 0')+'</div>'+
+'<div>'+lin(Q,co)+' '+op+' 0</div>'+
+'<div>'+(co===1?'':n(co))+'k '+op+' '+n(-Q)+'</div>'+
+(co<0&&t!=='t'?'<div class="s">Dividing by '+n(co)+', a negative number, flips the inequality</div>':'')+
+'<div class="rt">k '+res+' '+n(ks)+'</div>';
+$('twk').innerHTML=h;
+}
+function tryQ(){
+const t=$('tt').value,ks=kstar(),d=tk.a>0?2:-2;
+Object.assign(st,{a:tk.a,b:tk.b,c:tk.c,m:tk.m,k:rd(t==='t'?ks:t==='i'?ks+d:ks-d)});
+update({refit:true});
+try{document.querySelector('.fig').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
+}
+$('tt').addEventListener('change',renderQ);
+$('tcheck').addEventListener('click',checkQ);
+$('tshow').addEventListener('click',showQ);
+$('ttry').addEventListener('click',tryQ);
+$('tnew').addEventListener('click',newQ);
+renderQ();
 
 function update(opts={}){
 if(opts.refit||!inView())fit();

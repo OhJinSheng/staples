@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indices — Sec 3 Mathematics</title>
+<meta name="claude:search" content="An interactive lesson on indices for Secondary 3 mathematics, in five tabs. Students expand and collapse powers into colour-coded factor tiles to see the laws of indices, step down an index ladder to discover zero and negative indices, explore fractional indices as square sides and cube edges, judge worked examples in an error clinic, and convert numbers to standard form on a powers-of-ten scale.">
+<style>
+:root{color-scheme:light;
+  --bg:#f6f7fb; --card:#ffffff; --ink:#1d2433; --mute:#5b6476; --line:#dfe3ec;
+  --c1:#2563eb; --c1b:#e6efff; --c2:#ea580c; --c2b:#fff0e6; --c3:#047857; --c3b:#e3f6ee;
+  --c4:#7c3aed; --c4b:#f1ebff; --c5:#db2777; --c5b:#fde8f2; --warn:#b91c1c; --warnb:#fdecec;
+  --accent:#0f766e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:14px 18px 40px}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+header h1{margin:0;font-size:26px;letter-spacing:-.01em}
+header .sub{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:14.5px;font-weight:600;cursor:pointer}
+.tab:hover{border-color:#b8c0d0}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pane{display:none}
+.pane.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.hint{color:var(--mute);font-size:13.5px;line-height:1.45;margin:0 0 10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:8px 0 12px}
+.controls label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
+input[type=number],input[type=text],select{font:inherit;font-size:16px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=number]{width:64px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff}
+.btn{border:0;border-radius:9px;padding:8px 14px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.m{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","DejaVu Serif",Georgia,serif}
+sup{font-size:.62em;vertical-align:.85em;line-height:0}
+.big{font-size:30px}
+.fb{margin-top:8px;font-size:14.5px;min-height:22px}
+.fb.ok{color:var(--c3)} .fb.no{color:var(--warn)}
+.note{background:#fffbea;border:1px solid #f1e2a6;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+.note b{color:#7a5b00}
+.note p{margin:0 0 8px}
+.note p:last-child{margin:0}
+.law{display:inline-block;font-size:18px;background:var(--c3b);color:var(--c3);border:1px solid #a7dcc6;border-radius:8px;padding:2px 9px;font-weight:600}
+
+/* ---------- Tab 1 ---------- */
+.steps{display:flex;flex-direction:column;gap:10px}
+.srow{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;transition:opacity .35s}
+.srow.hide{display:none}
+.slabel{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.slabel small{display:block;font-weight:500;text-transform:none;letter-spacing:0;font-size:12.5px}
+.sbody{font-size:28px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.tile{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:42px;padding:0 6px;border-radius:9px;font-size:24px;font-weight:600;border:2px solid}
+.tile.k1{color:var(--c1);background:var(--c1b);border-color:#a9c3fb}
+.tile.k2{color:var(--c2);background:var(--c2b);border-color:#f7c2a0}
+.tile.k3{color:var(--c3);background:var(--c3b);border-color:#a7dcc6}
+.tile.k4{color:var(--c4);background:var(--c4b);border-color:#cdb8fb}
+.tile.k5{color:var(--c5);background:var(--c5b);border-color:#f5b6d3}
+.tile.cut{position:relative;opacity:.35}
+.tile.cut::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:3px;background:var(--warn);transform:rotate(-28deg)}
+.grp{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:12px}
+.grp .par{font-size:34px;color:var(--mute);font-weight:300}
+.op{font-size:26px;color:var(--mute);padding:0 2px}
+.dot{color:#9aa3b5;font-size:20px}
+.k1t{color:var(--c1)} .k2t{color:var(--c2)} .k3t{color:var(--c3)} .k4t{color:var(--c4)} .k5t{color:var(--c5)}
+.fracbox{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.fracbox .bar{align-self:stretch;height:3px;background:var(--ink);border-radius:2px}
+.fracbox .tr{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.count{font-size:15px;color:var(--mute);margin-left:8px;font-family:"Segoe UI",Inter,system-ui,sans-serif}
+.count b{color:var(--ink)}
+.res{font-size:34px;font-weight:700}
+.check{font-size:16px;color:var(--mute);margin-left:12px;font-family:"Segoe UI",Inter,system-ui,sans-serif}
+.pred{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:14.5px}
+
+/* ---------- Tab 2 ---------- */
+.ladderwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+@media (max-width:1100px){.ladderwrap{grid-template-columns:1fr}}
+.ladder{display:flex;flex-direction:column}
+.rung{display:grid;grid-template-columns:96px 1fr 120px;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.rung.pos .rv{color:var(--c1)}
+.rung.zero{border-color:#a7dcc6;background:var(--c3b)}
+.rung.zero .rv{color:var(--c3)}
+.rung.neg{border-color:#f7c2a0;background:var(--c2b)}
+.rung.neg .rv{color:var(--c2)}
+.rung.unk{border-style:dashed;background:transparent;color:#9aa3b5}
+.rung.new{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.96);opacity:.2}100%{transform:scale(1);opacity:1}}
+.rk{font-size:28px;font-weight:600}
+.rx{font-size:20px;color:var(--mute)}
+.rv{font-size:28px;font-weight:700;text-align:right}
+.step{display:flex;align-items:center;gap:8px;height:26px;padding-left:26px;color:var(--mute);font-size:15px;font-weight:600}
+.step .arr{font-size:18px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr>span:last-child{padding:4px 3px 0;line-height:1.3}
+.graphcard svg{width:100%;height:auto;display:block}
+
+/* ---------- Tab 3 ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.fig{display:flex;justify-content:center}
+.fig svg{max-width:100%;height:auto}
+.wline{font-size:22px;padding:5px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wline .why{font-family:"Segoe UI",Inter,system-ui,sans-serif;font-size:13.5px;color:var(--mute)}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.route{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.route h4{margin:0 0 6px;font-size:14px}
+.route.r1{border-color:#a9c3fb;background:var(--c1b)}
+.route.r2{border-color:#f7c2a0;background:var(--c2b)}
+.route .wline{font-size:21px}
+.rad{display:inline-flex;align-items:stretch;vertical-align:middle;line-height:1.15;margin:0 1px}
+.rad .ri{font-size:.5em;align-self:flex-start;margin-right:-.42em;margin-top:.28em;position:relative;z-index:1}
+.rad .rsv{width:.62em;align-self:stretch;height:auto;overflow:visible;flex:none}
+.rad .rs{border-top:2px solid currentColor;padding:3px 3px 0;margin-left:-1px}
+
+/* ---------- Tab 4 ---------- */
+.clinic{max-width:820px}
+.cmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;color:var(--mute)}
+.dots{display:flex;gap:6px}
+.dots span{width:12px;height:12px;border-radius:50%;background:#dfe3ec;display:inline-block}
+.dots span.cur{outline:2px solid var(--ink);outline-offset:1px}
+.dots span.r{background:var(--c3)} .dots span.w{background:var(--warn)}
+.paper{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;background-image:linear-gradient(#eef1f7 1px,transparent 1px);background-size:100% 40px}
+.paper .who{font-size:13px;color:var(--mute);margin-bottom:6px}
+.paper .work{font-size:34px;padding:6px 0}
+.verdict{display:flex;gap:10px;margin:14px 0 6px}
+.verdict .btn{font-size:15.5px;padding:10px 18px}
+.btn.okb{background:var(--c3)} .btn.nob{background:var(--warn)}
+.explain{margin-top:10px;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;display:none}
+.explain.show{display:block}
+.explain.good{background:var(--c3b);border:1px solid #a7dcc6}
+.explain.bad{background:var(--warnb);border:1px solid #f3b9b9}
+.explain .head{font-weight:700;margin-bottom:4px}
+.explain .fix{font-size:24px;margin-top:6px}
+.navrow{display:flex;gap:8px;margin-top:12px}
+
+/* ---------- Tab 5 ---------- */
+.scalecard svg{width:100%;height:auto;display:block}
+.obj5{cursor:pointer}
+.obj5 circle{transition:r .2s}
+.obj5.on circle.mk{fill:var(--c2)}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media (max-width:900px){.det{grid-template-columns:1fr}}
+.digits{display:flex;align-items:flex-end;flex-wrap:wrap;gap:2px;margin:10px 0 4px;font-size:26px}
+.dg{display:flex;flex-direction:column;align-items:center;min-width:24px}
+.dg .d{padding:2px 4px;border-radius:6px}
+.dg .d.lead{color:var(--c1);font-weight:700;background:var(--c1b)}
+.dg .d.hop{background:#fff4d6}
+.dg .hn{font-size:11px;font-weight:700;color:#fff;background:var(--c2);border-radius:999px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;margin-top:3px;font-family:"Segoe UI",Inter,system-ui,sans-serif}
+.dg .hn.blank{background:transparent}
+.pt{font-size:26px;font-weight:700;padding:0 1px;align-self:flex-start}
+.pt.old{color:#b8c0d0}
+.pt.new{color:var(--c2)}
+.sfline{font-size:24px;margin:6px 0}
+.sfnote{font-size:14px;color:var(--mute);line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Indices</h1>
+  <span class="sub">Sec 3 Mathematics · positive, zero, negative and fractional indices · laws of indices · standard form</span>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-tab="t1">① Expand &amp; collapse</button>
+  <button class="tab" data-tab="t2">② Index ladder</button>
+  <button class="tab" data-tab="t3">③ Fractional indices</button>
+  <button class="tab" data-tab="t4">④ Error clinic</button>
+  <button class="tab" data-tab="t5">⑤ Standard form</button>
+</nav>
+
+<!-- ================= TAB 1 ================= -->
+<section class="pane on" id="t1">
+  <div class="grid">
+    <div class="card" id="t1main">
+      <h2>Expand &amp; collapse</h2>
+      <p class="hint">An index counts how many times the base is multiplied. Expand each power into its factors, regroup them, then collapse back into one power.</p>
+      <div class="controls" id="t1ctrl">
+        <div class="seg" id="mode1">
+          <button data-mode="mul" class="on">Multiply</button>
+          <button data-mode="div">Divide</button>
+          <button data-mode="pow">Power of a power</button>
+          <button data-mode="ab">Power of a product</button>
+        </div>
+        <label>base <select id="base1"><option>a</option><option>x</option><option>2</option><option>3</option></select></label>
+        <label id="lm1">m <input type="number" id="m1" value="3" min="1" max="8"></label>
+        <label id="ln1">n <input type="number" id="n1" value="4" min="1" max="8"></label>
+      </div>
+      <div class="steps" id="steps1"></div>
+      <div class="pred" id="pred1row">
+        <span id="predq1">Predict: what is the index of the answer?</span>
+        <input type="number" id="pred1" style="width:76px">
+        <button class="btn ghost" id="check1">Check</button>
+        <span class="fb" id="fb1"></span>
+      </div>
+      <div class="controls" style="margin-top:12px;margin-bottom:0">
+        <button class="btn" id="next1">Expand ▸</button>
+        <button class="btn ghost" id="reset1">Start again</button>
+      </div>
+    </div>
+    <aside class="note" id="note1"></aside>
+  </div>
+</section>
+
+<!-- ================= TAB 2 ================= -->
+<section class="pane" id="t2">
+  <div class="ladderwrap">
+    <div class="card" id="t2main">
+      <h2>The index ladder</h2>
+      <p class="hint">Each step <b>down</b> the ladder divides by the base. Keep going past index 1 and see what the pattern forces index 0 and negative indices to be.</p>
+      <div class="controls">
+        <span style="font-size:14px;color:var(--mute)">base</span>
+        <div class="seg" id="base2">
+          <button data-b="2" class="on">2</button><button data-b="3">3</button><button data-b="5">5</button><button data-b="10">10</button>
+        </div>
+      </div>
+      <div class="ladder" id="ladder2"></div>
+      <div class="pred" id="pred2row">
+        <span id="predq2">Predict the next value:</span>
+        <input type="text" id="pred2" style="width:96px" placeholder="e.g. 1/4">
+        <button class="btn ghost" id="check2">Check</button>
+        <span class="fb" id="fb2"></span>
+      </div>
+      <div class="controls" style="margin-top:12px;margin-bottom:0">
+        <button class="btn" id="down2">Step down ÷ 2</button>
+        <button class="btn ghost" id="reset2">Start again</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card graphcard" id="graph2card">
+        <h3 id="graph2t">Points on y = 2<sup>x</sup></h3>
+        <svg id="graph2" viewBox="0 0 300 230"></svg>
+      </div>
+      <aside class="note" id="note2"></aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 3 ================= -->
+<section class="pane" id="t3">
+  <div class="two">
+    <div class="card" id="t3a">
+      <h2>What does a<sup>½</sup> mean?</h2>
+      <p class="hint">Use the power-of-a-power law on a fractional index and see what it must equal.</p>
+      <div class="controls">
+        <div class="seg" id="shape3"><button data-n="2" class="on">Square: a<sup>½</sup></button><button data-n="3">Cube: a<sup>⅓</sup></button></div>
+        <label id="la3">a = <input type="number" id="a3" value="9" min="1" max="100"></label>
+      </div>
+      <div class="fig" id="fig3"></div>
+      <div id="steps3"></div>
+    </div>
+    <div class="card" id="t3b">
+      <h2>a<sup>m/n</sup>: two routes, one answer</h2>
+      <p class="hint">The denominator <b>n</b> is the root. The numerator <b>m</b> is the power. Do them in either order.</p>
+      <div class="controls">
+        <label>base <input type="number" id="b3" value="8" min="1" max="1000"></label>
+        <label>m <input type="number" id="m3" value="2" min="-9" max="9"></label>
+        <label>n <input type="number" id="n3" value="3" min="2" max="6"></label>
+      </div>
+      <div class="wline m" id="head3"></div>
+      <div class="routes">
+        <div class="route r1" id="routeA"></div>
+        <div class="route r2" id="routeB"></div>
+      </div>
+      <p class="hint" id="tip3" style="margin-top:10px"></p>
+    </div>
+  </div>
+  <aside class="note" id="note3" style="margin-top:14px">
+    <p><b>Big idea:</b> a fractional index is not a new rule. It is the meaning that keeps the laws of indices true: (a<sup>½</sup>)<sup>2</sup> = a<sup>1</sup>, so a<sup>½</sup> = √a.</p>
+    <p>a<sup>1/n</sup> = <sup>n</sup>√a  &nbsp;·&nbsp; a<sup>m/n</sup> = (<sup>n</sup>√a)<sup>m</sup> = <sup>n</sup>√(a<sup>m</sup>) &nbsp;·&nbsp; a<sup>−m/n</sup> = 1 ÷ a<sup>m/n</sup></p>
+  </aside>
+</section>
+
+<!-- ================= TAB 4 ================= -->
+<section class="pane" id="t4">
+  <div class="grid">
+    <div class="card clinic" id="t4main">
+      <h2>Error clinic</h2>
+      <p class="hint">Each line is a student's working. Is it correct, or does it have an error?</p>
+      <div class="cmeta"><span id="pos4">Case 1 of 8</span><div class="dots" id="dots4"></div><span id="score4">Score: 0</span></div>
+      <div class="paper" id="paper4">
+        <div class="who" id="who4"></div>
+        <div class="work m" id="work4"></div>
+      </div>
+      <div class="verdict">
+        <button class="btn okb" id="yes4">✓ Correct</button>
+        <button class="btn nob" id="no4">✗ Has an error</button>
+      </div>
+      <div class="explain" id="exp4"></div>
+      <div class="navrow">
+        <button class="btn ghost" id="prev4">◂ Previous</button>
+        <button class="btn ghost" id="next4">Next case ▸</button>
+      </div>
+    </div>
+    <aside class="note" id="note4">
+      <p><b>Check list before you use a law</b></p>
+      <p>1. Same base? Multiply → add indices. Divide → subtract indices.</p>
+      <p>2. A power of a power → multiply indices.</p>
+      <p>3. The index belongs only to what it touches: 3a<sup>−2</sup> means 3 × a<sup>−2</sup>.</p>
+      <p>4. There is no law for adding powers: a<sup>2</sup> + a<sup>3</sup> stays as it is.</p>
+      <p>5. A negative index means “one over”, not a negative number.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= TAB 5 ================= -->
+<section class="pane" id="t5">
+  <div class="card scalecard" id="t5scale">
+    <h2>Standard form: A × 10<sup>n</sup>, where 1 ≤ A &lt; 10 and n is an integer</h2>
+    <p class="hint">Each tick is ten times the one before it — the index ladder with base 10. Tap an object to see its size in standard form.</p>
+    <svg id="scale5" viewBox="0 0 1160 196"></svg>
+  </div>
+  <div class="det">
+    <div class="card" id="t5det"></div>
+    <div class="card" id="t5conv">
+      <h2>Convert any number</h2>
+      <p class="hint">Type an ordinary number. Watch the decimal point hop until exactly one non-zero digit is in front of it.</p>
+      <div class="controls"><label>number <input type="text" id="sfIn" value="" placeholder="e.g. 0.00052" style="width:220px"></label></div>
+      <div id="sfOut"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const MINUS = '−';
+const fmtI = k => (k < 0 ? MINUS + Math.abs(k) : String(k));
+const pw = (b, k, cls) => `<span class="m ${cls||''}">${b}<sup>${typeof k === 'number' ? fmtI(k) : k}</sup></span>`;
+const wl = (c, extra) => `<div class="wline m"${extra||''}><span>${c}</span></div>`;
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; }
+function niceNum(x) {
+  if (Math.abs(x - Math.round(x)) < 1e-9) return String(Math.round(x));
+  return x.toPrecision(4).replace(/0+$/, '').replace(/\.$/, '');
+}
+function radHtml(n, inner) {
+  const idx = n === 2 ? '' : `<span class="ri">${n}</span>`;
+  return `<span class="rad">${idx}<svg class="rsv" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0.5 12.5 L3 11 L6 19.5 L10 0.5" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><span class="rs">${inner}</span></span>`;
+}
+
+/* ================= tabs ================= */
+$$('.tab').forEach(t => t.addEventListener('click', () => {
+  $$('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === t.dataset.tab));
+}));
+
+/* ================= TAB 1: expand & collapse ================= */
+const S1 = { mode: 'mul', stage: 0 };
+const STAGE_BTN = ['Expand ▸', 'Regroup ▸', 'Collapse ▸', 'Done ✓'];
+function tiles(b, count, k, cutFrom) {
+  let h = '';
+  for (let i = 0; i < count; i++) {
+    const cut = cutFrom !== undefined && i < cutFrom ? ' cut' : '';
+    h += `<span class="tile m k${k}${cut}">${b}</span>`;
+    if (i < count - 1) h += '<span class="dot">×</span>';
+  }
+  return h;
+}
+function grp(inner) { return `<span class="grp"><span class="par">(</span>${inner}<span class="par">)</span></span>`; }
+function readInputs1() {
+  const mode = S1.mode;
+  let m = parseInt($('#m1').value, 10), n = parseInt($('#n1').value, 10);
+  if (isNaN(m)) m = 1; if (isNaN(n)) n = 1;
+  const maxM = mode === 'pow' ? 4 : 8, maxN = mode === 'pow' ? 4 : (mode === 'ab' ? 5 : 8);
+  m = clamp(m, 1, maxM); n = clamp(n, 1, maxN);
+  return { b: $('#base1').value, m, n, mode };
+}
+function expected1(I) {
+  if (I.mode === 'mul') return I.m + I.n;
+  if (I.mode === 'div') return I.m - I.n;
+  if (I.mode === 'pow') return I.m * I.n;
+  return I.n;
+}
+function render1() {
+  const I = readInputs1(), { b, m, n, mode } = I, st = S1.stage;
+  $('#lm1').style.display = mode === 'ab' ? 'none' : '';
+  $('#m1').max = mode === 'pow' ? 4 : 8; $('#n1').max = mode === 'pow' ? 4 : (mode === 'ab' ? 5 : 8);
+  const numeric = /^\d+$/.test(b);
+  const rows = [];
+  const row = (cls, lab, sub, body) => rows.push(`<div class="srow ${cls}" ><div class="slabel">${lab}<small>${sub}</small></div><div class="sbody m">${body}</div></div>`);
+  let start, expand, regroup, collapse;
+  if (mode === 'mul') {
+    start = `${pw(b, m, 'k1t')}<span class="op">×</span>${pw(b, n, 'k2t')}`;
+    expand = `${grp(tiles(b, m, 1))}<span class="op">×</span>${grp(tiles(b, n, 2))}`;
+    regroup = `${tiles(b, m, 1)}<span class="dot">×</span>${tiles(b, n, 2)}<span class="count">= <b class="k1t">${m}</b> + <b class="k2t">${n}</b> = <b>${m + n}</b> factors of ${b}</span>`;
+    collapse = `<span class="res">${pw(b, `<span class="k1t">${m}</span>+<span class="k2t">${n}</span>`)} = ${pw(b, m + n, 'k3t')}</span>`;
+    if (numeric) collapse += `<span class="check">check: ${Math.pow(+b, m)} × ${Math.pow(+b, n)} = ${Math.pow(+b, m + n)} ✓</span>`;
+  } else if (mode === 'div') {
+    start = `${pw(b, m, 'k1t')}<span class="op">÷</span>${pw(b, n, 'k2t')}`;
+    expand = `<span class="fracbox"><span class="tr">${tiles(b, m, 1)}</span><span class="bar"></span><span class="tr">${tiles(b, n, 2)}</span></span>`;
+    const c = Math.min(m, n);
+    regroup = `<span class="fracbox"><span class="tr">${tiles(b, m, 1, c)}</span><span class="bar"></span><span class="tr">${tiles(b, n, 2, c)}</span></span><span class="count">${c} pair${c > 1 ? 's' : ''} cancel → <b>${m > n ? (m - n) + ' left on top' : m < n ? (n - m) + ' left underneath' : 'nothing left'}</b></span>`;
+    const lawPart = `${pw(b, `<span class="k1t">${m}</span>${MINUS}<span class="k2t">${n}</span>`)} = ${pw(b, m - n, 'k3t')}`;
+    if (m > n) collapse = `<span class="res">${lawPart}</span>`;
+    else if (m === n) collapse = `<span class="res">${lawPart}</span><span class="res" style="margin-left:14px">but every factor cancelled, so it equals <span class="k3t">1</span></span>`;
+    else collapse = `<span class="res">${lawPart}</span><span class="res" style="margin-left:14px">and also ${fr('1', pw(b, n - m))}</span>`;
+    if (numeric && m >= n) collapse += `<span class="check">check: ${Math.pow(+b, m)} ÷ ${Math.pow(+b, n)} = ${Math.pow(+b, m - n)} ✓</span>`;
+  } else if (mode === 'pow') {
+    start = `<span class="m">(${pw(b, m, 'k1t')})<sup>${n}</sup></span>`;
+    let e = '';
+    for (let i = 0; i < n; i++) { e += grp(tiles(b, m, (i % 4) + 1 === 3 ? 5 : (i % 4) + 1)); if (i < n - 1) e += '<span class="op">×</span>'; }
+    expand = e;
+    let r = '';
+    for (let i = 0; i < n; i++) { r += tiles(b, m, (i % 4) + 1 === 3 ? 5 : (i % 4) + 1); if (i < n - 1) r += '<span class="dot">×</span>'; }
+    regroup = r + `<span class="count"><b>${n}</b> groups of <b>${m}</b> = ${m} × ${n} = <b>${m * n}</b> factors</span>`;
+    collapse = `<span class="res">${pw(b, `${m}×${n}`)} = ${pw(b, m * n, 'k3t')}</span>`;
+    if (numeric) collapse += `<span class="check">check: ${Math.pow(+b, m)}<sup>${n}</sup> = ${Math.pow(+b, m * n)} ✓</span>`;
+  } else {
+    const c = b === 'a' ? 'b' : (b === 'x' ? 'y' : String(+b + 2));
+    start = `<span class="m">(<span class="k1t">${b}</span><span class="k2t">${c}</span>)<sup>${n}</sup></span>`;
+    let e = '';
+    for (let i = 0; i < n; i++) { e += grp(`<span class="tile m k1">${b}</span><span class="dot">×</span><span class="tile m k2">${c}</span>`); if (i < n - 1) e += '<span class="op">×</span>'; }
+    expand = e;
+    regroup = `${tiles(b, n, 1)}<span class="op">×</span>${tiles(c, n, 2)}<span class="count"><b>${n}</b> of each</span>`;
+    collapse = `<span class="res">${pw(b, n, 'k1t')}${/^\d/.test(b) ? ' × ' : ''}${pw(c, n, 'k2t')}</span>`;
+  }
+  row('', 'Start', '', start);
+  row(st >= 1 ? '' : 'hide', 'Expand', 'write out the factors', expand);
+  row(st >= 2 ? '' : 'hide', mode === 'div' ? 'Cancel' : 'Regroup', mode === 'div' ? 'top and bottom pairs' : 'count the factors', regroup);
+  row(st >= 3 ? '' : 'hide', 'Collapse', 'back to one power', collapse);
+  $('#steps1').innerHTML = rows.join('');
+  $('#next1').textContent = STAGE_BTN[st];
+  $('#next1').disabled = st >= 3;
+  $('#predq1').textContent = mode === 'ab' ? `Predict: what is the index of ${b} in the answer?` : 'Predict: what is the index of the answer?';
+  const notes = {
+    mul: `<p><b>Law 1 — multiply, same base</b></p><p><span class="law m">a<sup>m</sup> × a<sup>n</sup> = a<sup>m+n</sup></span></p><p>The factors just join one long row, so the counts <b>add</b>.</p><p>Only works when the bases are the same: 2<sup>3</sup> × 3<sup>2</sup> cannot be combined this way.</p>`,
+    div: `<p><b>Law 2 — divide, same base</b></p><p><span class="law m">a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m−n</sup></span></p><p>Each factor underneath cancels one on top, so the counts <b>subtract</b>.</p><p>Try m = n, and m &lt; n. The law still gives an answer — a<sup>0</sup> or a negative index. The <b>Index ladder</b> tab shows what these must mean.</p>`,
+    pow: `<p><b>Law 3 — power of a power</b></p><p><span class="law m">(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup></span></p><p>n groups of m factors make m × n factors, so the indices <b>multiply</b>.</p>`,
+    ab: `<p><b>Law 4 — power of a product</b></p><p><span class="law m">(ab)<sup>n</sup> = a<sup>n</sup>b<sup>n</sup></span></p><p>Every copy of the bracket brings one a and one b, so each gets the index n.</p><p>Also: <span class="m">(a ÷ b)<sup>n</sup> = a<sup>n</sup> ÷ b<sup>n</sup></span>.</p>`
+  };
+  $('#note1').innerHTML = notes[mode];
+}
+$('#mode1').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  S1.mode = btn.dataset.mode;
+  $$('#mode1 button').forEach(x => x.classList.toggle('on', x === btn));
+  if (S1.mode === 'pow') { $('#m1').value = 2; $('#n1').value = 3; }
+  else if (S1.mode === 'div') { $('#m1').value = 6; $('#n1').value = 2; }
+  else if (S1.mode === 'ab') { $('#n1').value = 3; }
+  else { $('#m1').value = 3; $('#n1').value = 4; }
+  S1.stage = 0; $('#pred1').value = ''; $('#fb1').textContent = ''; $('#fb1').className = 'fb';
+  render1();
+});
+['#m1', '#n1', '#base1'].forEach(s => $(s).addEventListener('input', () => { S1.stage = Math.min(S1.stage, 3); $('#fb1').textContent = ''; render1(); }));
+$('#base1').addEventListener('change', render1);
+$('#next1').addEventListener('click', () => { S1.stage = Math.min(3, S1.stage + 1); render1(); });
+$('#reset1').addEventListener('click', () => { S1.stage = 0; $('#pred1').value = ''; $('#fb1').textContent = ''; render1(); });
+$('#check1').addEventListener('click', () => {
+  const I = readInputs1(), v = parseInt($('#pred1').value, 10), fb = $('#fb1');
+  if (isNaN(v)) { fb.className = 'fb no'; fb.textContent = 'Type a whole number first.'; return; }
+  const ex = expected1(I);
+  if (v === ex) { fb.className = 'fb ok'; fb.textContent = `✓ Yes — ${ex}. Step through to see why.`; }
+  else {
+    fb.className = 'fb no';
+    let why = 'Not quite. ';
+    if (I.mode === 'mul' && v === I.m * I.n) why += 'You multiplied the indices — count the factors instead.';
+    else if (I.mode === 'pow' && v === I.m + I.n) why += 'You added — but there are ' + I.n + ' groups of ' + I.m + '.';
+    else if (I.mode === 'div' && v === I.m / I.n) why += 'You divided the indices — cancel the pairs instead.';
+    else why += 'Expand and count the factors.';
+    fb.textContent = why;
+  }
+});
+render1();
+
+/* ================= TAB 2: index ladder ================= */
+const S2 = { b: 2, low: 1, TOP: 4, BOTTOM: -3 };
+function valHtml(b, k) {
+  if (k >= 0) return String(Math.pow(b, k));
+  return fr('1', String(Math.pow(b, -k)));
+}
+function expHtml(b, k) {
+  if (k >= 1) return Array(k).fill(b).join(' × ');
+  if (k === 0) return 'no factors of ' + b + ' left';
+  if (k === -1) return `1 ÷ ${b}`;
+  return `1 ÷ (${Array(-k).fill(b).join(' × ')}) = ${fr('1', pw(b, -k))}`;
+}
+function render2() {
+  const { b, low, TOP, BOTTOM } = S2;
+  let h = '';
+  for (let k = TOP; k >= BOTTOM; k--) {
+    const shown = k >= low;
+    const cls = !shown ? 'unk' : k > 0 ? 'pos' : k === 0 ? 'zero' : 'neg';
+    const isNew = shown && k === low && S2.justStepped ? ' new' : '';
+    h += `<div class="rung ${cls}${isNew}" data-k="${k}"><div class="rk m">${pw(b, k)}</div><div class="rx m">${shown ? expHtml(b, k) : ''}</div><div class="rv m">${shown ? valHtml(b, k) : '?'}</div></div>`;
+    if (k > BOTTOM) h += `<div class="step" data-k="${k}"><span class="arr">↓</span> ÷ ${b}</div>`;
+  }
+  $('#ladder2').innerHTML = h;
+  S2.justStepped = false;
+  $('#down2').textContent = `Step down ÷ ${b}`;
+  $('#down2').disabled = low <= BOTTOM;
+  $('#pred2row').style.display = low <= BOTTOM ? 'none' : '';
+  $('#predq2').innerHTML = `Predict the value of ${pw(b, low - 1)}:`;
+  $('#graph2t').innerHTML = `Points on y = ${b}<sup>x</sup>`;
+  drawGraph2();
+  let n = `<p><b>Pattern:</b> going down one rung divides by ${b}. Going up multiplies by ${b}.</p>`;
+  if (low <= 0) n += `<p><b>${b}<sup>0</sup> = ${b}<sup>1</sup> ÷ ${b} = 1.</b> The same happens for any non-zero base: <span class="law m">a<sup>0</sup> = 1</span></p><p>Law check: ${b}<sup>3</sup> ÷ ${b}<sup>3</sup> = ${b}<sup>0</sup>, and it also equals ${Math.pow(b, 3)} ÷ ${Math.pow(b, 3)} = 1 ✓</p>`;
+  if (low <= -1) n += `<p><b>${b}<sup>−1</sup> = 1 ÷ ${b} = ${fr('1', b)}.</b> A negative index means “one over”: <span class="law m">a<sup>−n</sup> = ${fr('1', 'a<sup>n</sup>')}</span></p>`;
+  if (low <= -3) n += `<p>The values get smaller but never reach 0 — and never become negative.</p>`;
+  if (low > 0) n += `<p>What should come after ${b}<sup>1</sup> = ${b}? Predict, then step down.</p>`;
+  $('#note2').innerHTML = n;
+}
+function drawGraph2() {
+  const { b, low, TOP } = S2, W = 300, H = 230, L = 34, R = 12, T = 12, B = 30;
+  const xmin = -3, xmax = 4, ymax = Math.pow(b, TOP);
+  const X = x => L + (x - xmin) / (xmax - xmin) * (W - L - R);
+  const Y = y => H - B - y / ymax * (H - T - B);
+  let s = '';
+  for (let x = xmin; x <= xmax; x++) {
+    s += `<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${H - B}" stroke="#eef1f7"/>`;
+    s += `<text x="${X(x)}" y="${H - B + 16}" font-size="11" text-anchor="middle" fill="#5b6476">${fmtI(x)}</text>`;
+  }
+  s += `<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#1d2433"/>`;
+  s += `<line x1="${X(0)}" y1="${T}" x2="${X(0)}" y2="${H - B}" stroke="#1d2433"/>`;
+  s += `<text x="${X(0) - 5}" y="${Y(ymax) + 4}" font-size="11" text-anchor="end" fill="#5b6476">${ymax}</text>`;
+  s += `<text x="${W - R}" y="${H - B - 6}" font-size="12" text-anchor="end" fill="#5b6476">x</text>`;
+  const pts = [];
+  for (let k = TOP; k >= low; k--) pts.push([X(k), Y(Math.pow(b, k)), k]);
+  if (pts.length > 1) s += `<polyline points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="#9aa3b5" stroke-dasharray="4 3"/>`;
+  pts.forEach(p => {
+    const col = p[2] > 0 ? '#2563eb' : p[2] === 0 ? '#047857' : '#ea580c';
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${col}"/>`;
+  });
+  $('#graph2').innerHTML = s;
+}
+function parseVal(str) {
+  str = String(str).trim().replace(/\s/g, '').replace('−', '-');
+  if (!str) return NaN;
+  if (/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(str)) { const [a, c] = str.split('/'); return +a / +c; }
+  return Number(str);
+}
+$('#base2').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  $$('#base2 button').forEach(x => x.classList.toggle('on', x === btn));
+  S2.b = +btn.dataset.b; S2.low = 1; $('#fb2').textContent = ''; $('#pred2').value = ''; render2();
+});
+$('#down2').addEventListener('click', () => { if (S2.low > S2.BOTTOM) { S2.low--; S2.justStepped = true; } $('#fb2').textContent = ''; $('#pred2').value = ''; render2(); });
+$('#reset2').addEventListener('click', () => { S2.low = 1; $('#fb2').textContent = ''; $('#pred2').value = ''; render2(); });
+$('#check2').addEventListener('click', () => {
+  const v = parseVal($('#pred2').value), k = S2.low - 1, ex = Math.pow(S2.b, k), fb = $('#fb2');
+  if (isNaN(v)) { fb.className = 'fb no'; fb.textContent = 'Type a number or a fraction like 1/4.'; return; }
+  if (Math.abs(v - ex) < 1e-9) { fb.className = 'fb ok'; fb.textContent = '✓ Correct! Step down to confirm.'; }
+  else if (k === 0 && v === 0) { fb.className = 'fb no'; fb.textContent = `Not 0 — what is ${S2.b} ÷ ${S2.b}?`; }
+  else if (k < 0 && Math.abs(v + Math.pow(S2.b, -k)) < 1e-9) { fb.className = 'fb no'; fb.textContent = 'Dividing a positive number never makes it negative. Try a fraction.'; }
+  else { fb.className = 'fb no'; fb.textContent = `Not quite — divide the rung above by ${S2.b}.`; }
+});
+render2();
+
+/* ================= TAB 3: fractional indices ================= */
+const S3 = { n: 2 };
+function render3a() {
+  const n = S3.n; let a = parseFloat($('#a3').value); if (isNaN(a) || a <= 0) a = n === 2 ? 9 : 8;
+  const r = Math.pow(a, 1 / n), rs = niceNum(r), exact = Math.abs(r - Math.round(r)) < 1e-9;
+  const half = n === 2 ? '½' : '⅓';
+  const idx = `${a}<sup>${half}</sup>`;
+  let svg;
+  if (n === 2) {
+    const s = 170;
+    svg = `<svg viewBox="0 0 320 240" width="320"><rect x="75" y="20" width="${s}" height="${s}" fill="#e6efff" stroke="#2563eb" stroke-width="3" rx="4"/>
+      <text x="${75 + s / 2}" y="${20 + s / 2 - 4}" text-anchor="middle" font-size="22" fill="#2563eb" font-weight="700">Area = ${a}</text>
+      <text x="${75 + s / 2}" y="${20 + s / 2 + 22}" text-anchor="middle" font-size="14" fill="#5b6476">side × side = ${a}</text>
+      <text x="${75 + s / 2}" y="${20 + s + 30}" text-anchor="middle" font-size="22" fill="#ea580c" font-weight="700" class="m">side = ${a}<tspan dy="-9" font-size="14">½</tspan><tspan dy="9"> = ${exact ? '' : '≈ '}${rs}</tspan></text>
+      <line x1="75" y1="${20 + s + 8}" x2="${75 + s}" y2="${20 + s + 8}" stroke="#ea580c" stroke-width="3"/></svg>`;
+  } else {
+    const s = 120, dx = 50, dy = 34, x0 = 80, y0 = 60;
+    svg = `<svg viewBox="0 0 320 240" width="320">
+      <polygon points="${x0},${y0} ${x0 + dx},${y0 - dy} ${x0 + dx + s},${y0 - dy} ${x0 + s},${y0}" fill="#cfdffd" stroke="#2563eb" stroke-width="2.5"/>
+      <polygon points="${x0 + s},${y0} ${x0 + s + dx},${y0 - dy} ${x0 + s + dx},${y0 - dy + s} ${x0 + s},${y0 + s}" fill="#b9d0fb" stroke="#2563eb" stroke-width="2.5"/>
+      <rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="#e6efff" stroke="#2563eb" stroke-width="2.5"/>
+      <text x="${x0 + s / 2}" y="${y0 + s / 2}" text-anchor="middle" font-size="18" fill="#2563eb" font-weight="700">Volume = ${a}</text>
+      <line x1="${x0}" y1="${y0 + s + 8}" x2="${x0 + s}" y2="${y0 + s + 8}" stroke="#ea580c" stroke-width="3"/>
+      <text x="${x0 + s / 2}" y="${y0 + s + 34}" text-anchor="middle" font-size="22" fill="#ea580c" font-weight="700">edge = ${a}<tspan dy="-9" font-size="14">⅓</tspan><tspan dy="9"> = ${exact ? '' : '≈ '}${rs}</tspan></text></svg>`;
+  }
+  $('#fig3').innerHTML = svg;
+  const word = n === 2 ? 'square' : 'cube';
+  const rt = radHtml(n, a);
+  $('#steps3').innerHTML = `
+    <div class="wline m"><span>(${idx})<sup>${n}</sup> = ${a}<sup>${half} × ${n}</sup> = ${a}<sup>1</sup> = ${a}</span><span class="why">power of a power: multiply indices</span></div>
+    <div class="wline"><span class="why" style="font-size:15px">So ${a}<sup>${half}</sup> is the number whose ${word} is ${a}.</span></div>
+    <div class="wline m"><span class="k2t" style="font-weight:700">${idx} = ${rt} = ${exact ? '' : '≈ '}${rs}</span></div>`;
+}
+function render3b() {
+  let b = parseFloat($('#b3').value), m = parseInt($('#m3').value, 10), n = parseInt($('#n3').value, 10);
+  if (isNaN(b) || b <= 0) b = 8; if (isNaN(m) || m === 0) m = 1; if (isNaN(n)) n = 3; n = clamp(n, 2, 6);
+  const neg = m < 0, M = Math.abs(m);
+  const g = gcd(M, n);
+  const ex = `${b}<sup>${neg ? MINUS : ''}${M}/${n}</sup>`;
+  const root = Math.pow(b, 1 / n), rootS = niceNum(root), rootExact = Math.abs(root - Math.round(root)) < 1e-9;
+  const powr = Math.pow(b, M), powS = niceNum(powr);
+  const val = Math.pow(root, M), valS = niceNum(val);
+  const valExact = Math.abs(val - Math.round(val)) < 1e-9;
+  const approx = valExact ? '' : '≈ ';
+  const fin = neg ? `<div class="wline m"><span style="font-weight:700">so ${ex} = ${fr('1', approx + valS)}</span></div>` : '';
+  const pos = `${b}<sup>${M}/${n}</sup>`;
+  $('#head3').innerHTML = neg
+    ? `<span>${ex} = ${fr('1', pos)}</span> <span class="why">negative index: one over</span>`
+    : `<span>${ex}: root <b>n = ${n}</b>, power <b>m = ${M}</b></span>` + (g > 1 ? ` <span class="why">(same as ${b}<sup>${M / g}/${n / g}</sup>)</span>` : '');
+  $('#routeA').innerHTML = `<h4 class="k1t">Root first, then power</h4>
+    ${wl(`${pos} = (${radHtml(n, b)})<sup>${M}</sup>`)}
+    ${wl(`= ${rootExact ? '' : '≈ '}${rootS}<sup>${M}</sup>`)}
+    ${wl(`= ${approx}${valS}`, ' style="font-weight:700"')}${fin}`;
+  $('#routeB').innerHTML = `<h4 class="k2t">Power first, then root</h4>
+    ${wl(`${pos} = ${radHtml(n, `${b}<sup>${M}</sup>`)}`)}
+    ${wl(`= ${radHtml(n, powS)}`)}
+    ${wl(`= ${approx}${valS}`, ' style="font-weight:700"')}${fin}`;
+  $('#tip3').innerHTML = rootExact
+    ? `Same answer either way. Root first keeps the numbers small (${rootS} instead of ${powS}) — handy without a calculator.`
+    : `Same answer either way. ${b} has no exact ${n === 2 ? 'square' : n === 3 ? 'cube' : n + 'th'} root, so the values are rounded.`;
+}
+$('#shape3').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  $$('#shape3 button').forEach(x => x.classList.toggle('on', x === btn));
+  S3.n = +btn.dataset.n; $('#a3').value = S3.n === 2 ? 9 : 8; render3a();
+});
+$('#a3').addEventListener('input', render3a);
+['#b3', '#m3', '#n3'].forEach(s => $(s).addEventListener('input', render3b));
+render3a(); render3b();
+
+/* ================= TAB 4: error clinic ================= */
+const CASES = [
+  { who: 'Alex simplified', work: 'a<sup>3</sup> × a<sup>4</sup> = a<sup>12</sup>', ok: false,
+    why: 'Multiplying powers of the same base <b>adds</b> the indices. a³ × a⁴ is 3 factors of a followed by 4 more: 7 factors, not 12.',
+    fix: 'a<sup>3</sup> × a<sup>4</sup> = a<sup>3+4</sup> = <span class="k3t">a<sup>7</sup></span>' },
+  { who: 'Bala simplified', work: '2<sup>3</sup> × 3<sup>2</sup> = 6<sup>5</sup>', ok: false,
+    why: 'The laws of indices only combine powers with the <b>same base</b>. Here the bases are 2 and 3, so work out each power.',
+    fix: '2<sup>3</sup> × 3<sup>2</sup> = 8 × 9 = <span class="k3t">72</span> &nbsp;(and 6<sup>5</sup> = 7776)' },
+  { who: 'Chloe evaluated', work: '5<sup>−1</sup> = −5', ok: false,
+    why: 'A negative index means “one over”, not a negative number. Step down the ladder: 5¹ = 5, 5⁰ = 1, 5⁻¹ = 1 ÷ 5.',
+    fix: `5<sup>−1</sup> = ${fr('1', '5')}` },
+  { who: 'Dev rewrote', work: `3a<sup>−2</sup> = ${fr('1', '3a<sup>2</sup>')}`, ok: false,
+    why: 'The index −2 belongs only to a. The 3 is not raised to any power, so it stays on top.',
+    fix: `3a<sup>−2</sup> = 3 × ${fr('1', 'a<sup>2</sup>')} = <span class="k3t">${fr('3', 'a<sup>2</sup>')}</span>` },
+  { who: 'Ethan simplified', work: '(2a<sup>3</sup>)<sup>2</sup> = 4a<sup>6</sup>', ok: true,
+    why: 'Both parts inside the bracket are squared: 2² = 4 and (a³)² = a<sup>3×2</sup> = a⁶.',
+    fix: '(2a<sup>3</sup>)<sup>2</sup> = 2<sup>2</sup> × (a<sup>3</sup>)<sup>2</sup> = <span class="k3t">4a<sup>6</sup></span>' },
+  { who: 'Farah simplified', work: 'a<sup>2</sup> + a<sup>3</sup> = a<sup>5</sup>', ok: false,
+    why: 'There is no law for <b>adding</b> powers. Check with a = 2: 4 + 8 = 12, but 2⁵ = 32. You can only factorise.',
+    fix: 'a<sup>2</sup> + a<sup>3</sup> = <span class="k3t">a<sup>2</sup>(1 + a)</span>' },
+  { who: 'Grace evaluated', work: '16<sup>3/4</sup> = 8', ok: true,
+    why: 'Root first: the 4th root of 16 is 2, then 2³ = 8.',
+    fix: `16<sup>3/4</sup> = (${radHtml(4, '16')})<sup>3</sup> = 2<sup>3</sup> = <span class="k3t">8</span>` },
+  { who: 'Hui Min evaluated', work: '7<sup>0</sup> = 0', ok: false,
+    why: 'Any non-zero number to the power 0 is 1. Check with a law: 7² ÷ 7² = 7⁰, and 49 ÷ 49 = 1.',
+    fix: '7<sup>0</sup> = <span class="k3t">1</span>' }
+];
+const S4 = { i: 0, ans: {} };
+function render4() {
+  const c = CASES[S4.i], a = S4.ans[S4.i];
+  $('#pos4').textContent = `Case ${S4.i + 1} of ${CASES.length}`;
+  $('#who4').textContent = c.who + ':';
+  $('#work4').innerHTML = c.work;
+  $('#dots4').innerHTML = CASES.map((_, j) => {
+    const r = S4.ans[j]; const cl = r === undefined ? '' : (r === CASES[j].ok ? 'r' : 'w');
+    return `<span class="${cl}${j === S4.i ? ' cur' : ''}"></span>`;
+  }).join('');
+  const score = Object.keys(S4.ans).filter(j => S4.ans[j] === CASES[j].ok).length;
+  $('#score4').textContent = `Score: ${score} / ${Object.keys(S4.ans).length}`;
+  const ex = $('#exp4');
+  if (a === undefined) { ex.className = 'explain'; ex.innerHTML = ''; }
+  else {
+    const right = a === c.ok;
+    ex.className = 'explain show ' + (c.ok ? 'good' : 'bad');
+    ex.innerHTML = `<div class="head">${right ? '✓ You spotted it.' : '✗ Look again.'} This working is ${c.ok ? 'correct' : 'wrong'}.</div><div>${c.why}</div><div class="fix m">${c.fix}</div>`;
+  }
+  $('#yes4').disabled = $('#no4').disabled = a !== undefined;
+  $('#prev4').disabled = S4.i === 0;
+  $('#next4').disabled = S4.i === CASES.length - 1;
+}
+$('#yes4').addEventListener('click', () => { S4.ans[S4.i] = true; render4(); });
+$('#no4').addEventListener('click', () => { S4.ans[S4.i] = false; render4(); });
+$('#prev4').addEventListener('click', () => { S4.i = Math.max(0, S4.i - 1); render4(); });
+$('#next4').addEventListener('click', () => { S4.i = Math.min(CASES.length - 1, S4.i + 1); render4(); });
+render4();
+
+/* ================= TAB 5: standard form ================= */
+const OBJS = [
+  { name: 'Hydrogen atom (width)', num: '0.0000000001' },
+  { name: 'Virus', num: '0.0000001' },
+  { name: 'Red blood cell', num: '0.000008' },
+  { name: 'Human hair (width)', num: '0.00008' },
+  { name: 'Grain of sand', num: '0.0005' },
+  { name: 'Student (height)', num: '1.6' },
+  { name: 'Singapore (east to west)', num: '50000' },
+  { name: 'Earth (diameter)', num: '12700000' },
+  { name: 'Earth to Sun', num: '150000000000' }
+];
+const S5 = { sel: 2 };
+function toSF(str) {
+  let s = String(str).replace(/[\s,]/g, '');
+  if (!/^\d*\.?\d+$|^\d+\.$/.test(s)) return null;
+  let [ip, fp = ''] = s.split('.');
+  ip = ip.replace(/^0+(?=\d)/, '') || '0';
+  const all = ip + fp, pointPos = ip.length;
+  const first = all.search(/[1-9]/);
+  if (first < 0) return { zero: true };
+  const e = pointPos - first - 1;
+  let rest = all.slice(first + 1).replace(/0+$/, '');
+  const A = all[first] + (rest ? '.' + rest : '');
+  return { all, pointPos, first, e, A };
+}
+function groupNum(str) {
+  let [ip, fp] = String(str).split('.');
+  ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  if (fp) fp = fp.replace(/(\d{3})(?=\d)/g, '$1 ');
+  return fp !== undefined ? ip + '.' + fp : ip;
+}
+function sfHtml(r) { return `<span class="k1t">${r.A}</span> × 10<sup class="k2t">${fmtI(r.e)}</sup>`; }
+function hopsHtml(r) {
+  const { all, pointPos, first, e } = r;
+  const hop = {};
+  if (e > 0) { let c = 1; for (let i = pointPos - 1; i > first; i--) hop[i] = c++; }
+  else if (e < 0) { let c = 1; for (let i = pointPos; i <= first; i++) hop[i] = c++; }
+  let lastNZ = all.length - 1; while (lastNZ > first && all[lastNZ] === '0' && lastNZ >= pointPos) lastNZ--;
+  const end = Math.max(lastNZ, pointPos - 1, first);
+  let h = '<div class="digits m">';
+  for (let i = 0; i <= end; i++) {
+    if (i === pointPos && e !== 0) h += '<span class="pt old">.</span>';
+    const cls = i === first ? 'lead' : (hop[i] ? 'hop' : '');
+    h += `<span class="dg"><span class="d ${cls}">${all[i]}</span><span class="hn ${hop[i] ? '' : 'blank'}">${hop[i] || ''}</span></span>`;
+    if (i === first) h += '<span class="pt new">.</span>';
+  }
+  if (pointPos > end && e !== 0) h += '<span class="pt old">.</span>';
+  return h + '</div>';
+}
+function explainSF(r) {
+  const k = Math.abs(r.e);
+  if (r.e > 0) return `The point hops <b>${k}</b> place${k > 1 ? 's' : ''} to the <b>left</b> to sit after the first non-zero digit. The number is large (10 or more), so the index is <b>positive</b>: n = ${r.e}.`;
+  if (r.e < 0) return `The point hops <b>${k}</b> place${k > 1 ? 's' : ''} to the <b>right</b> to sit after the first non-zero digit. The number is less than 1, so the index is <b>negative</b>: n = ${fmtI(r.e)}.`;
+  return 'The number is already between 1 and 10, so the point does not move: n = 0, and 10<sup>0</sup> = 1.';
+}
+function render5scale() {
+  const W = 1160, L = 70, R = 70, y = 128, lo = -10, hi = 11;
+  const X = k => L + (k - lo) / (hi - lo) * (W - L - R);
+  let s = `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="#1d2433" stroke-width="2"/>`;
+  for (let k = lo; k <= hi; k++) {
+    s += `<line x1="${X(k)}" y1="${y - 6}" x2="${X(k)}" y2="${y + 6}" stroke="#1d2433"/>`;
+    s += `<text x="${X(k)}" y="${y + 26}" font-size="14" text-anchor="middle" fill="${k < 0 ? '#ea580c' : k === 0 ? '#047857' : '#2563eb'}" font-family="Cambria Math,DejaVu Serif,serif">10<tspan dy="-7" font-size="10">${fmtI(k)}</tspan></text>`;
+  }
+  s += `<text x="${X(-5.5)}" y="${y + 52}" font-size="13" text-anchor="middle" fill="#ea580c">← smaller than 1: negative index</text>`;
+  s += `<text x="${X(6)}" y="${y + 52}" font-size="13" text-anchor="middle" fill="#2563eb">bigger than 1: positive index →</text>`;
+  OBJS.forEach((o, i) => {
+    const r = toSF(o.num), pos = r.e + Math.log10(parseFloat(r.A));
+    const x = X(pos), lab = y - 26 - (i % 3) * 26;
+    s += `<g class="obj5${i === S5.sel ? ' on' : ''}" data-i="${i}"><line x1="${x}" y1="${y}" x2="${x}" y2="${lab + 6}" stroke="#9aa3b5"/>
+      <circle class="mk" cx="${x}" cy="${y}" r="7" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+      <text x="${x}" y="${lab}" font-size="13" text-anchor="middle" fill="#1d2433" font-weight="${i === S5.sel ? 700 : 500}">${o.name.replace(/ \(.*\)/, '')}</text></g>`;
+  });
+  $('#scale5').innerHTML = s;
+}
+function render5det() {
+  const o = OBJS[S5.sel], r = toSF(o.num);
+  $('#t5det').innerHTML = `<h2>${o.name}</h2><p class="hint">about ${groupNum(o.num)} m</p>
+    ${hopsHtml(r)}
+    <div class="sfline m">${groupNum(o.num)} m = ${sfHtml(r)} m</div>
+    <p class="sfnote">${explainSF(r)}</p>`;
+}
+function render5conv() {
+  const v = $('#sfIn').value, out = $('#sfOut');
+  if (!v.trim()) { out.innerHTML = '<p class="sfnote">Try 0.00052, 340 000 or 7.5.</p>'; return; }
+  const r = toSF(v);
+  if (!r) { out.innerHTML = '<p class="sfnote" style="color:var(--warn)">Type a positive number using digits and at most one decimal point.</p>'; return; }
+  if (r.zero) { out.innerHTML = '<p class="sfnote">0 cannot be written in standard form.</p>'; return; }
+  out.innerHTML = `${hopsHtml(r)}<div class="sfline m">${groupNum(v.replace(/[\s,]/g, ''))} = ${sfHtml(r)}</div>
+    <p class="sfnote">${explainSF(r)} Check: <span class="k1t">A = ${r.A}</span> is at least 1 and less than 10 ✓</p>`;
+}
+$('#scale5').addEventListener('click', e => {
+  const g = e.target.closest('.obj5'); if (!g) return;
+  S5.sel = +g.dataset.i; render5scale(); render5det();
+});
+$('#sfIn').addEventListener('input', render5conv);
+render5scale(); render5det(); render5conv();
+</script>
+</body>
+</html>

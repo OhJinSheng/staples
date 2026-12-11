@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power, exponential and log graphs</title>
+<meta name="claude:search" content="An interactive graphing explorer for secondary school mathematics covering power functions y = ax^n, sums of power terms, exponential graphs y = k·a^x, and estimating the gradient of a curve by drawing a tangent. Optional extensions cover logarithm graphs as reflections of exponentials, the laws of logarithms, change of base and why e is special. Students drag points and lines on graph paper, fill in tables of values and get feedback on common errors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, clear, exam-literate
+   IDEA a sheet of maths graph paper with a ruler and pen marks, plus a teacher's highlighted margin notes
+   PICTURE the live graph on blue-ruled paper, large, with draggable points, tangents and triangles
+   COLOUR white paper, deep exercise-book blue band, blue pen curve, red pen for student marks, teal/orange for rise/run, highlighter yellow notes
+   TYPE Lexend throughout (made for reading), 600 for headings
+   LAYOUT laptop: graph left (sticky), controls and notes right; phone: title, graph (sticky), controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1524);--ink:light-dark(#14213d,#e7ecf6);--mute:light-dark(#55607a,#9eabc4);--line:light-dark(#d5deeb,#2a3756);--panel:light-dark(#f3f6fc,#152038);--blue:light-dark(#1f4fd8,#86a8ff);--red:light-dark(#d7263d,#ff7a8d);--teal:light-dark(#0b8a78,#45d3bf);--orange:light-dark(#d06f00,#ffb04a);--hi:light-dark(#fff2a8,#3a3312);--hiedge:light-dark(#e9d66b,#6b5d1d);--am:light-dark(#6b2fb3,#cfa9ff);--amb:light-dark(#f1e8fb,#2b2042);--band:#14213d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background-color:var(--band);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;color:#fff;padding:22px max(4vw,16px) 0}
+.topin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.top p{margin:0;color:#c9d4ec;font-size:15px}
+.amsw{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px 8px 8px;cursor:pointer;color:#fff;font:inherit;font-size:15px;min-height:44px}
+.amsw .trk{width:42px;height:24px;border-radius:12px;background:rgba(255,255,255,.3);position:relative;flex:none;transition:background .2s}
+.amsw .trk::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.amsw[aria-pressed=true] .trk{background:#b98aff}
+.amsw[aria-pressed=true] .trk::after{transform:translateX(18px)}
+.amsw:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+.tabs{max-width:1240px;margin:18px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;font:inherit;font-size:15px;border:0;border-radius:10px 10px 0 0;padding:10px 16px 12px;background:rgba(255,255,255,.1);color:#dfe6f5;cursor:pointer;min-height:44px;text-align:left;line-height:1.25}
+.tabs button small{display:block;font-size:13px;color:#a9b6d3}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button[aria-selected=true] small{color:var(--mute)}
+.tabs button:focus-visible{outline:3px solid #ffd84a;outline-offset:-3px}
+</style>
+<header class="top">
+  <div class="topin">
+    <div>
+      <h1>Power, exponential and log graphs</h1>
+      <p>Sec 3 G3 E-Math 6.9 to 6.11, with optional A-Math A6.1 extensions</p>
+    </div>
+    <button class="amsw" id="amSwitch" aria-pressed="false"><span class="trk"></span>Include A-Math (A6.1)</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="power" aria-selected="true">Power family<small>6.9 · y = axⁿ</small></button>
+    <button role="tab" data-tab="sums" aria-selected="false">Build-a-sum<small>6.9 · up to 3 terms</small></button>
+    <button role="tab" data-tab="exp" aria-selected="false">Exponentials<span class="amonly"> and logs</span><small>6.10<span class="amonly"> · A6.1</span></small></button>
+    <button role="tab" data-tab="tangent" aria-selected="false">Tangent and gradient<small>6.11</small></button>
+  </nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 48px}
+.pane{display:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.pane.on{display:grid}
+.figcol{position:sticky;top:12px}
+.fig{position:relative;aspect-ratio:5/4;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tools{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:2}
+.tools button{font:inherit;font-size:14px;min-width:40px;height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);cursor:pointer}
+.cap{font-size:14px;color:var(--mute);margin:8px 2px 0}
+.side{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 10px;font-size:17px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.rng{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+.rng output{font-weight:600;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;cursor:pointer;min-height:36px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.eq{font-size:clamp(22px,3vw,28px);font-weight:600;padding:4px 2px;line-height:1.3}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px;border:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:var(--bg);font-weight:600;text-align:left}
+.small{font-size:14px;color:var(--mute);margin:8px 0 0}
+.note{background:var(--hi);border:1px solid var(--hiedge);border-radius:10px;padding:10px 14px;font-size:15px}
+.note>b{display:flex;align-items:center;gap:8px;font-size:14px}
+.note p{margin:4px 0 0}
+.note.am{background:var(--amb);border-color:color-mix(in srgb,var(--am) 40%,transparent)}
+.badge{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--am);color:var(--bg)}
+.notes{display:grid;gap:10px}
+.amonly{display:none}
+body.am .amonly{display:revert}
+body.am span.amonly{display:inline}
+.c-run{color:var(--orange);font-weight:600}.c-rise{color:var(--teal);font-weight:600}.c-r{color:var(--red);font-weight:600}.c-b{color:var(--blue);font-weight:600}
+.trow{display:grid;grid-template-columns:22px 28px minmax(0,6em) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.trow input[type=number],.trow select,.num{font:inherit;font-size:16px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px;width:100%}
+.chip{width:22px;height:6px;border-radius:3px}
+.ans td{vertical-align:middle}
+.ans input{width:6.5em;font:inherit;font-size:16px;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px;text-align:right}
+.ans input.ok{border-color:var(--teal);box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 30%,transparent)}
+.ans input.bad{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 30%,transparent)}
+.fb{display:grid;gap:6px;margin-top:10px;font-size:15px}
+.fb div{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.fb .g{border-color:var(--teal)}.fb .w{border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.work{font-size:16px;line-height:1.7}
+select.num{max-width:100%}
+@media(max-width:860px){.pane.on{display:block}.figcol{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:8px;margin:0 -4px}.fig{aspect-ratio:auto;height:min(44svh,88vw)}.side{margin-top:10px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 6px}.cap{font-size:13px}}
+</style>
+<main>
+
+<!-- TAB 1 -->
+<section class="pane on" id="pane-power" role="tabpanel">
+  <div class="figcol"><div class="fig" id="fig1"><div class="tools"><button data-z="0.8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button><button data-z="0">Reset</button></div></div><p class="cap">Drag the red dot along the curve to read off values.</p></div>
+  <div class="side">
+    <div class="card"><h3>Power function y = axⁿ: choose the power n</h3>
+      <div class="seg" id="n1"></div>
+      <label class="rng"><span>Coefficient a</span><input type="range" id="a1" min="-3" max="3" step="0.5" value="2"><output id="a1o">2</output></label>
+      <label class="chk"><input type="checkbox" id="fam1"> Show the whole family faintly</label>
+    </div>
+    <div class="eq" id="eq1"></div>
+    <div class="card"><h3>Shape signature</h3><dl id="feat1"></dl></div>
+    <div class="card"><h3>Table of values</h3><div class="scroll"><table id="tab1"></table></div><p class="small" id="probe1"></p></div>
+    <div class="notes" id="ins1"></div>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section class="pane" id="pane-sums" role="tabpanel">
+  <div class="figcol"><div class="fig" id="fig2"><div class="tools"><button data-z="0.8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button><button data-z="0">Reset</button></div></div><p class="cap">Faint dashed curves are the separate terms. The bold curve is their sum.</p></div>
+  <div class="side">
+    <div class="card"><h3>Build your function (up to 3 terms)</h3>
+      <div class="seg" id="pre2"></div>
+      <div id="terms2" style="margin-top:12px"></div>
+      <label class="chk"><input type="checkbox" id="show2" checked> Show the separate terms</label>
+    </div>
+    <div class="eq" id="eq2"></div>
+    <div class="card"><h3>Which term wins where?</h3><div id="dom2"></div></div>
+    <div class="card"><h3>Your turn: complete the table</h3>
+      <p class="small" style="margin-top:0">Work out y for each x, to 1 decimal place where needed. Your points appear on the graph as you type.</p>
+      <div class="scroll"><table class="ans" id="tab2"></table></div>
+      <div class="row"><button class="btn pri" id="chk2">Check my table</button><button class="btn" id="rev2">Show answers</button><button class="btn" id="clr2">Clear</button></div>
+      <div class="fb" id="fb2"></div>
+    </div>
+    <div class="notes" id="ins2"></div>
+  </div>
+</section>
+
+<!-- TAB 3 -->
+<section class="pane" id="pane-exp" role="tabpanel">
+  <div class="figcol"><div class="fig" id="fig3"><div class="tools"><button data-z="0.8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button><button data-z="0">Reset</button></div></div><p class="cap" id="cap3"></p></div>
+  <div class="side">
+    <div class="seg amonly" id="mode3">
+      <button data-m="exp" aria-pressed="true">y = k·aˣ</button><button data-m="mirror" aria-pressed="false">Mirror to log</button><button data-m="laws" aria-pressed="false">Log laws</button><button data-m="change" aria-pressed="false">Change of base</button>
+    </div>
+    <div data-g="exp" class="card"><h3>Exponential graph y = k·aˣ</h3>
+      <div class="seg" id="abase3"><button data-v="2">a = 2</button><button data-v="3">a = 3</button><button data-v="4">a = 4</button><button data-v="5">a = 5</button><button data-v="e" class="amonly">a = e</button></div>
+      <label class="rng amonly"><span>Any a <span class="badge">A-Math</span></span><input type="range" id="aany3" min="0.2" max="5" step="0.05" value="2"><output id="aany3o">2</output></label>
+      <label class="rng"><span>k</span><input type="range" id="k3" min="0.5" max="5" step="0.5" value="1"><output id="k3o">1</output></label>
+      <label class="chk"><input type="checkbox" id="race3"> Race it against y = x²</label>
+    </div>
+    <div data-g="mirror" class="card"><h3>Reflect y = aˣ in the line y = x <span class="badge">A-Math</span></h3>
+      <label class="rng"><span>Base a</span><input type="range" id="am3" min="0.2" max="4" step="0.05" value="2"><output id="am3o">2</output></label>
+      <div class="row"><button class="btn" data-mb="2">a = 2</button><button class="btn" data-mb="e">a = e</button><button class="btn" data-mb="0.5">a = 0.5</button></div>
+      <p class="small">Drag the red point on y = aˣ, or its partner on the log curve.</p>
+    </div>
+    <div data-g="laws" class="card"><h3>Multiplying inputs adds heights <span class="badge">A-Math</span></h3>
+      <div class="seg" id="lb3"><button data-v="2">log₂</button><button data-v="10">lg (base 10)</button><button data-v="e">ln (base e)</button></div>
+      <div class="row"><button class="btn" data-lp="2,8">2 and 8</button><button class="btn" data-lp="4,4">4 and 4</button><button class="btn" data-lp="0.5,8">0.5 and 8</button><button class="btn" data-lp="3,5">3 and 5</button></div>
+      <p class="small">Drag A and B along the curve. C sits at A × B.</p>
+    </div>
+    <div data-g="change" class="card"><h3>Every log curve is ln x, stretched <span class="badge">A-Math</span></h3>
+      <div class="seg" id="cb3"><button data-v="2">log₂</button><button data-v="3">log₃</button><button data-v="10">lg</button><button data-v="0.5">log₀.₅</button></div>
+      <label class="chk"><input type="checkbox" id="many3"> Show several bases together</label>
+      <p class="small">Drag the point along the x-axis to compare heights.</p>
+    </div>
+    <div class="eq" id="eq3"></div>
+    <div class="card" id="tcard3"><h3 id="th3">Table of values</h3><div class="scroll"><table id="tab3"></table></div></div>
+    <div class="notes" id="ins3"></div>
+  </div>
+</section>
+
+<!-- TAB 4 -->
+<section class="pane" id="pane-tangent" role="tabpanel">
+  <div class="figcol"><div class="fig" id="fig4"><div class="tools"><button id="zin4">Zoom in on P</button><button id="zre4">Reset</button></div></div><p class="cap">Drag <span class="c-b">P</span> along the curve, turn your <span class="c-r">ruler</span> with the round handle, and slide A and B along it.</p></div>
+  <div class="side">
+    <div class="card"><h3>1. Pick a curve</h3><select class="num" id="cv4"></select></div>
+    <div class="card"><h3>2. Draw the tangent at P</h3>
+      <p class="small" style="margin-top:0">Turn the red line until it touches the curve at P only, with the curve on one side of it near P. Then drag A and B far apart.</p>
+      <div class="work" id="tri4"></div>
+    </div>
+    <div class="card"><h3>3. Estimate the gradient</h3>
+      <div class="row" style="margin-top:0"><label for="g4">Gradient ≈</label><input class="num" id="g4" type="text" inputmode="decimal" style="width:8em" placeholder="rise ÷ run"><button class="btn pri" id="chk4">Check</button></div>
+      <label class="chk"><input type="checkbox" id="true4"> Show the true tangent</label>
+      <div class="fb" id="fb4"></div>
+    </div>
+    <div class="notes" id="ins4"></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const E=Math.E, LN=Math.log;
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const SUB={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','.':'.'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fmt(v,dp=2){if(!isFinite(v))return'undefined';let r=Math.round(v*10**dp)/10**dp;if(Object.is(r,-0)||Math.abs(r)<1e-12)r=0;let s=r.toFixed(dp);if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('-','−');}
+const num=s=>parseFloat(String(s).trim().replace('−','-').replace('–','-'));
+const isE=a=>Math.abs(a-E)<1e-9;
+const bl=a=>isE(a)?'e':fmt(a,2);
+const logH=(a,arg)=>isE(a)?`ln ${arg}`:(a===10?`lg ${arg}`:`log<sub>${bl(a)}</sub> ${arg}`);
+const logT=a=>isE(a)?'ln x':(a===10?'lg x':'log'+fmt(a,2).split('').map(c=>SUB[c]||c).join('')+' x');
+const logb=(a,x)=>LN(x)/LN(a);
+const note=(t,am)=>`<div class="note${am?' am':''}"><b>Notice${am?' <span class="badge">A-Math</span>':''}</b><p>${t}</p></div>`;
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+let AM=false;
+
+/* ---------- palette (canvas needs resolved colours) ---------- */
+const LIGHT={bg:'#ffffff',ink:'#14213d',mute:'#55607a',gmin:'#e8eff9',gmaj:'#c9d7ec',axis:'#14213d',blue:'#1f4fd8',red:'#d7263d',teal:'#0b8a78',orange:'#d06f00',faint:'#9aa7bf',purple:'#6b2fb3',green:'#2e9d47'};
+const DARK={bg:'#0e1524',ink:'#e7ecf6',mute:'#9eabc4',gmin:'#162038',gmaj:'#24345a',axis:'#c9d3e8',blue:'#86a8ff',red:'#ff7a8d',teal:'#45d3bf',orange:'#ffb04a',faint:'#5a6886',purple:'#cfa9ff',green:'#6fd88a'};
+function pal(){const t=document.documentElement.dataset.theme;const d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;return d?DARK:LIGHT;}
+let P=pal();
+
+/* ---------- graph-paper plot ---------- */
+function nice(r){const p=10**Math.floor(Math.log10(r)),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+class Plot{
+  constructor(fig,view,equal){
+    this.fig=fig;this.cv=document.createElement('canvas');fig.prepend(this.cv);this.c=this.cv.getContext('2d');
+    this.base={...view};this.view={...view};this.equal=!!equal;this.drags=[];this.active=null;this.draw=()=>{};this.onChange=()=>{};
+    this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(fig);
+    const pos=ev=>{const r=this.cv.getBoundingClientRect();return[(ev.clientX-r.left)*this.W/r.width,(ev.clientY-r.top)*this.H/r.height];};
+    this.cv.addEventListener('pointerdown',ev=>{const[px,py]=pos(ev);const t=this.hit(px,py,ev.pointerType==='touch'?32:20);if(t){this.active=t;this.cv.setPointerCapture(ev.pointerId);ev.preventDefault();}});
+    this.cv.addEventListener('pointermove',ev=>{const[px,py]=pos(ev);if(this.active){this.active.set(this.ix(px),this.iy(py),px,py);this.render();this.onChange();}else this.cv.style.cursor=this.hit(px,py,20)?'grab':'default';});
+    const up=()=>{this.active=null;};this.cv.addEventListener('pointerup',up);this.cv.addEventListener('pointercancel',up);
+    fig.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>{const z=+b.dataset.z;if(!z)this.view={...this.base};else this.zoom(z);this.render();this.onChange();}));
+  }
+  setView(v){this.base={...v};this.view={...v};}
+  zoom(f){const v=this.view,cx=(v.x0+v.x1)/2,cy=(v.y0+v.y1)/2,hx=(v.x1-v.x0)/2*f,hy=(v.y1-v.y0)/2*f;this.view={x0:cx-hx,x1:cx+hx,y0:cy-hy,y1:cy+hy};}
+  resize(){const W=this.fig.clientWidth,H=this.fig.clientHeight;if(!W||!H)return;const d=window.devicePixelRatio||1;this.cv.width=Math.round(W*d);this.cv.height=Math.round(H*d);this.c.setTransform(d,0,0,d,0,0);this.W=W;this.H=H;this.render();}
+  eff(){let{x0,x1,y0,y1}=this.view;if(this.equal&&this.W){const yr=(x1-x0)*this.H/this.W,yc=(y0+y1)/2;y0=yc-yr/2;y1=yc+yr/2;}return{x0,x1,y0,y1};}
+  render(){if(!this.W)return;P=pal();this.e=this.eff();this.c.clearRect(0,0,this.W,this.H);this.c.fillStyle=P.bg;this.c.fillRect(0,0,this.W,this.H);this.grid();this.draw(this);}
+  X(x){const e=this.e;return(x-e.x0)/(e.x1-e.x0)*this.W;}
+  Y(y){const e=this.e;return this.H-(y-e.y0)/(e.y1-e.y0)*this.H;}
+  ix(px){const e=this.e;return e.x0+px/this.W*(e.x1-e.x0);}
+  iy(py){const e=this.e;return e.y0+(this.H-py)/this.H*(e.y1-e.y0);}
+  hit(px,py,r){let best=null,bd=r;for(const d of this.drags){if(d.off&&d.off())continue;const[x,y]=d.pos();if(!isFinite(x)||!isFinite(y))continue;const dd=Math.hypot(this.X(x)-px,this.Y(y)-py);if(dd<bd){bd=dd;best=d;}}return best;}
+  grid(){
+    const c=this.c,e=this.e,W=this.W,H=this.H;
+    const sx=nice((e.x1-e.x0)/Math.max(3,W/80)),sy=nice((e.y1-e.y0)/Math.max(3,H/60));
+    const minor=s=>{const l=Math.round(s/10**Math.floor(Math.log10(s)));return l===2?s/4:s/5;};
+    const lines=(stx,sty,col)=>{c.strokeStyle=col;c.lineWidth=1;c.beginPath();
+      for(let v=Math.ceil(e.x0/stx)*stx;v<=e.x1;v+=stx){const p=Math.round(this.X(v))+.5;c.moveTo(p,0);c.lineTo(p,H);}
+      for(let v=Math.ceil(e.y0/sty)*sty;v<=e.y1;v+=sty){const p=Math.round(this.Y(v))+.5;c.moveTo(0,p);c.lineTo(W,p);}c.stroke();};
+    lines(minor(sx),minor(sy),P.gmin);lines(sx,sy,P.gmaj);
+    c.strokeStyle=P.axis;c.lineWidth=1.6;c.beginPath();
+    const ox=this.X(0),oy=this.Y(0);
+    if(ox>=0&&ox<=W){c.moveTo(ox,0);c.lineTo(ox,H);} if(oy>=0&&oy<=H){c.moveTo(0,oy);c.lineTo(W,oy);} c.stroke();
+    const dx=Math.max(0,-Math.floor(Math.log10(sx))),dy=Math.max(0,-Math.floor(Math.log10(sy)));
+    const ly=clamp(oy+5,4,H-18),lx=clamp(ox-6,34,W-4);
+    for(let k=Math.ceil(e.x0/sx);k*sx<=e.x1;k++){const v=k*sx;if(Math.abs(v)<sx/2)continue;const p=this.X(v);if(p<14||p>W-14)continue;this.txt(fmt(v,dx),p,ly,P.mute,'center','top');}
+    for(let k=Math.ceil(e.y0/sy);k*sy<=e.y1;k++){const v=k*sy;if(Math.abs(v)<sy/2)continue;const p=this.Y(v);if(p<12||p>H-12)continue;this.txt(fmt(v,dy),lx,p,P.mute,'right','middle');}
+    if(ox>10&&ox<W-10&&oy>10&&oy<H-20)this.txt('0',ox-6,oy+5,P.mute,'right','top');
+    if(oy>14&&oy<H-14)this.txt('x',W-10,oy-12,P.ink,'right','middle',true);
+    if(ox>14&&ox<W-14)this.txt('y',ox+10,12,P.ink,'left','middle',true);
+  }
+  txt(s,x,y,col,al='left',bs='middle',bold=false,size=13){const c=this.c;c.font=`${bold?600:400} ${size}px Lexend,system-ui,sans-serif`;c.textAlign=al;c.textBaseline=bs;c.lineJoin='round';c.lineWidth=4;c.strokeStyle=P.bg;c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y);}
+  curve(f,col,w=2.6,o={}){
+    const c=this.c,e=this.e,yr=e.y1-e.y0,big=yr*3;const a=Math.max(o.from??-Infinity,e.x0),b=Math.min(o.to??Infinity,e.x1);if(b<=a)return;
+    const N=Math.max(300,Math.round(this.W*1.5));c.save();c.strokeStyle=col;c.lineWidth=w;c.globalAlpha=o.alpha??1;c.setLineDash(o.dash||[]);c.lineJoin='round';c.beginPath();
+    let pen=false,prev;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y>e.y1+big||y<e.y0-big){pen=false;prev=undefined;continue;}
+      if(pen&&prev!==undefined&&Math.abs(y-prev)>yr*1.5)pen=false;
+      if(!pen){c.moveTo(this.X(x),this.Y(y));pen=true;}else c.lineTo(this.X(x),this.Y(y));prev=y;}
+    c.stroke();c.restore();
+  }
+  seg(x1,y1,x2,y2,col,w=2,dash){const c=this.c;c.save();c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();c.moveTo(this.X(x1),this.Y(y1));c.lineTo(this.X(x2),this.Y(y2));c.stroke();c.restore();}
+  dot(x,y,col,r=6,handle=false){if(!isFinite(y))return;const c=this.c,px=this.X(x),py=this.Y(y);c.beginPath();c.arc(px,py,handle?r+2:r,0,7);c.fillStyle=col;c.fill();c.lineWidth=handle?3:2;c.strokeStyle=P.bg;c.stroke();if(handle){c.beginPath();c.arc(px,py,r+7,0,7);c.lineWidth=1.5;c.strokeStyle=col;c.globalAlpha=.45;c.stroke();c.globalAlpha=1;}}
+  lineThrough(x0,y0,m,col,w=2.2,dash){const e=this.e;this.seg(e.x0-1,y0+m*(e.x0-1-x0),e.x1+1,y0+m*(e.x1+1-x0),col,w,dash);}
+}
+const plots=[];
+const mk=(id,v,eq)=>{const p=new Plot($(id),v,eq);plots.push(p);return p;};
+
+/* ---------- term formatting ---------- */
+function termH(c,n,first){const m=Math.abs(c),sg=first?(c<0?'−':''):(c<0?' − ':' + ');const k=m===1?'':fmt(m);
+  let b;if(n===0)b=fmt(m);else if(n===1)b=k+'x';else if(n>1)b=k+'x'+sup(n);else b=frac(fmt(m),n===-1?'x':'x²');return sg+b;}
+function termT(c,n){const m=Math.abs(c),s=c<0?'−':'',k=m===1?'':fmt(m);if(n===0)return s+fmt(m);if(n===1)return s+k+'x';if(n>1)return s+k+'x'+sup(n);return s+fmt(m)+'/x'+(n===-2?'²':'');}
+
+/* =========================== TAB 1 =========================== */
+const t1={n:-1,a:2,fam:false,px:1.5};
+const p1=mk('#fig1',{x0:-5,x1:5,y0:-5,y1:5},true);
+const f1=x=>t1.a*Math.pow(x,t1.n);
+const NS=[-2,-1,0,1,2,3];
+$('#n1').innerHTML=NS.map(n=>`<button data-v="${n}" aria-pressed="${n===t1.n}">n = ${String(n).replace('-','−')}</button>`).join('');
+p1.draw=p=>{
+  if(t1.fam)NS.forEach(n=>{if(n!==t1.n)p.curve(x=>t1.a*Math.pow(x,n),P.faint,1.6,{alpha:.55});});
+  p.curve(f1,P.blue,3);
+  const y=f1(t1.px);if(isFinite(y)){p.dot(t1.px,y,P.red,6,true);const lx=p.X(t1.px),ly=p.Y(y);p.txt(`(${fmt(t1.px)}, ${fmt(y)})`,lx+(lx>p.W-120?-14:14),ly+(ly<30?18:-16),P.red,lx>p.W-120?'right':'left','middle',true);}
+};
+p1.drags=[{pos:()=>[t1.px,f1(t1.px)],set:x=>{let v=clamp(x,p1.e.x0,p1.e.x1);if(t1.n<0&&Math.abs(v)<0.08)v=0.08*(v<0?-1:1);t1.px=Math.round(v*20)/20;}}];
+p1.onChange=()=>probe1();
+function probe1(){const x=t1.px,y=f1(x);
+  const xs=x<0?`(${fmt(x)})`:fmt(x);let w;
+  if(t1.n===0)w=`y = ${fmt(t1.a)} for every x`;else if(t1.n>0)w=`y = ${fmt(t1.a)} × ${xs}${sup(t1.n)} = ${fmt(y)}`;else w=`y = ${fmt(t1.a)} ÷ ${xs}${t1.n===-2?'²':''} = ${fmt(y)}`;
+  $('#probe1').innerHTML=`At x = ${fmt(x)}: ${w}`;}
+function feats(a,n){
+  const names={3:'Cubic curve',2:'Parabola',1:'Straight line',0:'Horizontal straight line','-1':'Reciprocal curve','-2':'Reciprocal-squared curve'};
+  const even=Math.abs(n)%2===0,sR=Math.sign(a),sL=sR*(even?1:-1);
+  const qs=n===0?(a>0?'Above the x-axis (I and II)':'Below the x-axis (III and IV)'):`${sL>0?'II':'III'} and ${sR>0?'I':'IV'}`;
+  const pieces=n<0?'Two separate branches':'One unbroken curve';
+  const sym=even?'Mirror symmetry in the y-axis: x and −x give the same y':'Half-turn symmetry about the origin: x and −x give opposite y';
+  const zero=n<0?'Undefined at x = 0. The curve hugs the y-axis but never touches it, and never touches the x-axis either':n===0?'Crosses the y-axis at (0, '+fmt(a)+')':'Passes through the origin (0, 0)';
+  return[['Shape',names[n]],['Pieces',pieces],['Quadrants',qs],['Symmetry',sym],['At x = 0',zero]];
+}
+function ui1(){
+  $$('#n1 button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===t1.n));
+  $('#a1o').textContent=fmt(t1.a);
+  const a=t1.a,n=t1.n;
+  $('#eq1').innerHTML=a===0?'y = 0':`y = ${termH(a,n,true)}`+(n<0?` <span style="font-size:.7em;color:var(--mute);font-weight:400">which is y = ${a===1?'':a===-1?'−':fmt(a)}x${sup(n)}</span>`:'');
+  $('#feat1').innerHTML=a===0?'<dt>Note</dt><dd>a = 0 makes every y-value 0. Choose another a.</dd>':feats(a,n).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+  const xs=[-3,-2,-1,-0.5,0,0.5,1,2,3];
+  $('#tab1').innerHTML=`<tr><th>x</th>${xs.map(x=>`<td>${fmt(x)}</td>`).join('')}</tr><tr><th>y</th>${xs.map(x=>{const y=f1(x);return`<td>${isFinite(y)?fmt(y):'<span class="c-r">undef.</span>'}</td>`;}).join('')}</tr>`;
+  const I={
+    '-1':['This is <b>inverse proportion</b> from Sec 2: y = k/x. Double x and y halves; x × y always equals a.','x⁻¹ means 1/x. The negative index is what splits the graph into two branches, because 1 ÷ 0 has no value.'],
+    '-2':['x² is never negative, so a/x² always has the same sign as a. The whole curve stays on one side of the x-axis.','Near x = 0 the curve shoots up much faster than 1/x does: 1 ÷ 0.1² = 100.'],
+    '0':['x⁰ = 1 for any x, so y = a·x⁰ is just y = a: a flat line. A power function can be completely flat.'],
+    '1':['y = ax is the Sec 2 linear graph: a straight line through the origin with gradient a. It belongs to the power family too.'],
+    '2':['A parabola with its turning point at the origin. A bigger |a| makes it narrower; a negative a turns it upside down.'],
+    '3':['An odd power keeps the sign of x: (−2)³ = −8. So when a > 0 the curve runs from bottom-left to top-right, flattening as it passes through the origin.']};
+  let h=(I[n]||[]).map(t=>note(t)).join('');
+  if(a<0&&n!==0)h+=note('A negative a reflects the graph in the x-axis: every y-value changes sign.');
+  h+=note('<b>Identify n from a sketch:</b> does it pass through the origin or avoid both axes? Is it symmetric in the y-axis (even n) or about the origin (odd n)? One piece or two?');
+  $('#ins1').innerHTML=h;probe1();p1.render();
+}
+$('#n1').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;t1.n=+b.dataset.v;if(t1.n<0&&Math.abs(t1.px)<0.1)t1.px=1.5;ui1();});
+$('#a1').addEventListener('input',e=>{t1.a=+e.target.value;ui1();});
+$('#fam1').addEventListener('change',e=>{t1.fam=e.target.checked;p1.render();});
+
+/* =========================== TAB 2 =========================== */
+const PRE=[
+  {n:'x² + 4/x',t:[[1,2],[4,-1]]},
+  {n:'x + 4/x',t:[[1,1],[4,-1]],xs:[-4,-3,-2,-1,-0.5,0.5,1,2,3,4]},
+  {n:'x³ − 4x + 2',t:[[1,3],[-4,1],[2,0]]},
+  {n:'2x − 1/x²',t:[[2,1],[-1,-2]]},
+  {n:'5 − x² + 1/x',t:[[5,0],[-1,2],[1,-1]]}];
+const COLS=()=>[P.red,P.teal,P.orange];
+const t2={terms:[],show:true,ans:{},checked:false,pre:0};
+const p2=mk('#fig2',{x0:-4.5,x1:4.5,y0:-12,y1:16},false);
+const act=()=>t2.terms.filter(t=>t.on&&t.c!==0);
+const f2=x=>act().reduce((s,t)=>s+t.c*Math.pow(x,t.n),0);
+function xs2(){const p=PRE[t2.pre];if(p&&p.xs&&t2.pre>=0)return p.xs;return act().some(t=>t.n<0)?[-3,-2,-1,-0.5,0.5,1,2,3]:[-3,-2,-1,0,1,2,3];}
+function load2(i){t2.pre=i;const p=PRE[i];t2.terms=[0,1,2].map(j=>p.t[j]?{on:true,c:p.t[j][0],n:p.t[j][1]}:{on:false,c:1,n:0});t2.ans={};t2.checked=false;view2();build2();}
+function view2(){const vals=xs2().map(f2).filter(isFinite);let lo=Math.min(0,...vals),hi=Math.max(0,...vals);const pad=Math.max(2,(hi-lo)*.18);lo=clamp(lo-pad,-60,-2);hi=clamp(hi+pad,2,60);p2.setView({x0:-4.5,x1:4.5,y0:lo,y1:hi});}
+function build2(){
+  $('#pre2').innerHTML=PRE.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===t2.pre}">y = ${p.n}</button>`).join('');
+  const opt=n=>({'-2':'x⁻² (= 1/x²)','-1':'x⁻¹ (= 1/x)','0':'x⁰ (constant)','1':'x','2':'x²','3':'x³'}[n]);
+  $('#terms2').innerHTML=t2.terms.map((t,j)=>`<div class="trow"><input type="checkbox" id="on2-${j}" ${t.on?'checked':''} aria-label="Use term ${j+1}" style="width:20px;height:20px"><span class="chip" style="background:${COLS()[j]}"></span><input type="number" step="0.5" id="c2-${j}" value="${t.c}" aria-label="Coefficient ${j+1}"><select id="n2-${j}" aria-label="Power ${j+1}">${NS.map(n=>`<option value="${n}" ${n===t.n?'selected':''}>× ${opt(n)}</option>`).join('')}</select></div>`).join('');
+  t2.terms.forEach((t,j)=>{
+    $(`#on2-${j}`).addEventListener('change',e=>{t.on=e.target.checked;changed2();});
+    $(`#c2-${j}`).addEventListener('input',e=>{const v=num(e.target.value);if(isFinite(v)){t.c=v;changed2();}});
+    $(`#n2-${j}`).addEventListener('change',e=>{t.n=+e.target.value;changed2();});});
+  table2();ui2();
+}
+function changed2(){t2.pre=-1;$$('#pre2 button').forEach(b=>b.setAttribute('aria-pressed','false'));t2.ans={};t2.checked=false;view2();table2();ui2();}
+function table2(){
+  $('#tab2').innerHTML=`<tr><th>x</th><th>Your y</th><th>Answer</th></tr>`+xs2().map((x,i)=>`<tr><td>${fmt(x)}</td><td><input id="y2-${i}" inputmode="decimal" aria-label="y when x = ${fmt(x)}" value="${t2.ans[i]??''}"></td><td id="r2-${i}"></td></tr>`).join('');
+  xs2().forEach((x,i)=>$(`#y2-${i}`).addEventListener('input',e=>{t2.ans[i]=e.target.value;t2.checked=false;e.target.className='';$(`#r2-${i}`).textContent='';p2.render();}));
+  $('#fb2').innerHTML='';
+}
+const close=(u,v)=>Math.abs(u-v)<=0.051+0.01*Math.abs(v);
+function diag(x,u){
+  const A=act();const v=f2(x);
+  const alt=fn=>A.reduce((s,t)=>s+fn(t),0);
+  if(x<0&&A.some(t=>t.n!==0&&Math.abs(t.n)%2===0)){const w=alt(t=>(t.n!==0&&Math.abs(t.n)%2===0)?-t.c*Math.pow(Math.abs(x),t.n):t.c*Math.pow(x,t.n));if(!close(w,v)&&close(u,w))return`Sign slip: (${fmt(x)})² = +${fmt(x*x)}, not −${fmt(x*x)}. Put negative x-values in brackets on your calculator.`;}
+  if(A.some(t=>t.n===-1)){const w=alt(t=>t.n===-1?t.c*(-x):t.c*Math.pow(x,t.n));if(!close(w,v)&&close(u,w))return'x⁻¹ means 1 ÷ x, not −x.';}
+  if(A.some(t=>t.n<0)){const w=alt(t=>t.n<0?Math.pow(x,-t.n)/t.c:t.c*Math.pow(x,t.n));if(!close(w,v)&&close(u,w))return`A term like ${termT(A.find(t=>t.n<0).c,A.find(t=>t.n<0).n)} means ${fmt(Math.abs(A.find(t=>t.n<0).c))} ÷ x${A.find(t=>t.n<0).n===-2?'²':''}, not the other way round.`;}
+  if(A.length>1)for(const t of A){const w=v-t.c*Math.pow(x,t.n);if(close(u,w))return`Looks like the ${termT(t.c,t.n)} term is missing. Add up every term.`;}
+  return`Recheck this one: substitute x = ${fmt(x)} into each term separately, then add.`;
+}
+function check2(reveal){
+  const fb=[];let ok=0,n=0;
+  xs2().forEach((x,i)=>{const v=f2(x),inp=$(`#y2-${i}`);
+    if(reveal){$(`#r2-${i}`).textContent=fmt(v,2);return;}
+    const u=num(t2.ans[i]??'');if(!isFinite(u)){inp.className='';return;}n++;
+    if(close(u,v)){ok++;inp.className='ok';$(`#r2-${i}`).innerHTML='<span class="c-rise">✓</span>';}
+    else{inp.className='bad';$(`#r2-${i}`).innerHTML='<span class="c-r">✗</span>';fb.push(`<div class="w"><b>x = ${fmt(x)}:</b> ${diag(x,u)}</div>`);}});
+  if(!reveal){t2.checked=true;$('#fb2').innerHTML=(n?`<div class="${ok===n?'g':''}">${ok} of ${n} filled-in values correct.${ok===n&&n===xs2().length?' Now join your points with a smooth curve, never with a ruler.':''}</div>`:'<div>Fill in some y-values first.</div>')+fb.join('');}
+  p2.render();
+}
+$('#chk2').addEventListener('click',()=>check2(false));
+$('#rev2').addEventListener('click',()=>check2(true));
+$('#clr2').addEventListener('click',()=>{t2.ans={};t2.checked=false;table2();p2.render();});
+$('#pre2').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load2(+b.dataset.i);});
+$('#show2').addEventListener('change',e=>{t2.show=e.target.checked;p2.render();});
+p2.draw=p=>{
+  const A=t2.terms;if(t2.show)A.forEach((t,j)=>{if(t.on&&t.c!==0)p.curve(x=>t.c*Math.pow(x,t.n),COLS()[j],2,{dash:[7,6],alpha:.85});});
+  if(act().length)p.curve(f2,P.blue,3.2);
+  xs2().forEach((x,i)=>{const u=num(t2.ans[i]??'');if(!isFinite(u))return;const good=close(u,f2(x));const col=t2.checked?(good?P.teal:P.red):P.ink;
+    const px=p.X(x),py=p.Y(u);if(t2.checked&&!good){p.c.strokeStyle=col;p.c.lineWidth=2.5;p.c.beginPath();p.c.moveTo(px-6,py-6);p.c.lineTo(px+6,py+6);p.c.moveTo(px+6,py-6);p.c.lineTo(px-6,py+6);p.c.stroke();}else p.dot(x,u,col,5);});
+};
+function ui2(){
+  const A=act();
+  $('#eq2').innerHTML=A.length?'y = '+A.map((t,i)=>termH(t.c,t.n,i===0)).join(''):'y = 0';
+  let d='';
+  if(A.length){
+    const lo=A.reduce((m,t)=>t.n<m.n?t:m),hi=A.reduce((m,t)=>t.n>m.n?t:m);
+    d+=`<p style="margin:0 0 8px"><b>Near x = 0:</b> `+(lo.n<0?`the <span style="color:${COLS()[t2.terms.indexOf(lo)]};font-weight:600">${termT(lo.c,lo.n)}</span> term dominates, so the curve shoots ${lo.n===-2?(lo.c>0?'up on both sides':'down on both sides'):'up on one side and down on the other'} beside the y-axis.`:`no negative powers, so the curve passes smoothly through x = 0 at y = ${fmt(f2(0))}.`)+`</p>`;
+    d+=`<p style="margin:0"><b>For large x:</b> `+(hi.n>0?`the <span style="color:${COLS()[t2.terms.indexOf(hi)]};font-weight:600">${termT(hi.c,hi.n)}</span> term dominates, so far from the origin the curve looks like y = ${termT(hi.c,hi.n)}.`:hi.n===0?`the constant wins: the curve levels off towards y = ${fmt(hi.c)}.`:`every term shrinks, so the curve creeps towards y = 0.`)+`</p>`;
+  }else d='<p style="margin:0">Switch on at least one term.</p>';
+  $('#dom2').innerHTML=d;
+  $('#ins2').innerHTML=note('Before plotting, ask two questions: which term wins near x = 0, and which wins far away? Those two answers predict the shape before you work out a single value.')+
+    note('Where both terms matter, the sum can have a turning point the separate terms do not. For y = x + 4/x, the x and 4/x terms balance at x = 2, giving the lowest point (2, 4) on the right branch.')+
+    note('Exam tables often skip x = 0 when there is a 1/x or 1/x² term. That gap is the asymptote: do not join the two branches across it.');
+  p2.render();
+}
+
+/* =========================== TAB 3 =========================== */
+const t3={mode:'exp',a:2,k:1,race:false,ma:2,t:2,lb:2,x1:2,x2:8,cb:2,many:false,cx:5};
+const p3=mk('#fig3',{x0:-3,x1:4,y0:-2,y1:20},false);
+const fe=x=>t3.k*Math.pow(t3.a,x);
+function cross3(){const g=x=>fe(x)-x*x,out=[];let px=-3,pg=g(px);for(let x=-2.99;x<=12;x+=0.01){const v=g(x);if(pg===0)out.push(px);else if(pg*v<0){let a=px,b=x;for(let i=0;i<40;i++){const m=(a+b)/2;if(g(a)*g(m)<=0)b=m;else a=m;}out.push((a+b)/2);}px=x;pg=v;}return out;}
+function view3(){
+  const m=t3.mode;p3.equal=m==='mirror';
+  if(m==='exp'){if(t3.race){const cr=cross3();const x1=clamp((cr.length?Math.max(...cr):4)+1.6,5,9);const y1=Math.max(x1*x1,fe(x1))*0.9;p3.setView({x0:-3,x1,y0:-y1*.08,y1:Math.min(y1,x1*x1*1.3)});}
+    else{const a=t3.a,y1=clamp(t3.k*Math.max(Math.pow(a,3.2),Math.pow(a,-3)),8,150);p3.setView({x0:-3,x1:4,y0:-y1*.1,y1});}}
+  else if(m==='mirror')p3.setView({x0:-3,x1:10.5,y0:-3.2,y1:10.2});
+  else if(m==='laws'){const lo=Math.min(logb(t3.lb,0.25),-0.5)-0.4,hi=logb(t3.lb,25)*1.18+0.3;p3.setView({x0:-1,x1:26.5,y0:lo,y1:hi});}
+  else p3.setView({x0:-0.6,x1:10.5,y0:-3.6,y1:4.2});
+}
+p3.draw=p=>{
+  const m=t3.mode;
+  if(m==='exp'){
+    if(t3.race){p.curve(x=>x*x,P.orange,2.6);cross3().forEach(x=>{p.dot(x,x*x,P.ink,4.5);p.txt('x = '+fmt(x),p.X(x)+8,p.Y(x*x)+16,P.ink,'left','middle',true);});}
+    p.curve(fe,P.blue,3.2);
+    const e=p.e;let prev=null;
+    for(let x=Math.ceil(e.x0);x<=Math.floor(e.x1);x++){const y=fe(x);if(y>e.y1)break;p.dot(x,y,P.blue,4.5);
+      if(prev&&p.X(x)-p.X(prev[0])>34&&Math.abs(p.Y(y)-p.Y(prev[1]))>10)p.txt('×'+bl(t3.a),(p.X(x)+p.X(prev[0]))/2-4,(p.Y(y)+p.Y(prev[1]))/2-12,P.red,'right','middle',true,12);prev=[x,y];}
+    p.dot(0,t3.k,P.red,6);p.txt(`(0, ${fmt(t3.k)})`,p.X(0)+10,p.Y(t3.k)-14,P.red,'left','middle',true);
+  }else if(m==='mirror'){
+    const a=t3.ma,bad=Math.abs(a-1)<0.06;
+    p.seg(-20,-20,20,20,P.faint,1.8,[6,6]);{const q=p.e.y0+1.2;p.txt('y = x',p.X(q)+10,p.Y(q),P.mute,'left','middle',true);}
+    p.curve(x=>Math.pow(a,x),P.blue,3);
+    if(!bad){p.curve(x=>logb(a,x),P.teal,3,{from:1e-4});
+      const t=t3.t,u=Math.pow(a,t);p.seg(t,u,u,t,P.red,1.6,[4,4]);p.dot((t+u)/2,(t+u)/2,P.ink,3.5);
+      p.dot(t,u,P.red,6,true);p.dot(u,t,P.red,6,true);
+      p.txt(`(${fmt(t)}, ${fmt(u)})`,p.X(t)-10,p.Y(u)-14,P.red,'right','middle',true);
+      p.txt(`(${fmt(u)}, ${fmt(t)})`,p.X(u)+12,p.Y(t)+16,P.red,'left','middle',true);
+      p.dot(0,1,P.blue,4.5);p.dot(1,0,P.teal,4.5);
+      p.txt('y = '+(isE(a)?'eˣ':bl(a)+'ˣ'),p.X(1.6),p.Y(Math.min(Math.pow(a,1.6),7)),P.blue,'right','bottom',true);
+      p.txt('y = '+logT(a),p.X(7.6),p.Y(logb(a,7.6))+(a>1?18:-18),P.teal,'right','middle',true);}
+  }else if(m==='laws'){
+    const a=t3.lb,L=x=>logb(a,x),x1=t3.x1,x2=t3.x2,x3=x1*x2,h1=L(x1),h2=L(x2);
+    p.curve(L,P.ink,2.6,{from:1e-3});
+    const bar=(x,y0,y1,col,w=5)=>p.seg(x,y0,x,y1,col,w);
+    bar(x1,0,h1,P.red);bar(x2,0,h2,P.teal);
+    const xs=x3;bar(xs,0,h1,P.red,7);bar(xs,h1,h1+h2,P.teal,7);
+    p.dot(x1,h1,P.red,6,true);p.dot(x2,h2,P.teal,6,true);p.dot(x3,L(x3),P.ink,6);
+    p.txt('A',p.X(x1)-10,p.Y(h1)-14,P.red,'right','middle',true);p.txt('B',p.X(x2)+10,p.Y(h2)-14,P.teal,'left','middle',true);
+    p.txt('C = A × B',p.X(x3)+(p.X(x3)>p.W-110?-12:12),p.Y(L(x3))-16,P.ink,p.X(x3)>p.W-110?'right':'left','middle',true);
+  }else{
+    const ln=x=>LN(x);
+    if(t3.many)[2,3,10,0.5].forEach(b=>{if(b!==t3.cb)p.curve(x=>logb(b,x),P.faint,1.6,{from:1e-3,alpha:.7});});
+    p.curve(ln,P.mute,2.4,{from:1e-3,dash:[6,5]});
+    p.curve(x=>logb(t3.cb,x),P.teal,3.2,{from:1e-3});
+    const x=t3.cx,yl=ln(x),yb=logb(t3.cb,x);
+    p.seg(x-.07,0,x-.07,yl,P.mute,5);p.seg(x+.07,0,x+.07,yb,P.teal,5);
+    p.dot(x,0,P.red,6,true);p.dot(x,yl,P.mute,4);p.dot(x,yb,P.teal,5);
+    p.txt('ln x',p.X(9.6),p.Y(ln(9.6))-12,P.mute,'right','bottom',true);
+    p.txt(logT(t3.cb),p.X(9.6),p.Y(logb(t3.cb,9.6))+(t3.cb>1&&t3.cb<E?-12:16),P.teal,'right',t3.cb>1&&t3.cb<E?'bottom':'top',true);
+  }
+};
+p3.drags=[
+  {off:()=>t3.mode!=='mirror'||Math.abs(t3.ma-1)<0.06,pos:()=>[t3.t,Math.pow(t3.ma,t3.t)],set:x=>{t3.t=limT(x);}},
+  {off:()=>t3.mode!=='mirror'||Math.abs(t3.ma-1)<0.06,pos:()=>[Math.pow(t3.ma,t3.t),t3.t],set:(x,y)=>{t3.t=limT(y);}},
+  {off:()=>t3.mode!=='laws',pos:()=>[t3.x1,logb(t3.lb,t3.x1)],set:x=>{t3.x1=Math.round(clamp(x,0.25,25/t3.x2)*10)/10;}},
+  {off:()=>t3.mode!=='laws',pos:()=>[t3.x2,logb(t3.lb,t3.x2)],set:x=>{t3.x2=Math.round(clamp(x,0.25,25/t3.x1)*10)/10;}},
+  {off:()=>t3.mode!=='change',pos:()=>[t3.cx,0],set:x=>{t3.cx=Math.round(clamp(x,0.2,10)*10)/10;}}];
+function limT(v){const a=t3.ma;let t=clamp(Math.round(v*20)/20,-3,8.5);const lim=LN(8.5)/LN(a);if(a>1)t=Math.min(t,lim);else t=Math.max(t,lim);return t;}
+p3.onChange=()=>read3();
+function read3(){
+  const m=t3.mode;
+  if(m==='mirror'){const a=t3.ma;if(Math.abs(a-1)<0.06){$('#eq3').innerHTML='<span style="font-size:.75em">a = 1 gives y = 1ˣ = 1, a flat line. Its mirror is the vertical line x = 1, which is not a function. Choose a ≠ 1.</span>';return;}
+    const t=t3.t,u=Math.pow(a,t);$('#eq3').innerHTML=`<span class="c-b">${bl(a)}<sup>${fmt(t)}</sup> = ${fmt(u)}</span> &nbsp;⟺&nbsp; <span class="c-rise">${logH(a,fmt(u))} = ${fmt(t)}</span>`;}
+  else if(m==='laws'){const a=t3.lb,x1=t3.x1,x2=t3.x2,L=x=>logb(a,x);
+    $('#eq3').innerHTML=`<div style="font-size:.72em;line-height:1.6"><span class="c-r">${logH(a,fmt(x1))}</span> + <span class="c-rise">${logH(a,fmt(x2))}</span> = <span class="c-r">${fmt(L(x1))}</span> + <span class="c-rise">${fmt(L(x2))}</span> = ${fmt(L(x1)+L(x2))}<br>${logH(a,'('+fmt(x1)+' × '+fmt(x2)+')')} = ${logH(a,fmt(x1*x2))} = ${fmt(L(x1*x2))} <span class="c-rise">✓</span></div>`;}
+  else if(m==='change'){const a=t3.cb,x=t3.cx;
+    $('#eq3').innerHTML=`<div style="font-size:.72em;line-height:1.6"><span class="c-rise">${logH(a,fmt(x))}</span> = ${frac('ln '+fmt(x),'ln '+bl(a))} = ${frac(fmt(LN(x),3),fmt(LN(a),3))} = <span class="c-rise">${fmt(logb(a,x),3)}</span><br>Height ratio ${logH(a,'x')} ÷ ln x = <b>${fmt(1/LN(a),3)}</b> at every x</div>`;}
+}
+function ui3(){
+  const m=t3.mode;
+  $$('#mode3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $$('[data-g]').forEach(g=>g.style.display=g.dataset.g===m?'':'none');
+  $$('#abase3 button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='e'?isE(t3.a):+b.dataset.v===t3.a)));
+  $$('#lb3 button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='e'?isE(t3.lb):+b.dataset.v===t3.lb)));
+  $$('#cb3 button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===t3.cb));
+  $('#aany3').value=t3.a;$('#aany3o').textContent=bl(t3.a);$('#k3o').textContent=fmt(t3.k);$('#am3').value=t3.ma;$('#am3o').textContent=bl(t3.ma);
+  $('#tcard3').style.display=m==='exp'?'':'none';
+  $('#cap3').textContent=m==='exp'?'Dots mark whole-number x. Each step right multiplies y by a.':m==='mirror'?'Every point on y = aˣ has a mirror partner on the log curve.':m==='laws'?'At C, the red and teal bars stack to exactly the height of the curve.':'Grey dashed: ln x. Teal: your chosen log, a vertical stretch of it.';
+  let h='';
+  if(m==='exp'){
+    const a=t3.a,k=t3.k;
+    $('#eq3').innerHTML=`y = ${k===1?'':fmt(k)+' × '}${bl(a)}ˣ`;
+    const xs=[-2,-1,0,1,2,3];
+    $('#th3').textContent='Table of values';
+    $('#tab3').innerHTML=`<tr><th>x</th>${xs.map(x=>`<td>${x<0?'−'+(-x):x}</td>`).join('')}</tr><tr><th>y</th>${xs.map(x=>`<td>${fmt(fe(x),3)}</td>`).join('')}</tr><tr><th>Next ÷ this</th>${xs.map((x,i)=>`<td class="c-r">${i<xs.length-1?fmt(fe(xs[i+1])/fe(x),3):''}</td>`).join('')}</tr>`;
+    h+=note(`The y-intercept is k = ${fmt(k)}, because a⁰ = 1, so at x = 0 the value is k × 1.`);
+    h+=note(`Each step of +1 in x <b>multiplies</b> y by ${bl(a)} (see the last row of the table). A straight line <b>adds</b> the same amount each step; an exponential <b>multiplies</b> by the same amount.`);
+    h+=note('The curve never touches the x-axis. aˣ is always positive: even 2⁻¹⁰ = 1/1024. Going left, the curve gets ever closer to y = 0 without reaching it.');
+    if(t3.race){const cr=cross3();h+=note(`y = ${k===1?'':fmt(k)}${bl(a)}ˣ and y = x² cross at x ≈ ${cr.map(x=>fmt(x)).join(', ')}. After the last crossing the exponential pulls ahead for good: any exponential with a > 1 eventually beats any power of x.`);}
+    if(AM&&a<1)h+=note(`0 < a < 1 gives <b>decay</b>: each step multiplies by a fraction. y = (${fmt(a,2)})ˣ is the reflection of y = (${fmt(1/a,2)})ˣ in the y-axis.`,true);
+    if(AM&&isE(a))h+=note('e ≈ 2.718 looks like an odd choice of base. Go to the Tangent tab, pick y = eˣ and draw a few tangents yourself to see why it is special.',true);
+    if(AM)h+=note('With k = 1, every y = aˣ passes through (0, 1), whatever a is. Keep that point in mind for the mirror view.',true);
+  }else if(m==='mirror'){
+    h+=note('A log answers one question: <b>what power of a gives this number?</b> log₂ 8 = 3 because 2³ = 8. So x = logₐ y and y = aˣ say exactly the same thing.',true);
+    h+=note('Swapping x and y reflects a graph in the line y = x. Every point (p, q) on y = aˣ becomes (q, p) on y = logₐ x. Watch the two red points as you drag.',true);
+    h+=note('(0, 1) on the exponential becomes (1, 0) on the log. Every log curve passes through (1, 0), because a⁰ = 1.',true);
+    h+=note('There is no log of 0 or of a negative number: aˣ is never 0 or negative, so those values never appear as outputs of the exponential, and so never as inputs of the log.',true);
+    h+=note('Slow but unlimited: log₂ x reaches 10 only when x = 1024, yet it keeps rising forever. The exponential and the log are the fastest and slowest climbers you meet at O-Level.',true);
+  }else if(m==='laws'){
+    h+=note('Multiplying the inputs <b>adds</b> the heights: logₐ(xy) = logₐ x + logₐ y. This is the index law aᵐ × aⁿ = aᵐ⁺ⁿ read backwards. Logs turn multiplication into addition.',true);
+    h+=note('Try "4 and 4": log₂ 16 = log₂ 4 + log₂ 4 = 2 log₂ 4. Multiplying a number by itself doubles its log, which is the power law logₐ(xⁿ) = n logₐ x.',true);
+    h+=note('Try "0.5 and 8": the red bar is negative. Inputs between 0 and 1 have negative logs (when a > 1), and the stack still lands exactly on the curve.',true);
+  }else{
+    h+=note(`Every log curve is the ln x curve stretched vertically by the same factor, 1 ÷ ln a. So logₐ x = ln x ÷ ln a. Drag the point: the height ratio never changes.`,true);
+    h+=note('This is why your calculator needs only two log buttons: <b>log</b> (base 10, written lg) and <b>ln</b> (base e). Any other base comes from change of base.',true);
+    if(t3.cb<1)h+=note('A base between 0 and 1 gives a negative stretch factor: the curve is ln x reflected in the x-axis (and stretched), so it slopes downwards.',true);
+  }
+  $('#ins3').innerHTML=h;view3();read3();p3.render();
+}
+$('#mode3').addEventListener('click',e=>{const b=e.target.closest('button');if(b){t3.mode=b.dataset.m;ui3();}});
+$('#abase3').addEventListener('click',e=>{const b=e.target.closest('button');if(b){t3.a=b.dataset.v==='e'?E:+b.dataset.v;ui3();}});
+$('#aany3').addEventListener('input',e=>{t3.a=+e.target.value;ui3();});
+$('#k3').addEventListener('input',e=>{t3.k=+e.target.value;ui3();});
+$('#race3').addEventListener('change',e=>{t3.race=e.target.checked;ui3();});
+$('#am3').addEventListener('input',e=>{t3.ma=+e.target.value;t3.t=limT(t3.t);ui3();});
+$$('[data-mb]').forEach(b=>b.addEventListener('click',()=>{t3.ma=b.dataset.mb==='e'?E:+b.dataset.mb;t3.t=limT(2);ui3();}));
+$('#lb3').addEventListener('click',e=>{const b=e.target.closest('button');if(b){t3.lb=b.dataset.v==='e'?E:+b.dataset.v;ui3();}});
+$$('[data-lp]').forEach(b=>b.addEventListener('click',()=>{[t3.x1,t3.x2]=b.dataset.lp.split(',').map(Number);ui3();}));
+$('#cb3').addEventListener('click',e=>{const b=e.target.closest('button');if(b){t3.cb=+b.dataset.v;ui3();}});
+$('#many3').addEventListener('change',e=>{t3.many=e.target.checked;p3.render();});
+
+/* =========================== TAB 4 =========================== */
+const C4={
+  sq:{l:'y = x²',f:x=>x*x,d:x=>2*x,v:{x0:-4,x1:4,y0:-2,y1:14},dom:[-4,4],px:1.5},
+  cub:{l:'y = x³ − 3x',f:x=>x**3-3*x,d:x=>3*x*x-3,v:{x0:-3,x1:3,y0:-8,y1:8},dom:[-3,3],px:1.6},
+  rec:{l:'y = 4/x (x > 0)',f:x=>4/x,d:x=>-4/(x*x),v:{x0:-0.5,x1:8,y0:-1,y1:8},dom:[0.35,8],px:2},
+  sum:{l:'y = x + 4/x (x > 0)',f:x=>x+4/x,d:x=>1-4/(x*x),v:{x0:-0.5,x1:8,y0:-1,y1:11},dom:[0.4,8],px:1},
+  two:{l:'y = 2ˣ',f:x=>2**x,d:x=>LN(2)*2**x,v:{x0:-2,x1:5.6,y0:-2,y1:32},dom:[-2,5],px:3},
+  e:{l:'y = eˣ',f:x=>Math.exp(x),d:x=>Math.exp(x),v:{x0:-2,x1:4,y0:-2,y1:30},dom:[-2,3.4],px:2,am:1},
+  ln:{l:'y = ln x',f:x=>LN(x),d:x=>1/x,v:{x0:-0.5,x1:10,y0:-3,y1:3},dom:[0.15,10],px:2,am:1}};
+const t4={cv:'sq',px:1.5,m:0,xa:0,xb:0,showTrue:false,z:1,chk:null,hx:0,hy:0};
+const p4=mk('#fig4',C4.sq.v,false);
+const cur=()=>C4[t4.cv];
+const yP=()=>cur().f(t4.px);
+const Lst=x=>yP()+t4.m*(x-t4.px);
+function reset4(){const c=cur(),v=c.v,xr=v.x1-v.x0,yr=v.y1-v.y0;t4.px=c.px;t4.m=c.d(c.px)+0.6*yr/xr;t4.xa=c.px-xr*.06;t4.xb=c.px+xr*.06;t4.chk=null;t4.z=1;t4.showTrue=false;$('#true4').checked=false;$('#g4').value='';$('#fb4').innerHTML='';p4.setView(v);}
+function cv4opts(){$('#cv4').innerHTML='<optgroup label="E-Math">'+Object.entries(C4).filter(([k,c])=>!c.am).map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('')+'</optgroup>'+(AM?'<optgroup label="A-Math">'+Object.entries(C4).filter(([k,c])=>c.am).map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('')+'</optgroup>':'');$('#cv4').value=t4.cv;}
+function cuts(m){const c=cur(),h=(p4.e?p4.e.x1-p4.e.x0:4)*0.04,y=yP();const s1=c.f(t4.px-h)-(y-m*h),s2=c.f(t4.px+h)-(y+m*h);return s1*s2<0;}
+p4.draw=p=>{
+  const c=cur();p.curve(c.f,P.blue,3.2,{from:c.dom[0]-0.2,to:c.dom[1]+0.5});
+  if(t4.showTrue)p.lineThrough(t4.px,yP(),c.d(t4.px),P.green,2,[8,6]);
+  p.lineThrough(t4.px,yP(),t4.m,P.red,2.4);
+  const xl=Math.min(t4.xa,t4.xb),xr=Math.max(t4.xa,t4.xb),yl=Lst(xl),yr=Lst(xr);
+  p.seg(xl,yl,xr,yl,P.orange,3);p.seg(xr,yl,xr,yr,P.teal,3);
+  p.txt('run = '+fmt(xr-xl),(p.X(xl)+p.X(xr))/2,p.Y(yl)+(yr>yl?16:-16),P.orange,'center','middle',true);
+  p.txt('rise = '+fmt(yr-yl),p.X(xr)+8,(p.Y(yl)+p.Y(yr))/2,P.teal,'left','middle',true);
+  p.dot(t4.xa,Lst(t4.xa),P.ink,5,true);p.dot(t4.xb,Lst(t4.xb),P.ink,5,true);
+  p.txt(t4.xa<t4.xb?'A':'B',p.X(xl)-10,p.Y(yl)-12,P.ink,'right','middle',true);p.txt(t4.xa<t4.xb?'B':'A',p.X(xr)-10,p.Y(yr)-12,P.ink,'right','middle',true);
+  const sx=p.W/(p.e.x1-p.e.x0),sy=p.H/(p.e.y1-p.e.y0);let dx=sx,dy=-t4.m*sy;const n=Math.hypot(dx,dy);dx/=n;dy/=n;
+  let hx=p.X(t4.px)+95*dx,hy=p.Y(yP())+95*dy;if(hx<10||hx>p.W-10||hy<10||hy>p.H-10){hx=p.X(t4.px)-95*dx;hy=p.Y(yP())-95*dy;}
+  t4.hx=p.ix(hx);t4.hy=p.iy(hy);
+  p.c.beginPath();p.c.arc(hx,hy,11,0,7);p.c.fillStyle=P.bg;p.c.fill();p.c.lineWidth=3;p.c.strokeStyle=P.red;p.c.stroke();p.c.beginPath();p.c.arc(hx,hy,4,0,7);p.c.fillStyle=P.red;p.c.fill();
+  p.dot(t4.px,yP(),P.blue,6,true);p.txt('P',p.X(t4.px)-12,p.Y(yP())+14,P.blue,'right','middle',true,15);
+};
+p4.drags=[
+  {pos:()=>[t4.px,yP()],set:x=>{const c=cur(),dA=t4.xa-t4.px,dB=t4.xb-t4.px;t4.px=Math.round(clamp(x,c.dom[0],c.dom[1])*100)/100;t4.xa=t4.px+dA;t4.xb=t4.px+dB;t4.chk=null;}},
+  {pos:()=>[t4.xa,Lst(t4.xa)],set:x=>{if(Math.abs(x-t4.xb)>1e-3)t4.xa=x;t4.chk=null;}},
+  {pos:()=>[t4.xb,Lst(t4.xb)],set:x=>{if(Math.abs(x-t4.xa)>1e-3)t4.xb=x;t4.chk=null;}},
+  {pos:()=>[t4.hx,t4.hy],set:(x,y)=>{if(Math.abs(x-t4.px)>1e-6){t4.m=(y-yP())/(x-t4.px);t4.chk=null;}}}];
+p4.onChange=()=>read4();
+function read4(){
+  const xl=Math.min(t4.xa,t4.xb),xr=Math.max(t4.xa,t4.xb),yl=Lst(xl),yr=Lst(xr);
+  $('#tri4').innerHTML=`Left point (${fmt(xl)}, ${fmt(yl)}) &nbsp; Right point (${fmt(xr)}, ${fmt(yr)})<br>Gradient = ${frac('<span class="c-rise">rise</span>','<span class="c-run">run</span>')} = ${frac(`<span class="c-rise">${fmt(yr)} − ${yl<0?'('+fmt(yl)+')':fmt(yl)}</span>`,`<span class="c-run">${fmt(xr)} − ${xl<0?'('+fmt(xl)+')':fmt(xl)}</span>`)} = ${frac(`<span class="c-rise">${fmt(yr-yl)}</span>`,`<span class="c-run">${fmt(xr-xl)}</span>`)}`;
+  ins4();
+}
+function ins4(){
+  const c=cur(),mt=c.d(t4.px),y=yP(),k=t4.cv;let h='';
+  h+=note('<b>A good tangent:</b> the ruler touches the curve at P only, with the curve on one side of it near P, and the gaps on either side of P look alike. Then make the triangle <b>big</b> and put its corners where they are easy to read. Small triangles magnify reading errors.');
+  if((k==='two'||k==='e'||k==='rec'||k==='sum'))h+=note('The x and y scales on this graph are different. Read rise and run in units from each axis, never by counting squares.');
+  if(t4.z>=4)h+=note(`Zoomed in ×${t4.z}: the curve near P looks almost straight. Zoom far enough into any smooth curve and it looks like a straight line. That line is the tangent, and its gradient is the gradient of the curve at P.`);
+  if(Math.abs(mt)<0.05&&(k==='sq'||k==='cub'||k==='sum'))h+=note('P is at a turning point. The tangent there is horizontal, so the gradient is 0. That is how a maximum or minimum point shows up in gradient terms.');
+  if(k==='cub'&&Math.abs(t4.px)<0.06)h+=note('At x = 0 this curve changes the way it bends (a point of inflection). Here even the true tangent crosses the curve: the "one side only" rule has this one exception.');
+  if(k==='rec')h+=note('The gradient of y = 4/x is negative everywhere: the curve always goes down from left to right, steeply near the y-axis and almost flat far away.');
+  if(AM&&k==='two')h+=note(`For y = 2ˣ the gradient is always about 0.69 × the height of P${t4.chk&&t4.chk.good?` (your tangent: ${fmt(t4.m)} ÷ ${fmt(y)} = ${fmt(t4.m/y)})`:'. Draw a good tangent and check it'}. For 3ˣ the ratio is about 1.10. So somewhere between 2 and 3 there is a base whose ratio is exactly 1. Pick y = eˣ to meet it.`,true);
+  if(AM&&k==='e'){const r=t4.m/y;h+=note(`Height of P: <b>${fmt(y)}</b> &nbsp; Your line's gradient: <b>${fmt(t4.m)}</b> &nbsp; Ratio: <b>${fmt(r)}</b>`+(t4.chk&&t4.chk.good?`<br><br>Your gradient is about the same as the height of P. For y = eˣ, the gradient at any point equals the y-value there. You found this with your own drawn tangent: that is what makes e special, and you did not need calculus to see it.`:`<br>Draw a good tangent, then compare the gradient with the height. Try a few different points.`),true);}
+  if(AM&&k==='ln')h+=note(`For y = ln x the gradient at x is 1/x: at x = ${fmt(t4.px)} it should be about ${fmt(1/t4.px)}. Your line gives ${fmt(t4.m)}. The reciprocal y = 1/x from the Power family tab is hiding inside the log curve.`,true);
+  $('#ins4').innerHTML=h;
+}
+function check4(){
+  const c=cur(),mt=c.d(t4.px),m=t4.m,g=num($('#g4').value);const run=t4.xb-t4.xa,rise=Lst(t4.xb)-Lst(t4.xa);const out=[];
+  if(!isFinite(g)){$('#fb4').innerHTML='<div class="w">Type your gradient first: rise ÷ run, read from your triangle.</div>';return;}
+  const near=(u,v)=>Math.abs(u-v)<=0.03*Math.abs(v)+0.02;
+  if(near(g,m))out.push('<div class="g">Your arithmetic matches your triangle ✓</div>');
+  else if(Math.abs(rise)>1e-6&&near(g,run/rise))out.push('<div class="w">You worked out run ÷ rise. Gradient = <span class="c-rise">rise</span> ÷ <span class="c-run">run</span>.</div>');
+  else if(near(g,-m))out.push(`<div class="w">Check the sign. Your line goes ${m<0?'down':'up'} from left to right, so its gradient is ${m<0?'negative':'positive'}.</div>`);
+  else out.push(`<div class="w">That does not match your own triangle: ${fmt(rise)} ÷ ${fmt(Math.abs(run))} = ${fmt(m)}. Recheck the coordinates you read off.</div>`);
+  const scale=Math.max(Math.abs(mt),0.15*(p4.e.y1-p4.e.y0)/(p4.e.x1-p4.e.x0)),err=Math.abs(m-mt)/scale;
+  const bad=cuts(m)&&!cuts(mt);let good=false;
+  if(bad)out.push('<div class="w">Your line cuts through the curve at P: the curve is on both sides of it. Turn it until the curve stays on one side near P.</div>');
+  else if(err<0.08){good=true;out.push(`<div class="g">Great tangent. True gradient at P: <b>${fmt(mt)}</b>. Your line: ${fmt(m)}.</div>`);}
+  else if(err<0.2){good=true;out.push(`<div>Close. True gradient at P: <b>${fmt(mt)}</b>; your line: ${fmt(m)}. A slight turn would make it ${Math.abs(m)>Math.abs(mt)?'less':'more'} steep.</div>`);}
+  else out.push(`<div class="w">Your line is noticeably too ${Math.abs(m)>Math.abs(mt)?'steep':'shallow'}. True gradient at P: <b>${fmt(mt)}</b>; your line: ${fmt(m)}.</div>`);
+  if(Math.abs(p4.X(t4.xb)-p4.X(t4.xa))<0.3*p4.W)out.push('<div class="w">Your triangle is small. Drag A and B further apart along the line; a big triangle keeps reading errors small.</div>');
+  t4.chk={good};t4.showTrue=true;$('#true4').checked=true;$('#fb4').innerHTML=out.join('');ins4();p4.render();
+}
+$('#chk4').addEventListener('click',check4);
+$('#g4').addEventListener('keydown',e=>{if(e.key==='Enter')check4();});
+$('#true4').addEventListener('change',e=>{t4.showTrue=e.target.checked;p4.render();});
+$('#cv4').addEventListener('change',e=>{t4.cv=e.target.value;reset4();read4();p4.render();});
+$('#zin4').addEventListener('click',()=>{if(t4.z>=64)return;t4.z*=2;const v=cur().v,hx=(v.x1-v.x0)/2/t4.z,hy=(v.y1-v.y0)/2/t4.z,y=yP();p4.view={x0:t4.px-hx,x1:t4.px+hx,y0:y-hy,y1:y+hy};const d=(t4.xb-t4.xa)/2;if(Math.abs(d)>hx){t4.xa=t4.px-hx*.6;t4.xb=t4.px+hx*.6;}p4.render();read4();});
+$('#zre4').addEventListener('click',()=>{t4.z=1;p4.view={...cur().v};p4.render();read4();});
+
+/* =========================== shell =========================== */
+function setAM(on){AM=on;document.body.classList.toggle('am',on);$('#amSwitch').setAttribute('aria-pressed',on);try{localStorage.setItem('fg-am',on?'1':'0');}catch(e){}
+  if(!on){t3.mode='exp';if(![2,3,4,5].includes(t3.a))t3.a=2;if(C4[t4.cv].am){t4.cv='sq';reset4();}}
+  cv4opts();ui3();read4();}
+$('#amSwitch').addEventListener('click',()=>setAM(!AM));
+const TABS=['power','sums','exp','tangent'];
+function show(tab){if(!TABS.includes(tab))tab='power';$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+tab));plots.forEach(p=>p.resize());}
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>{if(location.hash!=='#'+b.dataset.tab)location.hash=b.dataset.tab;else show(b.dataset.tab);}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const redraw=()=>plots.forEach(p=>p.render());
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+if(document.fonts)document.fonts.ready.then(redraw);
+
+load2(0);reset4();
+let am0=false;try{am0=localStorage.getItem('fg-am')==='1';}catch(e){}
+ui1();setAM(am0);show(location.hash.slice(1)||'power');
+}
+</script>
+</body>
+</html>
