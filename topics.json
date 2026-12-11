@@ -51,14 +51,14 @@
     ]
   },
     {
-    "title": "4",
-    "subject": "A-Math",
-    "description": "3 ways of solving a quadratic equation",
-    "file": "interactives/one_quadratic_three_methods.html",
-    "preview": "images/one_quadratic_three_methods.jpeg",
+    "title": "Power, Exponential and Logarithmic graphs",
+    "subject": "Math",
+    "description": "Power, exponential and log graphs",
+    "file": "interactives/power, exponential and log graphs.html",
+    "preview": "images/power, exponential and log graphs.jpeg",
     "videos": [
-      { "id": "", "label": "" },
-      { "id": "", "label": "" }
+      { "id": "R_mUUP8dL70", "label": "Power and exponential graphs (E-Math)" },
+      { "id": "TXFdglhXNmI", "label": "Exponential and log graphs (A-Math)" }
     ]
   },
  {
