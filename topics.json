@@ -31,14 +31,13 @@
     ]
   },
   {
-    "title": "2",
-    "subject": "A-Math",
-    "description": "3 ways of solving a quadratic equation",
-    "file": "interactives/one_quadratic_three_methods.html",
-    "preview": "images/one_quadratic_three_methods.jpeg",
+    "title": "Coordinate Geometry",
+    "subject": "Math",
+    "description": "Equations of straight lines, gradients, mid-points, perpendicular lines and areas",
+    "file": "interactives/coordinate geometry.html",
+    "preview": "images/coordinate geometry.jpeg",
     "videos": [
-      { "id": "", "label": "" },
-      { "id": "", "label": "" }
+      { "id": "PLjM6J9DKpQ", "label": "Coordinate Geometry" }
     ]
   },
     {
