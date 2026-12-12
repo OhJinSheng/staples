@@ -30,6 +30,16 @@
       { "id": "068pynW3Qos", "label": "Curve meets line" }
     ]
   },
+    {
+    "title": "Inequalities",
+    "subject": "Math",
+    "description": "Linear, duadratic inequalities vs Equations",
+    "file": "interactives/inequalities.html",
+    "preview": "images/inequalities.jpeg",
+    "videos": [
+      { "id": "MQb5-vJctcs", "label": "Inequalities" }
+    ]
+  },
   {
     "title": "Coordinate Geometry",
     "subject": "Math",
