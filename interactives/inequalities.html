@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inequalities: from functions to solution sets</title>
+<meta name="claude:search" content="An interactive maths explainer on inequalities for secondary students, linking y = f(x), equations and inequalities through a function machine, a graph and a number line. Students test any x value, see why the sign flips with negatives, solve linear, simultaneous linear and quadratic inequalities step by step, explore when a quadratic is always positive, and diagnose common errors.">
+<style>
+:root{color-scheme:light}
+:root{--teal:#1D9E75;--teal-bg:#E1F5EE;--teal-d:#085041;--pur:#7F77DD;--pur-bg:#EEEDFE;--pur-d:#3C3489;--cor:#D85A30;--cor-bg:#FAECE7;--cor-d:#712B13;--ok:#3B6D11;--ok-bg:#EAF3DE;--bad:#A32D2D;--bad-bg:#FCEBEB;--amb-bg:#FAEEDA;--amb-d:#633806;--ink:#1f2328;--mut:#5b6470;--line:#dde1e6;--bg:#f6f7f9;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:16px}
+header{padding:20px 24px 8px;max-width:1180px;margin:0 auto}
+h1{font-size:23px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mut);font-size:14px}
+nav{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;color:var(--ink);font-family:inherit}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 48px}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:19px;margin:0 0 4px;font-weight:600}
+.card h3{font-size:16px;margin:16px 0 6px;font-weight:600}
+.card p{margin:6px 0}
+.ref{font-size:13px;color:var(--mut);margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media(max-width:920px){.grid2{grid-template-columns:1fr}}
+.qbtns,.presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.qbtns button,.presets button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.qbtns button.on,.presets button.on{background:var(--pur-bg);border-color:var(--pur);color:var(--pur-d);font-weight:600}
+.machine{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.mbox{border-radius:8px;padding:7px 12px;min-width:104px;border:1px solid}
+.mbox .ml{font-size:12px;opacity:.85}
+.mbox .mv{font-size:17px;font-weight:600;white-space:nowrap}
+.mbox .ms{font-size:14px;white-space:nowrap}
+.min{background:var(--teal-bg);border-color:var(--teal);color:var(--teal-d)}
+.mfn{background:var(--pur-bg);border-color:var(--pur);color:var(--pur-d);flex:1;min-width:210px}
+.mout{background:var(--cor-bg);border-color:var(--cor);color:var(--cor-d)}
+.mchk{background:#fff;border-color:var(--line)}
+.mchk.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.mchk.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.marr{align-self:center;color:var(--mut);font-size:20px}
+svg.graph,svg.nl,svg.refl{width:100%;height:auto;display:block;touch-action:none}
+svg.refl{max-width:760px;margin:0 auto}
+svg.graph,svg.nl{cursor:crosshair}
+.probe{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin:8px 0}
+.probe input{flex:1}
+.readout{font-size:15px;margin:4px 0}
+.box{border-radius:8px;padding:10px 14px;margin:8px 0;font-size:15px}
+.box.ask{background:var(--pur-bg);color:var(--pur-d)}
+.box.ans{background:var(--ok-bg);color:#27500A}
+.box.note{background:var(--amb-bg);color:var(--amb-d)}
+.box.warn{background:var(--bad-bg);color:#791F1F}
+table.cmp{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 4px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.cmp th{background:#f1f3f5;font-weight:600}
+ol.steps{margin:0;padding-left:0;list-style:none;counter-reset:s}
+ol.steps li{position:relative;padding:7px 0 7px 34px;border-bottom:1px dashed var(--line);font-size:15px}
+ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;background:var(--pur-bg);color:var(--pur-d);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.w{font-size:16px}
+.why{display:block;font-size:13.5px;color:var(--mut)}
+.flip{background:var(--amb-bg);color:var(--amb-d);border-radius:4px;padding:1px 6px;font-weight:600}
+.keep{background:#eef1f4;border-radius:4px;padding:1px 6px}
+.inputs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px;margin:8px 0}
+.inputs input[type=number]{width:60px;padding:5px;border:1px solid var(--line);border-radius:6px;font-size:15px;font-family:inherit}
+.inputs select{padding:5px;border:1px solid var(--line);border-radius:6px;font-size:15px;font-family:inherit}
+.lbl{font-size:13px;color:var(--mut);margin:10px 0 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:4px 0}
+.legend i{display:inline-block;width:16px;height:5px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.err{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.err .work{background:#fafbfc;border-left:3px solid #c9ced6;padding:8px 12px;margin:8px 0;font-size:16px}
+.opts{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.opts button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14.5px;font-family:inherit;color:var(--ink)}
+.opts button.right{background:var(--ok-bg);border-color:var(--ok)}
+.opts button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.fb{font-size:14.5px;margin-top:6px}
+.casegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.case{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.case.on{border-color:var(--ok);background:var(--ok-bg)}
+.sl{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:15px}
+.nlrow{margin:4px 0 6px}
+.nlrow .t{font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>Inequalities: from functions to solution sets</h1>
+<div class="sub">G3 Mathematics N7.13 (linear inequalities, including simultaneous) · G3 Additional Mathematics A1.2 (always positive/negative) and A2.3 (quadratic inequalities)</div>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<!-- TAB 1 -->
+<section class="tab on" id="t1">
+<div class="card">
+<h2>One rule, different questions</h2>
+<div class="ref">Running example: f(x) = (x − 1)(x − 3). Choose a question, then drag on the graph or use the slider to test any x.</div>
+<div class="qbtns" id="q1"></div>
+<div id="m1"></div>
+<div class="grid2">
+<div>
+<svg class="graph" id="g1"></svg>
+<div id="nl1wrap"><div class="lbl">Solution on the number line (the shadow of the green part)</div><svg class="nl" id="n1"></svg></div>
+<div class="probe">Test any x <input type="range" id="x1" min="-1.5" max="5.5" step="0.5" value="-1"></div>
+<div class="readout" id="r1"></div>
+</div>
+<div>
+<div class="box ask" id="ask1"></div>
+<div class="box ans" id="ans1"></div>
+<div class="legend"><span><i style="background:#1D9E75"></i>input x (on the x-axis)</span><span><i style="background:#D85A30"></i>output f(x) (the height)</span><span id="lg1"><i style="background:#3B6D11"></i>x values that make it true</span></div>
+</div>
+</div>
+</div>
+<div class="card">
+<h2>y and f(x)</h2>
+<p><b>f is the rule.</b> It takes an input x and gives one output. <b>f(x) is the output</b> for that input. It is <i>not</i> "f times x".</p>
+<p><b>y is the name we give the output when we plot it.</b> Writing y = f(x) says: the height of the graph at x is the output. So "y &gt; 0" and "f(x) &gt; 0" say the same thing: the output is positive.</p>
+<p>Why have both? f(x) lets you name the input: f(3) means "the output when x = 3". With y you would have to say "y when x = 3".</p>
+<h3>f(3) = 0 and f(x) = 0 are different kinds of sentence</h3>
+<table class="cmp"><tr><th></th><th>f(3) = 0</th><th>f(x) = 0</th></tr>
+<tr><td>What it is</td><td>A <b>statement</b> about one input: true or false</td><td>An <b>equation</b>: a question</td></tr>
+<tr><td>What it says</td><td>"Put in 3, you get 0"</td><td>"Which inputs give 0?"</td></tr>
+<tr><td>How you deal with it</td><td>Check it: (3 − 1)(3 − 3) = 2 × 0 = 0 ✓</td><td>Solve it: x = 1 or x = 3</td></tr>
+<tr><td>On the graph</td><td>One point, (3, 0)</td><td>Every point where the curve meets the x-axis</td></tr></table>
+<h3>Solving an equation and solving an inequality</h3>
+<table class="cmp"><tr><th></th><th>Equation f(x) = 0</th><th>Inequality f(x) &gt; 0</th></tr>
+<tr><td>Question</td><td>Which x give an output of exactly 0?</td><td>Which x give a positive output?</td></tr>
+<tr><td>Answer</td><td>A few separate values</td><td>A whole range of values (infinitely many)</td></tr>
+<tr><td>Written as</td><td>x = 1 <b>or</b> x = 3</td><td>x &lt; 1 <b>or</b> x &gt; 3</td></tr>
+<tr><td>Number line</td><td>Dots</td><td>Shaded stretches, open or filled circles at the ends</td></tr>
+<tr><td>Check</td><td>Substitute each solution</td><td>Substitute any value inside (x = 0: f(0) = 3 &gt; 0 ✓) and one outside (x = 2: f(2) = −1 ✗)</td></tr></table>
+<div class="box note"><b>How they connect:</b> to solve the inequality, first solve the related equation. Its roots are the <b>boundaries</b> where the output can change sign. Then decide which side(s) work, using the graph or a test point.<br><b>"or" and "and":</b> "x &lt; 1 or x &gt; 3" is two separate pieces. "1 &lt; x &lt; 3" is one piece: x &gt; 1 <b>and</b> x &lt; 3.</div>
+<div class="box ask"><b>The big idea:</b> solving means finding <b>every x that makes the statement true</b>. Each x either passes or fails. The solution is the set of all x that pass.</div>
+</div>
+</section>
+
+<!-- TAB 2 -->
+<section class="tab" id="t2">
+<div class="card">
+<h2>Why does the inequality sign flip?</h2>
+<div class="ref">G3 Mathematics N7.13</div>
+<h3>1. Check with numbers</h3>
+<p>2 &lt; 5. Multiply both sides by −1: you get −2 and −5. Which is bigger? −2, because it is closer to zero. So <b>−2 &gt; −5</b>. The order reversed.</p>
+<p>Like temperatures: 2 °C is colder than 5 °C, but −2 °C is warmer than −5 °C.</p>
+<h3>2. See it on the number line</h3>
+<p>Multiplying by a positive number stretches or shrinks distances from 0: points keep their left-to-right order. Multiplying by a negative number also <b>reflects every point across 0</b>, so left and right swap. Drag k.</p>
+<div class="sl">Multiply by k<input type="range" id="k2" min="-3" max="3" step="0.5" value="-1"><b id="kv2"></b></div>
+<svg class="refl" id="rf2"></svg>
+<div class="box ask" id="rfo2"></div>
+<h3>3. You can avoid the flip, and get the same answer</h3>
+<p>The explorer below shows both methods whenever the x coefficient is negative. Method 2 only adds, subtracts and divides by a positive number, steps that never change the order. It lands on the same answer as "divide by the negative and flip". So the flip is a shortcut, not a new rule.</p>
+<h3>4. Check with test points</h3>
+<p>Use "Test any x" below. A value inside the answer must make the inequality true; a value outside must make it false.</p>
+<div class="box note"><b>Why equations never need a flip:</b> equality has no order. If a = b then −a = −b. An inequality records which side is bigger, and a reflection swaps the sides.</div>
+</div>
+<div class="card">
+<h2>Linear inequality explorer: ax + b ? c</h2>
+<div class="presets" id="p2"></div>
+<div class="inputs"><input type="number" id="a2" step="1"> x + <input type="number" id="b2" step="1"> <select id="o2"></select> <input type="number" id="c2" step="1"></div>
+<div id="m2"></div>
+<div class="grid2">
+<div>
+<svg class="graph" id="g2"></svg>
+<div class="lbl">Solution on the number line</div>
+<svg class="nl" id="n2"></svg>
+<div class="probe">Test any x <input type="range" id="x2" min="-10" max="10" step="0.5" value="0"></div>
+<div class="readout" id="r2"></div>
+</div>
+<div>
+<div class="legend"><span><i style="background:#3B6D11"></i>part of the line where the inequality is true</span><span><i style="background:#9aa1ab"></i>dashed: y = c</span></div>
+<h3>Method 1: divide by the x coefficient</h3><ol class="steps" id="w2a"></ol>
+<div id="w2bwrap"><h3>Method 2: keep the x term positive (no flip needed)</h3><ol class="steps" id="w2b"></ol></div>
+<div class="box ans" id="ans2"></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- TAB 3 -->
+<section class="tab" id="t3">
+<div class="card">
+<h2>Simultaneous linear inequalities</h2>
+<div class="ref">G3 Mathematics N7.13. "And" means x must satisfy <b>both</b> inequalities: keep only the overlap.</div>
+<div class="presets" id="p3"></div>
+<div class="inputs">① <input type="number" id="p31"> x + <input type="number" id="q31"> <select id="o31"></select> <input type="number" id="r31"> x + <input type="number" id="s31"></div>
+<div class="inputs">② <input type="number" id="p32"> x + <input type="number" id="q32"> <select id="o32"></select> <input type="number" id="r32"> x + <input type="number" id="s32"></div>
+<div class="box ask" id="combo3"></div>
+<div class="grid2">
+<div>
+<h3>Solve each inequality</h3>
+<div class="lbl">①</div><ol class="steps" id="w31"></ol>
+<div class="lbl">②</div><ol class="steps" id="w32"></ol>
+</div>
+<div>
+<h3>Combine on number lines</h3>
+<div class="nlrow"><div class="t" id="t31"></div><svg class="nl" id="n31"></svg></div>
+<div class="nlrow"><div class="t" id="t32"></div><svg class="nl" id="n32"></svg></div>
+<div class="nlrow"><div class="t" id="t33"></div><svg class="nl" id="n33"></svg></div>
+<div class="probe">Test any x <input type="range" id="x3" min="-10" max="10" step="0.5" value="0"></div>
+<div class="readout" id="r3"></div>
+<div class="box ans" id="ans3"></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- TAB 4 -->
+<section class="tab" id="t4">
+<div class="card">
+<h2>Quadratic inequalities</h2>
+<div class="ref">G3 Additional Mathematics A2.3: solving quadratic inequalities and representing the solution on the number line</div>
+<div class="presets" id="p4"></div>
+<div class="inputs">f(x) = <input type="number" id="a4"> x² + <input type="number" id="b4"> x + <input type="number" id="c4"> &nbsp;Solve f(x) <select id="o4"></select> 0</div>
+<div id="m4"></div>
+<div class="grid2">
+<div>
+<svg class="graph" id="g4"></svg>
+<div class="lbl">Solution on the number line</div>
+<svg class="nl" id="n4"></svg>
+<div class="probe">Test any x <input type="range" id="x4" min="-10" max="10" step="0.5" value="0"></div>
+<div class="readout" id="r4"></div>
+</div>
+<div>
+<ol class="steps" id="w4"></ol>
+<div class="box ans" id="ans4"></div>
+<div class="box note"><b>Pattern:</b> if a &gt; 0 (U-shaped), f(x) &gt; 0 <b>outside</b> the roots and f(x) &lt; 0 <b>between</b> them. If a &lt; 0 (∩-shaped), it is the other way round. Do not memorise blindly: sketch, then check with a test point.</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- TAB 5 -->
+<section class="tab" id="t5">
+<div class="card">
+<h2>When is a quadratic always positive (or always negative)?</h2>
+<div class="ref">G3 Additional Mathematics A1.1 (completing the square) and A1.2 (conditions for y = ax² + bx + c to be always positive or always negative)</div>
+<div class="grid2">
+<div>
+<div class="sl">a<input type="range" id="a5" min="-4" max="4" step="1" value="1"><b id="av5"></b></div>
+<div class="sl">b<input type="range" id="b5" min="-8" max="8" step="1" value="2"><b id="bv5"></b></div>
+<div class="sl">c<input type="range" id="c5" min="-8" max="8" step="1" value="5"><b id="cv5"></b></div>
+<div class="qbtns" id="q5"></div>
+<svg class="graph" id="g5"></svg>
+<div class="lbl" id="nlt5"></div>
+<svg class="nl" id="n5"></svg>
+<div class="probe">Test any x <input type="range" id="x5" min="-10" max="10" step="0.5" value="0"></div>
+<div id="m5"></div>
+</div>
+<div>
+<div class="box ask" id="info5"></div>
+<div class="box ans" id="verdict5"></div>
+<div class="casegrid" id="cases5"></div>
+<div class="box note">Typical exam use: "Show that x² + 2x + 5 is always positive" → complete the square, or show a &gt; 0 and b² − 4ac &lt; 0. "Find k such that kx² + … is always positive" → set a &gt; 0 and b² − 4ac &lt; 0, then solve the inequality in k.</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- TAB 6 -->
+<section class="tab" id="t6">
+<div class="card">
+<h2>Error clinic</h2>
+<div class="ref">Each answer below has a mistake. Pick what went wrong, then read the test-point check.</div>
+<div id="e6"></div>
+</div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const MINUS='−';
+const OPS={'=':'=','>':'>','<':'<','>=':'≥','<=':'≤'};
+const FLIP={'=':'=','>':'<','<':'>','>=':'<=','<=':'>='};
+const WHERE={'>':'above','>=':'on or above','<':'below','<=':'on or below'};
+function fmtNum(n){if(!isFinite(n))return n>0?'∞':MINUS+'∞';let r=Math.round(n*100)/100;if(Object.is(r,-0)||Math.abs(r)<1e-12)r=0;return String(r).replace('-',MINUS);}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function frac(n,d){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return{n,d,v:n/d,s:d===1?fmtNum(n):(n<0?MINUS:'')+Math.abs(n)+'/'+d}}
+function fmtPoly(terms){let out='';terms.forEach(([c,v])=>{if(c===0)return;const neg=c<0,ac=Math.abs(c);const body=v?((ac===1)?'':fmtNum(ac))+v:fmtNum(ac);if(out==='')out=(neg?MINUS:'')+body;else out+=(neg?' − ':' + ')+body;});return out||'0';}
+function coefPre(k){return k===1?'':k===-1?MINUS:fmtNum(k)}
+function paren(x){return '('+fmtNum(x)+')'}
+function subPoly(terms,x){let out='';terms.forEach(([c,p])=>{if(c===0)return;const neg=c<0,ac=Math.abs(c);const body=p===0?fmtNum(ac):((ac===1)?'':fmtNum(ac))+paren(x)+(p===2?'²':'');if(out==='')out=(neg?MINUS:'')+body;else out+=(neg?' − ':' + ')+body;});return out||'0';}
+const testOp=(op,s)=>op==='>'?s>0:op==='>='?s>=0:op==='<'?s<0:op==='<='?s<=0:s===0;
+const sgn=v=>Math.abs(v)<1e-9?0:Math.sign(v);
+const word=v=>sgn(v)>0?'positive':sgn(v)<0?'negative':'zero';
+function niceStep(range){const raw=range/8,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+
+/* solution set: roots [{v,s}], pred(x)->bool */
+function solveSet(roots,pred){
+ const r=roots.slice().sort((p,q)=>p.v-q.v).filter((x,i,a)=>i===0||Math.abs(x.v-a[i-1].v)>1e-9);
+ const els=[];
+ for(let i=0;i<=r.length;i++){const a=i>0?r[i-1]:null,b=i<r.length?r[i]:null;const mid=a&&b?(a.v+b.v)/2:a?a.v+1:b?b.v-1:0;els.push({k:'I',a,b,inc:pred(mid)});if(i<r.length)els.push({k:'P',r:r[i],inc:pred(r[i].v)});}
+ const pieces=[];let run=null;
+ const mk=run=>{const s=run.s,e=run.e;if(s===e&&s.k==='P')return{pt:s.r};const a=s.k==='I'?(s.a?{...s.a,inc:false}:null):{...s.r,inc:true};const b=e.k==='I'?(e.b?{...e.b,inc:false}:null):{...e.r,inc:true};return{a,b};};
+ els.forEach(e=>{if(e.inc){if(!run)run={s:e,e:e};else run.e=e;}else if(run){pieces.push(mk(run));run=null;}});
+ if(run)pieces.push(mk(run));
+ return pieces;
+}
+function piecesText(p,none){
+ if(!p.length)return none||'no real values of x';
+ let t=p.map(q=>{if(q.pt)return`x = ${q.pt.s}`;if(!q.a&&!q.b)return'all real values of x';if(!q.a)return`x ${q.b.inc?'≤':'<'} ${q.b.s}`;if(!q.b)return`x ${q.a.inc?'≥':'>'} ${q.a.s}`;return`${q.a.s} ${q.a.inc?'≤':'<'} x ${q.b.inc?'≤':'<'} ${q.b.s}`;}).join(' or ');
+ if(p.length===2&&!p[0].a&&!p[1].b&&p[0].b&&p[1].a&&Math.abs(p[0].b.v-p[1].a.v)<1e-9&&!p[0].b.inc)t+=` (every x except x = ${p[0].b.s})`;
+ return t;
+}
+function testPoints(pred,isRoot,xmin,xmax,roots){const rs=(roots||[]).map(r=>r.v);const d=k=>rs.length?Math.min(...rs.map(r=>Math.abs(k-r))):Math.abs(k);const ks=[];for(let k=Math.ceil(xmin);k<=Math.floor(xmax);k++)if(!isRoot(k))ks.push(k);ks.sort((p,q)=>d(p)-d(q)||Math.abs(p)-Math.abs(q));let ins=null,out=null;ks.forEach(k=>{const ok=pred(k);if(ok&&ins===null)ins=k;if(!ok&&out===null)out=k;});if(ins===null){for(let k=Math.ceil(xmin);k<=Math.floor(xmax);k++)if(pred(k)){ins=k;break;}}if(out===null){for(let k=Math.ceil(xmin);k<=Math.floor(xmax);k++)if(!pred(k)){out=k;break;}}return{ins,out};}
+function nlRange(vals){if(!vals.length)return[-5,5];let lo=Math.min(...vals),hi=Math.max(...vals);lo=Math.floor(lo-3);hi=Math.ceil(hi+3);if(hi-lo<10){const m=(lo+hi)/2;lo=Math.floor(m-5);hi=Math.ceil(m+5);}return[lo,hi];}
+
+/* ---------- drawing ---------- */
+function drawGraph(svg,o){
+ const W=640,H=o.H||360,L=40,R=14,T=14,B=26,PW=W-L-R,PH=H-T-B;
+ const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*PW,Y=y=>T+(o.ymax-y)/(o.ymax-o.ymin)*PH;
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg._map={L,PW,xmin:o.xmin,xmax:o.xmax};
+ const ref=o.ref||0,axY=cl(Y(0),T,T+PH),axX=cl(X(0),L,L+PW);
+ let s=`<defs><clipPath id="${o.id}c"><rect x="${L}" y="${T}" width="${PW}" height="${PH}"/></clipPath></defs>`;
+ const xs=niceStep(o.xmax-o.xmin),ys=niceStep(o.ymax-o.ymin);
+ for(let g=Math.ceil(o.xmin/xs)*xs;g<=o.xmax+1e-9;g+=xs){const gx=X(g);s+=`<line x1="${gx}" y1="${T}" x2="${gx}" y2="${T+PH}" stroke="#eef0f3"/>`;if(Math.abs(g)>1e-9)s+=`<text x="${gx}" y="${Math.min(axY+15,T+PH+14)}" font-size="11" fill="#6b7280" text-anchor="middle">${fmtNum(g)}</text>`;}
+ for(let g=Math.ceil(o.ymin/ys)*ys;g<=o.ymax+1e-9;g+=ys){const gy=Y(g);s+=`<line x1="${L}" y1="${gy}" x2="${L+PW}" y2="${gy}" stroke="#eef0f3"/>`;if(Math.abs(g)>1e-9)s+=`<text x="${Math.max(axX-5,L-4)}" y="${gy+4}" font-size="11" fill="#6b7280" text-anchor="end">${fmtNum(g)}</text>`;}
+ s+=`<line x1="${L}" y1="${axY}" x2="${L+PW}" y2="${axY}" stroke="#4b5563" stroke-width="1.2"/><line x1="${axX}" y1="${T}" x2="${axX}" y2="${T+PH}" stroke="#4b5563" stroke-width="1.2"/>`;
+ s+=`<text x="${L+PW-4}" y="${axY-6}" font-size="13" fill="#374151" text-anchor="end" font-style="italic">x</text><text x="${axX+6}" y="${T+12}" font-size="13" fill="#374151">${o.ylab||'y = f(x)'}</text>`;
+ s+=`<g clip-path="url(#${o.id}c)">`;
+ // shadow first (under curve)
+ if(o.mode==='ineq')(o.pieces||[]).forEach(p=>{if(p.pt){s+=`<circle cx="${X(p.pt.v)}" cy="${axY}" r="6" fill="#3B6D11"/>`;}else{const a=p.a?p.a.v:o.xmin-1,b=p.b?p.b.v:o.xmax+1;s+=`<line x1="${X(Math.max(a,o.xmin-1))}" y1="${axY}" x2="${X(Math.min(b,o.xmax+1))}" y2="${axY}" stroke="#639922" stroke-width="10" opacity=".45"/>`;}});
+ if(o.showRef)s+=`<line x1="${L}" y1="${Y(ref)}" x2="${L+PW}" y2="${Y(ref)}" stroke="#9aa1ab" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+ const N=500,dx=(o.xmax-o.xmin)/N;let segs=[],cur=null;
+ for(let i=0;i<=N;i++){const x=o.xmin+i*dx,y=o.f(x);const ok=o.mode==='ineq'?testOp(o.op,sgn(y-ref)):null;const pt=`${X(x).toFixed(1)} ${Y(cl(y,o.ymin-50,o.ymax+50)).toFixed(1)}`;if(!cur||cur.ok!==ok){if(cur)cur.pts.push(pt);cur={ok,pts:[pt]};segs.push(cur);}else cur.pts.push(pt);}
+ segs.forEach(g=>{const col=o.mode==='ineq'?(g.ok?'#3B6D11':'#b9bfc8'):'#7F77DD';const w=o.mode==='ineq'?(g.ok?4.5:2.5):3;s+=`<path d="M${g.pts.join('L')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;});
+ if(o.mode==='ineq'){const inc=testOp(o.op,0);(o.roots||[]).forEach(r=>{const rx=X(r.v);if(ref!==0){s+=`<line x1="${rx}" y1="${Y(ref)}" x2="${rx}" y2="${axY}" stroke="#6b7280" stroke-dasharray="3 3"/>`;s+=`<circle cx="${rx}" cy="${Y(ref)}" r="5" fill="${inc?'#3B6D11':'#fff'}" stroke="#3B6D11" stroke-width="2.5"/>`;}s+=`<circle cx="${rx}" cy="${axY}" r="6" fill="${inc?'#3B6D11':'#fff'}" stroke="#3B6D11" stroke-width="2.5"/>`;});}
+ if(o.mode==='eq')(o.roots||[]).forEach(r=>{s+=`<circle cx="${X(r.v)}" cy="${Y(ref)}" r="6.5" fill="#3C3489"/>`;});
+ // probe
+ if(o.probe!=null){const px=X(o.probe),fy=o.f(o.probe),py=cl(Y(fy),T,T+PH);s+=`<line x1="${px}" y1="${axY}" x2="${px}" y2="${py}" stroke="#D85A30" stroke-width="3" stroke-linecap="round"/>`;if(Y(fy)>=T&&Y(fy)<=T+PH)s+=`<circle cx="${px}" cy="${py}" r="6" fill="#D85A30" stroke="#fff" stroke-width="1.5"/>`;s+=`<circle cx="${px}" cy="${axY}" r="6" fill="#1D9E75" stroke="#fff" stroke-width="1.5"/>`;}
+ s+=`</g>`;
+ if(o.showRef)s+=`<text x="${L+PW-4}" y="${Y(ref)-6}" font-size="12" fill="#6b7280" text-anchor="end">y = ${fmtNum(ref)}</text>`;
+ if(o.mode==='eq')(o.roots||[]).forEach((r,i)=>{const ty=Y(ref)-14-(i%2)*20;s+=`<text x="${X(r.v)}" y="${ty}" font-size="13" font-weight="600" fill="#3C3489" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:4px">x = ${r.s}: f(${r.s}) = ${fmtNum(ref)}</text>`;});
+ svg.innerHTML=s;
+}
+function drawNL(svg,o){
+ const W=640,H=70,L=26,R=26,PW=W-L-R,ay=34;
+ const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*PW;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg._map={L,PW,xmin:o.xmin,xmax:o.xmax};
+ let s=`<line x1="${L-14}" y1="${ay}" x2="${W-R+14}" y2="${ay}" stroke="#4b5563" stroke-width="1.5"/><polygon points="${L-20},${ay} ${L-10},${ay-5} ${L-10},${ay+5}" fill="#4b5563"/><polygon points="${W-R+20},${ay} ${W-R+10},${ay-5} ${W-R+10},${ay+5}" fill="#4b5563"/>`;
+ const st=Math.max(1,niceStep(o.xmax-o.xmin)/2>=1?niceStep(o.xmax-o.xmin)/2:1);
+ const bv=(o.bounds||[]).map(r=>r.v);
+ for(let g=Math.ceil(o.xmin/st)*st;g<=o.xmax+1e-9;g+=st){s+=`<line x1="${X(g)}" y1="${ay-5}" x2="${X(g)}" y2="${ay+5}" stroke="#4b5563"/>`;if(!bv.some(b=>Math.abs(b-g)<st*0.45))s+=`<text x="${X(g)}" y="${ay+22}" font-size="11" fill="#6b7280" text-anchor="middle">${fmtNum(g)}</text>`;}
+ (o.bounds||[]).forEach(b=>{s+=`<text x="${X(b.v)}" y="${ay+23}" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle">${b.s}</text>`;});
+ const G='#3B6D11';
+ (o.pieces||[]).forEach(p=>{
+  if(p.pt){s+=`<circle cx="${X(p.pt.v)}" cy="${ay}" r="6.5" fill="${G}"/>`;return;}
+  const xa=p.a?X(p.a.v):L-6,xb=p.b?X(p.b.v):W-R+6;
+  s+=`<line x1="${xa}" y1="${ay}" x2="${xb}" y2="${ay}" stroke="#639922" stroke-width="7"/>`;
+  if(!p.a)s+=`<polygon points="${L-16},${ay} ${L-4},${ay-8} ${L-4},${ay+8}" fill="#639922"/>`;
+  if(!p.b)s+=`<polygon points="${W-R+16},${ay} ${W-R+4},${ay-8} ${W-R+4},${ay+8}" fill="#639922"/>`;
+  [p.a,p.b].forEach(e=>{if(e)s+=`<circle cx="${X(e.v)}" cy="${ay}" r="6.5" fill="${e.inc?G:'#fff'}" stroke="${G}" stroke-width="2.5"/>`;});
+ });
+ if(o.probe!=null&&o.probe>=o.xmin&&o.probe<=o.xmax){const px=X(o.probe);s+=`<polygon points="${px-6},${ay-20} ${px+6},${ay-20} ${px},${ay-10}" fill="#1D9E75"/>`;}
+ svg.innerHTML=s;
+}
+function attachProbe(svg,slider,cb){let drag=false;
+ const h=e=>{const r=svg.getBoundingClientRect(),m=svg._map;if(!m)return;const vb=(e.clientX-r.left)/r.width*640;let x=m.xmin+(vb-m.L)/m.PW*(m.xmax-m.xmin);x=Math.round(x*2)/2;x=Math.max(+slider.min,Math.min(+slider.max,x));slider.value=x;cb();};
+ svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);h(e)});
+ svg.addEventListener('pointermove',e=>{if(drag)h(e)});
+ svg.addEventListener('pointerup',()=>drag=false);svg.addEventListener('pointercancel',()=>drag=false);
+}
+function machineHTML(p){return`<div class="machine"><div class="mbox min"><div class="ml">Input</div><div class="mv" id="${p}in"></div></div><div class="marr">→</div><div class="mbox mfn"><div class="ml">Function f (the rule)</div><div class="ms" id="${p}rule"></div><div class="ms" id="${p}sub"></div></div><div class="marr">→</div><div class="mbox mout"><div class="ml">Output (y)</div><div class="mv" id="${p}out"></div></div><div class="mbox mchk" id="${p}chk"><div class="ml" id="${p}chkl"></div><div class="mv" id="${p}chkv"></div></div></div>`}
+function setMachine(p,d){$('#'+p+'in').textContent='x = '+d.x;$('#'+p+'rule').textContent=d.rule;$('#'+p+'sub').textContent=d.sub;$('#'+p+'out').textContent=d.out;const c=$('#'+p+'chk');if(d.check){c.style.display='';c.className='mbox mchk '+(d.check.ok?'ok':'bad');$('#'+p+'chkl').textContent=d.check.label;$('#'+p+'chkv').textContent=d.check.txt;}else c.style.display='none';}
+function opOptions(sel,ops){sel.innerHTML=ops.map(o=>`<option value="${o}">${OPS[o]}</option>`).join('')}
+function stepLi(math,why){return`<li><span class="w">${math}</span>${why?`<span class="why">${why}</span>`:''}</li>`}
+
+/* ---------- nav ---------- */
+const TABS=[['t1','y, f(x), equation, inequality'],['t2','Linear'],['t3','Simultaneous linear'],['t4','Quadratic'],['t5','Always positive?'],['t6','Error clinic']];
+$('#nav').innerHTML=TABS.map(([id,t],i)=>`<button data-t="${id}" class="${i?'':'on'}">${t}</button>`).join('');
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));window.scrollTo({top:0});});
+
+/* ---------- TAB 1 ---------- */
+const T1={mode:'fn'};
+const f1=x=>(x-1)*(x-3),roots1=[{v:1,s:'1'},{v:3,s:'3'}];
+const sub1=x=>{const a=fmtNum(x);return`f(${a}) = (${a} − 1)(${a} − 3) = (${fmtNum(x-1)})(${fmtNum(x-3)})`};
+const Q1=[['fn','Function: y = f(x)'],['=','f(x) = 0'],['>','f(x) > 0'],['<','f(x) < 0'],['>=','f(x) ≥ 0'],['<=','f(x) ≤ 0']];
+$('#q1').innerHTML=Q1.map(([m,t])=>`<button data-m="${m}">${t}</button>`).join('');
+$('#q1').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T1.mode=b.dataset.m;render1();});
+$('#m1').innerHTML=machineHTML('m1');
+const ASK1={fn:'<b>y = f(x) is a rule, not a question.</b> Every input x gives one output f(x), plotted as the height of the curve. There is nothing to solve yet: drag x and watch the output change. Then choose a question above.',
+'=':'<b>f(x) = 0 is an equation.</b> It asks: which inputs give an output of exactly 0? On the graph, these are where the curve meets the x-axis. The answer is a few separate x values.',
+'>':'<b>f(x) &gt; 0 is an inequality.</b> It asks: which inputs give a positive output? On the graph: where is the curve <b>above</b> the x-axis? The answer is a range of x values, read along the x-axis.',
+'<':'<b>f(x) &lt; 0 is an inequality.</b> It asks: which inputs give a negative output? On the graph: where is the curve <b>below</b> the x-axis? The answer is a range of x values, read along the x-axis.',
+'>=':'<b>f(x) ≥ 0</b> asks: which inputs give an output that is positive <b>or zero</b>? Where is the curve on or above the x-axis? The roots are included: filled circles.',
+'<=':'<b>f(x) ≤ 0</b> asks: which inputs give an output that is negative <b>or zero</b>? Where is the curve on or below the x-axis? The roots are included: filled circles.'};
+function render1(){
+ const m=T1.mode,x=+$('#x1').value,y=f1(x);
+ document.querySelectorAll('#q1 button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ const pred=v=>testOp(m,sgn(f1(v)));
+ const pieces=m==='fn'?[]:solveSet(roots1,pred);
+ drawGraph($('#g1'),{id:'g1',f:f1,xmin:-1.5,xmax:5.5,ymin:-3,ymax:9.5,mode:m==='fn'?'fn':m==='='?'eq':'ineq',op:m,roots:roots1,pieces,probe:x});
+ $('#nl1wrap').style.display=m==='fn'?'none':'';$('#lg1').style.display=m==='fn'?'none':'';
+ if(m!=='fn')drawNL($('#n1'),{xmin:-2,xmax:6,pieces,bounds:roots1,probe:x});
+ const ok=m==='fn'?null:testOp(m,sgn(y));
+ setMachine('m1',{x:fmtNum(x),rule:'f(x) = (x − 1)(x − 3)',sub:sub1(x),out:`f(${fmtNum(x)}) = ${fmtNum(y)}`,check:m==='fn'?null:{label:`Is f(${fmtNum(x)}) ${OPS[m]} 0 true?`,txt:`${fmtNum(y)} ${OPS[m]} 0  ${ok?'✓':'✗'}`,ok}});
+ let r=`Point on the graph: (${fmtNum(x)}, ${fmtNum(y)}). The input x is <b>${word(x)}</b>; the output f(${fmtNum(x)}) is <b>${word(y)}</b>.`;
+ if(m!=='fn')r+=` So x = ${fmtNum(x)} <b>${ok?'is':'is not'}</b> a solution of f(x) ${OPS[m]} 0.`;
+ $('#r1').innerHTML=r;$('#ask1').innerHTML=ASK1[m];
+ let a;
+ if(m==='fn')a='Nothing to solve: a function on its own is not a question.';
+ else if(m==='=')a=`<b>Solution: x = 1 or x = 3.</b><br>Check: f(1) = (1 − 1)(1 − 3) = (0)(−2) = 0 ✓ and f(3) = (3 − 1)(3 − 3) = (2)(0) = 0 ✓.<br>Each solution makes the statement f(x) = 0 true. x = 2 is not a solution: f(2) = (1)(−1) = −1 ≠ 0.`;
+ else{const tp=testPoints(pred,k=>k===1||k===3,-1,5,roots1);a=`Boundaries: solve f(x) = 0 → x = 1, x = 3.<br><b>Solution: ${piecesText(pieces)}</b><br>Test inside: x = ${fmtNum(tp.ins)} → f(${fmtNum(tp.ins)}) = ${fmtNum(f1(tp.ins))} ${OPS[m]} 0 ✓. Test outside: x = ${fmtNum(tp.out)} → f(${fmtNum(tp.out)}) = ${fmtNum(f1(tp.out))} ✗.`;}
+ $('#ans1').innerHTML=a;
+}
+$('#x1').addEventListener('input',render1);attachProbe($('#g1'),$('#x1'),render1);attachProbe($('#n1'),$('#x1'),render1);
+
+/* ---------- TAB 2 ---------- */
+const T2={a:-2,b:0,op:'>',c:6};
+const P2=[[2,-6,'>',0],[-2,6,'>',0],[-2,0,'>',6],[3,1,'<=',7],[-1,4,'>=',1],[-3,2,'<',-7]];
+const lin2=(a,b)=>fmtPoly([[a,'x'],[b,'']]);
+$('#p2').innerHTML=P2.map((p,i)=>`<button data-i="${i}">${lin2(p[0],p[1])} ${OPS[p[2]]} ${fmtNum(p[3])}</button>`).join('');
+opOptions($('#o2'),['>','<','>=','<=']);
+$('#p2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P2[+b.dataset.i];[T2.a,T2.b,T2.op,T2.c]=p;sync2();render2();});
+function sync2(){$('#a2').value=T2.a;$('#b2').value=T2.b;$('#o2').value=T2.op;$('#c2').value=T2.c;}
+['a2','b2','c2','o2'].forEach(id=>$('#'+id).addEventListener('input',()=>{T2.a=Math.round(+$('#a2').value||0);T2.b=Math.round(+$('#b2').value||0);T2.c=Math.round(+$('#c2').value||0);T2.op=$('#o2').value;render2();}));
+$('#m2').innerHTML=machineHTML('m2');
+function render2(){
+ const{a,b,op,c}=T2,f=x=>a*x+b,g=x=>f(x)-c,pred=x=>testOp(op,sgn(g(x)));
+ document.querySelectorAll('#p2 button').forEach((bt,i)=>{const p=P2[i];bt.classList.toggle('on',p[0]===a&&p[1]===b&&p[2]===op&&p[3]===c);});
+ const x0=a!==0?frac(c-b,a):null,roots=x0?[x0]:[];
+ const pieces=solveSet(roots,pred);
+ const cen=x0?Math.round(x0.v):0,xmin=cen-7,xmax=cen+7;
+ const sl=$('#x2');sl.min=xmin;sl.max=xmax;if(+sl.value<xmin||+sl.value>xmax)sl.value=cen;
+ const x=+sl.value;
+ const ys=[f(xmin),f(xmax),c,0];let ymin=Math.min(...ys),ymax=Math.max(...ys);const pad=Math.max(1.5,(ymax-ymin)*0.08);ymin=Math.max(ymin-pad,-60);ymax=Math.min(ymax+pad,60);
+ drawGraph($('#g2'),{id:'g2',f,xmin,xmax,ymin,ymax,mode:'ineq',op,ref:c,showRef:c!==0,roots,pieces,probe:x,ylab:`y = ${lin2(a,b)}`});
+ drawNL($('#n2'),{xmin,xmax,pieces,bounds:roots,probe:x});
+ const y=f(x),ok=pred(x);
+ setMachine('m2',{x:fmtNum(x),rule:`f(x) = ${lin2(a,b)}`,sub:`f(${fmtNum(x)}) = ${subPoly([[a,1],[b,0]],x)}`,out:`f(${fmtNum(x)}) = ${fmtNum(y)}`,check:{label:`Is f(x) ${OPS[op]} ${fmtNum(c)} true?`,txt:`${fmtNum(y)} ${OPS[op]} ${fmtNum(c)}  ${ok?'✓':'✗'}`,ok}});
+ $('#r2').innerHTML=`x = ${fmtNum(x)} is <b>${word(x)}</b>; f(${fmtNum(x)}) = ${fmtNum(y)}. x = ${fmtNum(x)} <b>${ok?'is':'is not'}</b> a solution.`;
+ const L0=`${lin2(a,b)} ${OPS[op]} ${fmtNum(c)}`;let w='';
+ if(a===0){w=stepLi(L0)+stepLi(`${fmtNum(b)} ${OPS[op]} ${fmtNum(c)} is ${testOp(op,sgn(b-c))?'always true':'never true'}`,'There is no x term, so the answer does not depend on x.');}
+ else{
+  w=stepLi(L0);
+  if(b!==0)w+=stepLi(`${fmtPoly([[a,'x']])} ${OPS[op]} ${fmtNum(c-b)}`,`${b>0?'Subtract '+fmtNum(b):'Add '+fmtNum(-b)} on both sides: <span class="keep">sign stays</span>`);
+  if(a===1){}
+  else if(a>0)w+=stepLi(`x ${OPS[op]} ${x0.s}`,`Divide both sides by ${fmtNum(a)} (positive): <span class="keep">sign stays</span>`);
+  else w+=stepLi(`x ${OPS[FLIP[op]]} ${x0.s}`,`${a===-1?'Multiply both sides by −1':'Divide both sides by '+fmtNum(a)} (negative): <span class="flip">sign flips ${OPS[op]} → ${OPS[FLIP[op]]}</span>`);
+ }
+ $('#w2a').innerHTML=w;
+ if(a<0){
+  let v=stepLi(L0);const ab=-a;
+  v+=stepLi(`${fmtNum(b)} ${OPS[op]} ${fmtPoly([[ab,'x'],[c,'']])}`,`Add ${fmtPoly([[ab,'x']])} to both sides: <span class="keep">sign stays</span>`);
+  if(c!==0)v+=stepLi(`${fmtNum(b-c)} ${OPS[op]} ${fmtPoly([[ab,'x']])}`,`${c>0?'Subtract '+fmtNum(c):'Add '+fmtNum(-c)} on both sides: <span class="keep">sign stays</span>`);
+  if(ab!==1)v+=stepLi(`${frac(b-c,ab).s} ${OPS[op]} x`,`Divide both sides by ${fmtNum(ab)} (positive): <span class="keep">sign stays</span>`);
+  v+=stepLi(`x ${OPS[FLIP[op]]} ${x0.s}`,'Read the same statement from the right-hand side. Same answer as Method 1.');
+  $('#w2b').innerHTML=v;$('#w2bwrap').style.display='';
+ }else $('#w2bwrap').style.display='none';
+ const tp=testPoints(pred,k=>x0&&Math.abs(k-x0.v)<1e-9,xmin,xmax,roots);
+ let ans=`<b>Solution: ${piecesText(pieces,'no value of x works')}</b>`;
+ if(tp.ins!==null)ans+=`<br>Inside: x = ${fmtNum(tp.ins)} → ${fmtNum(f(tp.ins))} ${OPS[op]} ${fmtNum(c)} ✓`;
+ if(tp.out!==null)ans+=`<br>Outside: x = ${fmtNum(tp.out)} → ${fmtNum(f(tp.out))} ${OPS[op]} ${fmtNum(c)} ✗`;
+ $('#ans2').innerHTML=ans;
+}
+$('#x2').addEventListener('input',render2);attachProbe($('#g2'),$('#x2'),render2);attachProbe($('#n2'),$('#x2'),render2);
+// reflection widget
+function renderK(){
+ const k=+$('#k2').value,A=2,B=5,kA=k*A,kB=k*B;$('#kv2').textContent=fmtNum(k);
+ const W=640,L=30,R=30,PW=W-L-R,X=x=>L+(x+16)/32*PW,y1=38,y2=118;
+ let s='';
+ [y1,y2].forEach(yy=>{s+=`<line x1="${L-10}" y1="${yy}" x2="${W-R+10}" y2="${yy}" stroke="#4b5563" stroke-width="1.3"/>`;for(let g=-15;g<=15;g+=5){s+=`<line x1="${X(g)}" y1="${yy-4}" x2="${X(g)}" y2="${yy+4}" stroke="#4b5563"/><text x="${X(g)}" y="${yy+18}" font-size="11" fill="#6b7280" text-anchor="middle">${fmtNum(g)}</text>`;}s+=`<line x1="${X(0)}" y1="${yy-9}" x2="${X(0)}" y2="${yy+9}" stroke="#4b5563" stroke-width="2"/>`;});
+ s+=`<line x1="${X(A)}" y1="${y1}" x2="${X(kA)}" y2="${y2}" stroke="#7F77DD" stroke-dasharray="4 4"/><line x1="${X(B)}" y1="${y1}" x2="${X(kB)}" y2="${y2}" stroke="#BA7517" stroke-dasharray="4 4"/>`;
+ s+=`<circle cx="${X(A)}" cy="${y1}" r="7" fill="#7F77DD"/><circle cx="${X(B)}" cy="${y1}" r="7" fill="#BA7517"/><text x="${X(A)}" y="${y1-14}" font-size="13" fill="#3C3489" text-anchor="middle" font-weight="600">2</text><text x="${X(B)}" y="${y1-14}" font-size="13" fill="#633806" text-anchor="middle" font-weight="600">5</text>`;
+ s+=`<circle cx="${X(kB)}" cy="${y2}" r="7" fill="#BA7517"/><circle cx="${X(kA)}" cy="${y2}" r="7" fill="#7F77DD"/><text x="${X(kA)}" y="${y2+36}" font-size="13" fill="#3C3489" text-anchor="middle" font-weight="600">${fmtNum(kA)}</text>`;
+ s+=`<text x="${X(kB)}" y="${y2-14}" font-size="13" fill="#633806" text-anchor="middle" font-weight="600">${fmtNum(kB)}</text>`;
+ s+=`<text x="${L-10}" y="${y1-20}" font-size="12" fill="#6b7280">before</text><text x="${L-10}" y="${y2-20}" font-size="12" fill="#6b7280">after × k</text>`;
+ const svg=$('#rf2');svg.setAttribute('viewBox','0 0 640 166');svg.innerHTML=s;
+ let t=`Before: <b>2 &lt; 5</b>. After multiplying by ${fmtNum(k)}: `;
+ if(k>0)t+=`<b>${fmtNum(kA)} &lt; ${fmtNum(kB)}</b>. Order kept: the purple point is still on the left.`;
+ else if(k<0)t+=`<b>${fmtNum(kA)} &gt; ${fmtNum(kB)}</b>. <span class="flip">Order reversed</span>: the points swapped sides, so the sign must flip.`;
+ else t+=`<b>0 = 0</b>. Both points land on 0 and the inequality is lost. Never multiply both sides of an inequality by 0.`;
+ $('#rfo2').innerHTML=t;
+}
+$('#k2').addEventListener('input',renderK);
+
+/* ---------- TAB 3 ---------- */
+const P3=[
+ {t:'3x − 2 < x + 6 ≤ 4x + 3',i1:[3,-2,'<',1,6],i2:[1,6,'<=',4,3],combo:true},
+ {t:'2x + 1 > 5 and 3 − x ≥ −4',i1:[2,1,'>',0,5],i2:[-1,3,'>=',0,-4]},
+ {t:'x − 1 < 2x + 3 < x + 6',i1:[1,-1,'<',2,3],i2:[2,3,'<',1,6],combo:true},
+ {t:'5 − 2x ≤ 1 and 3x − 4 ≤ 11',i1:[-2,5,'<=',0,1],i2:[3,-4,'<=',0,11]},
+ {t:'x + 2 > 5 and 2x − 1 < 3',i1:[1,2,'>',0,5],i2:[2,-1,'<',0,3]}];
+const T3={i1:P3[0].i1.slice(),i2:P3[0].i2.slice(),preset:0};
+$('#p3').innerHTML=P3.map((p,i)=>`<button data-i="${i}">${p.t}</button>`).join('');
+opOptions($('#o31'),['>','<','>=','<=']);opOptions($('#o32'),['>','<','>=','<=']);
+$('#p3').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P3[+b.dataset.i];T3.i1=p.i1.slice();T3.i2=p.i2.slice();T3.preset=+b.dataset.i;sync3();render3();});
+function sync3(){[1,2].forEach(j=>{const v=T3['i'+j];$('#p3'+j).value=v[0];$('#q3'+j).value=v[1];$('#o3'+j).value=v[2];$('#r3'+j).value=v[3];$('#s3'+j).value=v[4];});}
+['p','q','o','r','s'].forEach(k=>[1,2].forEach(j=>$('#'+k+'3'+j).addEventListener('input',()=>{T3['i'+j]=[Math.round(+$('#p3'+j).value||0),Math.round(+$('#q3'+j).value||0),$('#o3'+j).value,Math.round(+$('#r3'+j).value||0),Math.round(+$('#s3'+j).value||0)];T3.preset=-1;render3();})));
+function ineq3(v){const[p,q,op,r,s]=v,A=p-r,Bc=s-q;const g=x=>(p*x+q)-(r*x+s);const root=A!==0?frac(Bc,A):null;return{p,q,op,r,s,A,Bc,g,root,pred:x=>testOp(op,sgn(g(x))),lhs:fmtPoly([[p,'x'],[q,'']]),rhs:fmtPoly([[r,'x'],[s,'']])};}
+function work3(I){let w=stepLi(`${I.lhs} ${OPS[I.op]} ${I.rhs}`);
+ if(I.A===0)return w+stepLi(`0 ${OPS[I.op]} ${fmtNum(I.Bc)} is ${testOp(I.op,sgn(-I.Bc))?'always true':'never true'}`,'The x terms cancel.');
+ if(!(I.r===0&&I.q===0))w+=stepLi(`${fmtPoly([[I.A,'x']])} ${OPS[I.op]} ${fmtNum(I.Bc)}`,'Collect x terms on the left and numbers on the right: <span class="keep">sign stays</span>');
+ if(I.A===1)return w;
+ if(I.A>0)w+=stepLi(`x ${OPS[I.op]} ${I.root.s}`,`Divide by ${fmtNum(I.A)} (positive): <span class="keep">sign stays</span>`);
+ else w+=stepLi(`x ${OPS[FLIP[I.op]]} ${I.root.s}`,`${I.A===-1?'Multiply by −1':'Divide by '+fmtNum(I.A)} (negative): <span class="flip">sign flips ${OPS[I.op]} → ${OPS[FLIP[I.op]]}</span>`);
+ return w;}
+function render3(){
+ document.querySelectorAll('#p3 button').forEach((b,i)=>b.classList.toggle('on',i===T3.preset));
+ const I1=ineq3(T3.i1),I2=ineq3(T3.i2);
+ const P=T3.preset>=0?P3[T3.preset]:null;
+ $('#combo3').innerHTML=P&&P.combo?`<b>${P.t}</b> is two inequalities joined by "and": ① ${I1.lhs} ${OPS[I1.op]} ${I1.rhs} and ② ${I2.lhs} ${OPS[I2.op]} ${I2.rhs}. Solve each, then keep the x values that satisfy both.`:`Solve ① ${I1.lhs} ${OPS[I1.op]} ${I1.rhs} <b>and</b> ② ${I2.lhs} ${OPS[I2.op]} ${I2.rhs}: keep the x values that satisfy both.`;
+ $('#w31').innerHTML=work3(I1);$('#w32').innerHTML=work3(I2);
+ const r1=I1.root?[I1.root]:[],r2=I2.root?[I2.root]:[];
+ const s1=solveSet(r1,I1.pred),s2=solveSet(r2,I2.pred),both=solveSet(r1.concat(r2),x=>I1.pred(x)&&I2.pred(x));
+ const[xmin,xmax]=nlRange(r1.concat(r2).map(r=>r.v));
+ const sl=$('#x3');sl.min=xmin;sl.max=xmax;if(+sl.value<xmin||+sl.value>xmax)sl.value=Math.round((xmin+xmax)/2);
+ const x=+sl.value;
+ drawNL($('#n31'),{xmin,xmax,pieces:s1,bounds:r1,probe:x});drawNL($('#n32'),{xmin,xmax,pieces:s2,bounds:r2,probe:x});drawNL($('#n33'),{xmin,xmax,pieces:both,bounds:r1.concat(r2),probe:x});
+ $('#t31').innerHTML=`① ${piecesText(s1,'no x')}`;$('#t32').innerHTML=`② ${piecesText(s2,'no x')}`;$('#t33').innerHTML=`<b>Both: ${piecesText(both,'no overlap')}</b>`;
+ const c1=I1.pred(x),c2=I2.pred(x);
+ $('#r3').innerHTML=`x = ${fmtNum(x)}: ① ${fmtNum(I1.p*x+I1.q)} ${OPS[I1.op]} ${fmtNum(I1.r*x+I1.s)} ${c1?'✓':'✗'} &nbsp; ② ${fmtNum(I2.p*x+I2.q)} ${OPS[I2.op]} ${fmtNum(I2.r*x+I2.s)} ${c2?'✓':'✗'} → <b>${c1&&c2?'a solution (passes both)':'not a solution (must pass both)'}</b>`;
+ let a=`<b>Solution: ${piecesText(both,'none: the two ranges do not overlap, so no x satisfies both')}</b>`;
+ if(both.length===1&&both[0].a&&both[0].b){const lo=both[0].a.inc?Math.ceil(both[0].a.v-1e-9):Math.floor(both[0].a.v+1e-9)+1,hi=both[0].b.inc?Math.floor(both[0].b.v+1e-9):Math.ceil(both[0].b.v-1e-9)-1;const ints=[];for(let k=lo;k<=hi;k++)ints.push(fmtNum(k));a+=`<br>Integer values of x: ${ints.length?ints.join(', '):'none'}`;}
+ else if(both.length===1&&both[0].a&&!both[0].b){const lo=both[0].a.inc?Math.ceil(both[0].a.v-1e-9):Math.floor(both[0].a.v+1e-9)+1;a+=`<br>Smallest integer value of x: ${fmtNum(lo)}`;}
+ else if(both.length===1&&!both[0].a&&both[0].b){const hi=both[0].b.inc?Math.floor(both[0].b.v+1e-9):Math.ceil(both[0].b.v-1e-9)-1;a+=`<br>Largest integer value of x: ${fmtNum(hi)}`;}
+ $('#ans3').innerHTML=a;
+}
+$('#x3').addEventListener('input',render3);['n31','n32','n33'].forEach(id=>attachProbe($('#'+id),$('#x3'),render3));
+
+/* ---------- quadratic helpers ---------- */
+function isSq(n){if(n<0)return false;const r=Math.round(Math.sqrt(n));return r*r===n}
+function linF(r){return r.n===0&&r.d===1?'x':'('+fmtPoly([[r.d,'x'],[-r.n,'']])+')'}
+function quadInfo(a,b,c){const D=b*b-4*a*c;let roots=[],factor=null,kind;
+ if(D<0)kind='none';
+ else if(isSq(D)){const s=Math.round(Math.sqrt(D));const r1=frac(-b-s,2*a),r2=frac(-b+s,2*a);
+  if(D===0){roots=[r1];kind='equal';const k=a/(r1.d*r1.d);factor=coefPre(k)+(linF(r1)==='x'?'x':linF(r1))+'²';}
+  else{roots=[r1,r2].sort((p,q)=>p.v-q.v);kind='rational';const k=a/(roots[0].d*roots[1].d);factor=coefPre(k)+linF(roots[0])+linF(roots[1]);}}
+ else{const sq=Math.sqrt(D);roots=[(-b-sq)/(2*a),(-b+sq)/(2*a)].sort((p,q)=>p-q).map(v=>({v,s:fmtNum(v)}));kind='irrational';}
+ return{D,roots,factor,kind};}
+const quadS=(a,b,c)=>fmtPoly([[a,'x²'],[b,'x'],[c,'']]);
+function quadRange(a,b,c,roots){const h=-b/(2*a);let lo=h-4,hi=h+4;roots.forEach(r=>{lo=Math.min(lo,r.v-2);hi=Math.max(hi,r.v+2)});lo=Math.floor(lo);hi=Math.ceil(hi);const f=x=>a*x*x+b*x+c;let ys=[];for(let i=0;i<=100;i++)ys.push(f(lo+(hi-lo)*i/100));let ymin=Math.min(...ys,-1),ymax=Math.max(...ys,1);ymin=Math.max(ymin,-25);ymax=Math.min(ymax,25);const pad=(ymax-ymin)*0.08;return{xmin:lo,xmax:hi,ymin:ymin-pad,ymax:ymax+pad};}
+
+/* ---------- TAB 4 ---------- */
+const P4=[{a:1,b:-4,c:3,op:'>'},{a:1,b:-4,c:3,op:'<'},{a:-1,b:1,c:6,op:'>='},{a:2,b:-1,c:-3,op:'<='},{a:1,b:0,c:-9,op:'>',t:'x² > 9'},{a:1,b:-2,c:-3,op:'<',t:'x² < 2x + 3'},{a:1,b:-4,c:4,op:'>'},{a:1,b:-4,c:4,op:'<='},{a:1,b:2,c:5,op:'>'},{a:1,b:-2,c:-1,op:'<'}];
+const T4={...P4[0],preset:0};
+$('#p4').innerHTML=P4.map((p,i)=>`<button data-i="${i}">${p.t||quadS(p.a,p.b,p.c)+' '+OPS[p.op]+' 0'}</button>`).join('');
+opOptions($('#o4'),['>','<','>=','<=']);
+$('#p4').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(T4,P4[+b.dataset.i],{preset:+b.dataset.i});sync4();render4();});
+function sync4(){$('#a4').value=T4.a;$('#b4').value=T4.b;$('#c4').value=T4.c;$('#o4').value=T4.op;}
+['a4','b4','c4','o4'].forEach(id=>$('#'+id).addEventListener('input',()=>{let a=Math.round(+$('#a4').value||0);if(a===0)a=1;T4.a=a;T4.b=Math.round(+$('#b4').value||0);T4.c=Math.round(+$('#c4').value||0);T4.op=$('#o4').value;T4.preset=-1;render4();}));
+$('#m4').innerHTML=machineHTML('m4');
+function render4(){
+ const{a,b,c,op}=T4,f=x=>a*x*x+b*x+c,pred=x=>testOp(op,sgn(f(x)));
+ document.querySelectorAll('#p4 button').forEach((bt,i)=>bt.classList.toggle('on',i===T4.preset));
+ const Q=quadInfo(a,b,c),pieces=solveSet(Q.roots,pred),R=quadRange(a,b,c,Q.roots);
+ const sl=$('#x4');sl.min=R.xmin;sl.max=R.xmax;if(+sl.value<R.xmin||+sl.value>R.xmax)sl.value=Math.round((R.xmin+R.xmax)/2);
+ const x=+sl.value,fs=quadS(a,b,c);
+ drawGraph($('#g4'),{id:'g4',f,...R,mode:'ineq',op,roots:Q.roots,pieces,probe:x});
+ drawNL($('#n4'),{xmin:R.xmin,xmax:R.xmax,pieces,bounds:Q.roots,probe:x});
+ const y=f(x),ok=pred(x);
+ setMachine('m4',{x:fmtNum(x),rule:`f(x) = ${fs}`,sub:`f(${fmtNum(x)}) = ${subPoly([[a,2],[b,1],[c,0]],x)}`,out:`f(${fmtNum(x)}) = ${fmtNum(y)}`,check:{label:`Is f(x) ${OPS[op]} 0 true?`,txt:`${fmtNum(y)} ${OPS[op]} 0  ${ok?'✓':'✗'}`,ok}});
+ $('#r4').innerHTML=`x = ${fmtNum(x)} is <b>${word(x)}</b>; f(${fmtNum(x)}) = ${fmtNum(y)} is <b>${word(y)}</b>. x = ${fmtNum(x)} <b>${ok?'is':'is not'}</b> a solution.`;
+ let w='';const P=T4.preset>=0?P4[T4.preset]:null;
+ w+=stepLi(P&&P.t&&P.t!==fs+' '+OPS[op]+' 0'?`${P.t} &nbsp;⇒&nbsp; ${fs} ${OPS[op]} 0`:`${fs} ${OPS[op]} 0`,P&&P.t?'Make one side zero first: bring every term to the left.':'One side is already zero. Call the left side f(x).');
+ if(Q.kind==='rational')w+=stepLi(`${Q.factor} = 0 &nbsp;⇒&nbsp; x = ${Q.roots[0].s} or x = ${Q.roots[1].s}`,'Find the boundaries: solve the related equation f(x) = 0 (factorise).');
+ else if(Q.kind==='equal')w+=stepLi(`${Q.factor} = 0 &nbsp;⇒&nbsp; x = ${Q.roots[0].s}`,'Two equal roots: the curve touches the x-axis at one point.');
+ else if(Q.kind==='irrational')w+=stepLi(`x = (${fmtNum(-b)} ± √${Q.D}) / ${fmtNum(2*a)} &nbsp;⇒&nbsp; x ≈ ${Q.roots[0].s} or x ≈ ${Q.roots[1].s}`,'No simple factors, so use the formula x = (−b ± √(b² − 4ac)) / 2a for the boundaries.');
+ else w+=stepLi(`b² − 4ac = ${fmtNum(Q.D)} &lt; 0`,'f(x) = 0 has no real roots: the curve never meets the x-axis, so there are no boundaries.');
+ w+=stepLi(a>0?`a = ${fmtNum(a)} &gt; 0: U-shaped`:`a = ${fmtNum(a)} &lt; 0: ∩-shaped`,'Sketch the curve through the roots.');
+ let rd=`f(x) ${OPS[op]} 0: where is the curve ${WHERE[op]} the x-axis?`;
+ if(Q.kind==='rational'||Q.kind==='irrational'){const above=(op==='>'||op==='>=');rd+=` → <b>${(a>0)===above?'outside':'between'}</b> the roots.`;}
+ else if(Q.kind==='equal')rd+=` The curve only touches the axis at x = ${Q.roots[0].s}.`;
+ else rd+=` The curve is entirely ${a>0?'above':'below'} the axis.`;
+ w+=stepLi(rd,`${testOp(op,0)?'Roots included (≥ or ≤): filled circles.':'Roots not included (> or <): open circles.'}`);
+ $('#w4').innerHTML=w;
+ const tp=testPoints(pred,k=>Q.roots.some(r=>Math.abs(r.v-k)<1e-9),R.xmin,R.xmax,Q.roots);
+ let ans=`<b>Solution: ${piecesText(pieces)}</b>`;
+ if(tp.ins!==null)ans+=`<br>Inside: x = ${fmtNum(tp.ins)} → f(${fmtNum(tp.ins)}) = ${fmtNum(f(tp.ins))} ✓`;
+ if(tp.out!==null)ans+=`<br>Outside: x = ${fmtNum(tp.out)} → f(${fmtNum(tp.out)}) = ${fmtNum(f(tp.out))} ✗`;
+ $('#ans4').innerHTML=ans;
+}
+$('#x4').addEventListener('input',render4);attachProbe($('#g4'),$('#x4'),render4);attachProbe($('#n4'),$('#x4'),render4);
+
+/* ---------- TAB 5 ---------- */
+const T5={op:'>'};
+$('#q5').innerHTML=[['>','Show f(x) > 0'],['<','Show f(x) < 0']].map(([m,t])=>`<button data-m="${m}">${t}</button>`).join('');
+$('#q5').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T5.op=b.dataset.m;render5();});
+$('#m5').innerHTML=machineHTML('m5');
+let lastA5=1;
+function render5(){
+ let a=+$('#a5').value;if(a===0){a=lastA5>0?-1:1;$('#a5').value=a;}lastA5=a;
+ const b=+$('#b5').value,c=+$('#c5').value,op=T5.op;$('#av5').textContent=fmtNum(a);$('#bv5').textContent=fmtNum(b);$('#cv5').textContent=fmtNum(c);
+ document.querySelectorAll('#q5 button').forEach(bt=>bt.classList.toggle('on',bt.dataset.m===op));
+ const f=x=>a*x*x+b*x+c,pred=x=>testOp(op,sgn(f(x))),Q=quadInfo(a,b,c),pieces=solveSet(Q.roots,pred),R=quadRange(a,b,c,Q.roots);
+ const sl=$('#x5');sl.min=R.xmin;sl.max=R.xmax;if(+sl.value<R.xmin||+sl.value>R.xmax)sl.value=Math.round((R.xmin+R.xmax)/2);
+ const x=+sl.value;
+ drawGraph($('#g5'),{id:'g5',f,...R,mode:'ineq',op,roots:Q.roots,pieces,probe:x});
+ $('#nlt5').textContent=`f(x) ${OPS[op]} 0 on the number line: ${piecesText(pieces)}`;
+ drawNL($('#n5'),{xmin:R.xmin,xmax:R.xmax,pieces,bounds:Q.roots,probe:x});
+ const y=f(x),ok=pred(x);
+ setMachine('m5',{x:fmtNum(x),rule:`f(x) = ${quadS(a,b,c)}`,sub:`f(${fmtNum(x)}) = ${subPoly([[a,2],[b,1],[c,0]],x)}`,out:`f(${fmtNum(x)}) = ${fmtNum(y)}`,check:{label:`Is f(x) ${OPS[op]} 0?`,txt:`${fmtNum(y)} ${OPS[op]} 0  ${ok?'✓':'✗'}`,ok}});
+ const h=frac(-b,2*a),k=frac(4*a*c-b*b,4*a);
+ const sq=h.n===0?'x²':`(x ${h.v>0?'−':'+'} ${frac(Math.abs(h.n),h.d).s})²`;
+ const cs=`${coefPre(a)}${sq}${k.n===0?'':(k.v>0?' + ':' − ')+frac(Math.abs(k.n),k.d).s}`;
+ $('#info5').innerHTML=`f(x) = ${quadS(a,b,c)}<br>Completing the square: <b>f(x) = ${cs}</b><br>Since (x − h)² ≥ 0 for every x, f(x) has a <b>${a>0?'minimum':'maximum'} value of ${k.s}</b> at x = ${h.s}.<br>Discriminant: b² − 4ac = ${fmtNum(b*b)} − ${fmtNum(4*a*c).replace(MINUS,'(−')}${4*a*c<0?')':''} = <b>${fmtNum(Q.D)}</b>`;
+ let key,v;
+ if(Q.D<0&&a>0){key='pos';v=`<b>Always positive.</b> a &gt; 0 and b² − 4ac &lt; 0: the U-shaped curve never meets the x-axis. Equivalently, the minimum value ${k.s} is above 0. f(x) &gt; 0 for all real x.`;}
+ else if(Q.D<0&&a<0){key='neg';v=`<b>Always negative.</b> a &lt; 0 and b² − 4ac &lt; 0: the ∩-shaped curve never meets the x-axis. Equivalently, the maximum value ${k.s} is below 0. f(x) &lt; 0 for all real x.`;}
+ else if(Q.D===0){key='touch';v=`<b>Not strictly always ${a>0?'positive':'negative'}.</b> b² − 4ac = 0: the curve touches the x-axis at x = ${Q.roots[0].s}, where f(x) = 0. So f(x) ${a>0?'≥':'≤'} 0 for all x, but f(x) ${a>0?'&gt;':'&lt;'} 0 fails at x = ${Q.roots[0].s}.`;}
+ else{key='cross';v=`<b>Takes both signs.</b> b² − 4ac &gt; 0: the curve crosses the x-axis twice, so it is positive for some x and negative for others.`;}
+ $('#verdict5').innerHTML=v;
+ const C=[['pos','a > 0 and b² − 4ac < 0','Always positive'],['neg','a < 0 and b² − 4ac < 0','Always negative'],['touch','b² − 4ac = 0','Touches the axis: ≥ 0 or ≤ 0 only'],['cross','b² − 4ac > 0','Crosses the axis: both signs']];
+ $('#cases5').innerHTML=C.map(([id,cond,res])=>`<div class="case ${id===key?'on':''}"><b>${cond}</b><br>${res}</div>`).join('');
+}
+['a5','b5','c5','x5'].forEach(id=>$('#'+id).addEventListener('input',render5));attachProbe($('#g5'),$('#x5'),render5);attachProbe($('#n5'),$('#x5'),render5);
+
+/* ---------- TAB 6 ---------- */
+const E6=[
+ {q:'Solve −3x ≥ 12.',w:['−3x ≥ 12','x ≥ −4'],o:[['Should have subtracted 3 instead of dividing.',0],['Divided by −3 but did not flip the sign.',1],['Nothing is wrong.',0]],fix:'x ≤ −4',chk:'Try x = 0, which "x ≥ −4" includes: −3(0) = 0, and 0 ≥ 12 is false. So the answer cannot be right.'},
+ {q:'Solve 2x > −6.',w:['2x > −6','x < −3'],o:[['The −6 should have become +6.',0],['Flipped the sign, but dividing by 2 (positive) never flips it.',1],['Nothing is wrong.',0]],fix:'x > −3',chk:'Try x = 0: 2(0) = 0 and 0 > −6 is true, so 0 is a solution. But 0 is not in "x < −3".'},
+ {q:'Solve (x − 1)(x − 4) > 0.',w:['(x − 1)(x − 4) > 0','x − 1 > 0 and x − 4 > 0','x > 1 and x > 4'],o:[['The roots should be −1 and −4.',0],['It should be x < 1 and x < 4.',0],['Treated it like an equation. A product is positive when both factors are positive OR both are negative. Sketch the graph instead.',1]],fix:'x < 1 or x > 4',chk:'Try x = 0: (−1)(−4) = 4 > 0 is true, so 0 is a solution. The student\'s answer misses it.'},
+ {q:'Solve x² > 9.',w:['x² > 9','x > ±3'],o:[['"±" does not work with inequalities: there are two separate regions.',1],['It should be x > 4.5.',0],['It should be x > 3 only.',0]],fix:'x² − 9 > 0 → (x + 3)(x − 3) > 0 → x < −3 or x > 3',chk:'Try x = −5: (−5)² = 25 > 9 is true, so −5 is a solution, on the negative side.'},
+ {q:'Solve (x − 2)(x − 5) < 0.',w:['Roots: x = 2, x = 5','x < 2 or x > 5'],o:[['The roots should be −2 and −5.',0],['Picked the wrong region. The curve is U-shaped, so f(x) < 0 between the roots.',1],['It should use ≤ instead of <.',0]],fix:'2 < x < 5',chk:'Try x = 3: (1)(−2) = −2 < 0 is true, so 3 is a solution. But 3 is not in the student\'s answer.'},
+ {q:'Solve x² − 4x − 5 ≤ 0.',w:['(x + 1)(x − 5) ≤ 0','5 ≤ x ≤ −1'],o:[['The roots should be 1 and −5.',0],['It should be < instead of ≤.',0],['Wrote the range backwards: "5 ≤ x ≤ −1" means x is at least 5 and at most −1, which is impossible.',1]],fix:'−1 ≤ x ≤ 5',chk:'Try x = 0: 0 − 0 − 5 = −5 ≤ 0 is true, so 0 is a solution. No number satisfies "5 ≤ x ≤ −1".'},
+ {q:'Solve (x − 1)(x − 3) < 0.',w:['The curve is below the x-axis between the roots.','So −1 < y < 0'],o:[['It should be y < 0.',0],['Nothing is wrong.',0],['Gave output (y) values. The question asks which x values make the statement true.',1]],fix:'1 < x < 3',chk:'x = 2 is a solution: f(2) = (1)(−1) = −1 < 0. The answer must describe x values like this one.'},
+ {q:'Solve 3x − 2 < x + 6 ≤ 4x + 3.',w:['① 2x < 8 → x < 4','② −3x ≤ −3 → x ≤ 1','Answer: x ≤ 1'],o:[['① should be x < 8.',0],['Forgot to flip in ②: dividing by −3 gives x ≥ 1. The overlap is then 1 ≤ x < 4.',1],['Should take x < 4 or x ≤ 1.',0]],fix:'1 ≤ x < 4',chk:'Try x = 2: ① 3(2) − 2 = 4 < 8 ✓ and ② 8 ≤ 11 ✓, so 2 is a solution. But 2 is not in "x ≤ 1".'}];
+$('#e6').innerHTML=E6.map((e,i)=>`<div class="err" data-i="${i}"><b>${i+1}. ${e.q}</b><div class="work">${e.w.join('<br>')}</div><div>What went wrong?</div><div class="opts">${e.o.map((o,j)=>`<button data-j="${j}">${o[0]}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+$('#e6').addEventListener('click',ev=>{const b=ev.target.closest('.opts button');if(!b)return;const card=b.closest('.err'),e=E6[+card.dataset.i],j=+b.dataset.j,right=e.o[j][1]===1;
+ card.querySelectorAll('.opts button').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(right?'right':'wrong');
+ card.querySelector('.fb').innerHTML=right?`<b>Yes.</b> Correct answer: <b>${e.fix}</b>.<br>Test-point check: ${e.chk}`:`<b>Not quite.</b> Use a test point to find the mistake: ${e.chk}`;});
+
+/* init */
+render1();renderK();sync2();render2();sync3();render3();sync4();render4();render5();
+</script>
+</body>
+</html>
