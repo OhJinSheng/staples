@@ -33,7 +33,7 @@
     {
     "title": "Inequalities",
     "subject": "Math",
-    "description": "Linear, duadratic inequalities vs Equations",
+    "description": "Linear, quadratic inequalities vs Equations",
     "file": "interactives/inequalities.html",
     "preview": "images/inequalities.jpeg",
     "videos": [
@@ -158,7 +158,7 @@
     ]
   },
   {
-    "title": "How an electric bell works",
+    "title": "Electric Bell",
     "subject": "Physics",
     "description": "Magnetic effect of a current: the make-and-break cycle, step by step",
     "file": "interactives/electric-bell.html",
@@ -166,7 +166,7 @@
     "videos": []
   },
   {
-    "title": "How a circuit breaker works",
+    "title": "Circuit Breaker",
     "subject": "Physics",
     "description": "How an electromagnet cuts off the supply during a short circuit or overload",
     "file": "interactives/circuit-breaker.html",
