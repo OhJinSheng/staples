@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an electric bell works</title>
+<style>
+:root{--ink:#1d2a33;--soft:#52636e;--line:#c9d3d6;--bg:#e9eeec;--card:#fff;--accent:#0b6b62;--accent-soft:#d8ebe7;--wire:#36454f;--cur:#ffd42e}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:12px 14px 20px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:1.35rem;line-height:1.2;margin:0}
+button{font:inherit;color:inherit;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.modes,.row{display:flex;gap:8px;flex-wrap:wrap}
+.layout{display:grid;gap:12px}
+.stage{background:var(--card);border-radius:12px;padding:6px 8px 10px;min-width:0}
+svg{display:block;width:100%;height:auto;max-height:74vh}
+.status{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 0}
+.status div{border-top:4px solid var(--line);padding:5px 2px 0;min-width:0}
+.status div.on{border-color:var(--accent)}
+.status dt{font-size:.8rem;color:var(--soft);line-height:1.2}
+.status dd{margin:0;font-weight:650;font-size:.95rem;line-height:1.25;min-height:2.5em}
+.dots{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px}
+.dots button{padding:0;min-width:0;font-weight:650}
+.dots button[aria-current=step]{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav button{flex:1}
+#next{background:var(--accent);border-color:var(--accent);color:#fff}
+.text{margin-top:14px}
+.text h2{font-size:1.25rem;line-height:1.25;margin:0 0 6px}
+.text p{margin:0 0 8px;max-width:60ch}
+.text .ask{font-weight:650;color:var(--accent)}
+#hold{width:100%;min-height:64px;font-weight:700;font-size:1.1rem;background:var(--accent);color:#fff;border-color:var(--accent);margin:10px 0 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hold.down{background:#07443e;transform:translateY(2px)}
+[hidden]{display:none!important}
+@media(min-width:900px){.layout{grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:24px;align-items:start}.panel{padding-top:6px}.status dd{min-height:0}}
+/* diagram */
+.lb{font:600 20px "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.lb.hi{fill:var(--accent);font-weight:700}
+@media(max-width:600px){.lb{font-size:23px}.modes{display:grid;grid-template-columns:repeat(3,auto);width:100%;gap:6px}.modes button{padding:6px 4px;font-size:.95rem}}
+.ld{stroke:var(--soft);stroke-width:1.5;fill:none}
+.wire{stroke:var(--wire);stroke-width:8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.turn{stroke:#a9541f;stroke-width:9;stroke-linecap:round;fill:none}
+.flow{stroke:var(--cur);stroke-width:6;stroke-linecap:round;stroke-dasharray:0 20;fill:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>How an electric bell works</h1>
+  <div class="modes">
+    <button id="mSteps" aria-pressed="true">Step by step</button>
+    <button id="mRing" aria-pressed="false">Ring the bell</button>
+    <button id="snd" aria-pressed="false">Sound: off</button>
+  </div>
+</header>
+<div class="layout">
+<section class="stage">
+<svg viewBox="14 18 758 552" role="img" aria-label="Electric bell circuit: battery, push switch, electromagnet, soft iron armature on a springy metal strip, contact screw, hammer and gong">
+  <defs><clipPath id="lens"><circle cx="695" cy="92" r="66"/></clipPath></defs>
+
+  <!-- wires -->
+  <path class="wire" d="M590 535H90V460M90 400V325H300V300M397 250V150M300 112V45H460M575 205H745V535H690"/>
+
+  <!-- gong -->
+  <g id="waves" fill="none" stroke="#b8860b" stroke-width="4" stroke-linecap="round" opacity="0">
+    <path d="M284 412Q268 445 284 478M268 402Q246 445 268 488"/>
+    <path d="M318 378Q350 364 382 378"/>
+  </g>
+  <g id="gong"><circle cx="350" cy="445" r="56" fill="#e3b23c" stroke="#94690c" stroke-width="4"/><circle cx="350" cy="445" r="40" fill="none" stroke="#f4d585" stroke-width="3"/></g>
+
+  <!-- electromagnet -->
+  <path id="glow" d="M422 120H250V290H422V260H280V150H422Z" fill="none" stroke="#5b8def" stroke-width="26" stroke-linejoin="round" opacity="0"/>
+  <path d="M422 120H250V290H422V260H280V150H422Z" fill="#8d9aa3" stroke="#4c5a64" stroke-width="2"/>
+  <g id="poles" opacity="0">
+    <rect x="404" y="121" width="17" height="28" fill="#c62f2f"/><rect x="404" y="261" width="17" height="28" fill="#1f55b5"/>
+    <text x="412.500" y="142" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="20" fill="#fff">N</text>
+    <text x="412.500" y="282" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="20" fill="#fff">S</text>
+  </g>
+  <path class="turn" id="turns"/>
+
+  <!-- clamp and bending part of strip -->
+  <path id="bend" fill="none" stroke="#2f7f8f" stroke-width="5"/>
+  <rect x="454" y="34" width="35" height="32" rx="3" fill="#5f6d76" stroke="#36454f" stroke-width="2"/>
+
+  <!-- contact screw -->
+  <g id="screw">
+    <path d="M480 205l8-7H578v14H488Z" fill="#c4a24a" stroke="#6f5710" stroke-width="1.500"/>
+    <path d="M496 198l4 14M504 198l4 14M512 198l4 14M520 198l4 14M528 198l4 14" stroke="#6f5710" stroke-width="1.500"/>
+    <rect x="545" y="186" width="18" height="38" rx="2" fill="#5f6d76" stroke="#36454f" stroke-width="2"/>
+  </g>
+
+  <!-- moving part -->
+  <g id="moving">
+    <path d="M461 298V445" stroke="#4c5a64" stroke-width="6"/>
+    <rect x="450" y="110" width="19" height="190" rx="2" fill="#8d9aa3" stroke="#4c5a64" stroke-width="2"/>
+    <path d="M471.500 110V300" stroke="#2f7f8f" stroke-width="5"/>
+    <path d="M474 199h3a3 6 0 0 1 3 6a3 6 0 0 1-3 6h-3Z" fill="#c4a24a" stroke="#6f5710"/>
+    <circle cx="462" cy="445" r="15" fill="#3d4a53" stroke="#1d2a33" stroke-width="2"/>
+  </g>
+
+  <!-- battery -->
+  <g><rect x="590" y="513" width="100" height="44" rx="4" fill="#2f3d47"/><rect x="590" y="513" width="32" height="44" rx="4" fill="#c8702f"/>
+  <g font-family="system-ui,sans-serif" font-weight="800" font-size="28" fill="#fff" text-anchor="middle"><text x="606" y="545">+</text><text x="672" y="545">−</text></g></g>
+
+  <!-- switch -->
+  <circle cx="90" cy="400" r="8" fill="#c4a24a" stroke="#6f5710" stroke-width="2"/><circle cx="90" cy="460" r="8" fill="#c4a24a" stroke="#6f5710" stroke-width="2"/>
+  <g id="sw"><path d="M62 430H38" stroke="#5f6d76" stroke-width="7"/><path d="M62 393V467" stroke="#a9541f" stroke-width="6" stroke-linecap="round"/><rect x="24" y="412" width="14" height="36" rx="4" fill="#c62f2f"/></g>
+
+  <!-- conventional current -->
+  <g id="flow" opacity="0">
+    <path class="flow" d="M590 535H90V460H79V400H90V325H300V303"/>
+    <path class="flow" id="fturns"/><path class="flow" d="M397 247V163"/>
+    <path class="flow" d="M300 107V45H471.500" />
+    <path class="flow" id="fcontact" d="M471.500 66V205H745V535H690"/>
+    <g fill="var(--cur)" stroke="#36454f" stroke-width="2.500" stroke-linejoin="round">
+      <path d="M452 521v28l-24-14Z"/><path d="M76 372h28l-14-24Z"/><path d="M368 31v28l24-14Z"/><path d="M731 360h28l-14 24Z"/>
+    </g>
+    <text class="lb" x="255" y="563" text-anchor="middle">Conventional current</text>
+  </g>
+
+  <!-- force arrows -->
+  <path id="pull" d="M446 333H414v-9l-20 15 20 15v-9h32Z" fill="#1f55b5" opacity="0"/>
+  <path id="spring" d="M480 339h32v-9l20 15-20 15v-9h-32Z" fill="#2f7f8f" opacity="0"/>
+
+  <!-- close-up -->
+  <circle cx="478" cy="205" r="25" fill="none" stroke="#52636e" stroke-width="2" stroke-dasharray="5 4"/>
+  <path class="ld" d="M499 191L636 124"/>
+  <circle cx="695" cy="92" r="66" fill="#f4f8f7"/>
+  <g clip-path="url(#lens)"><g transform="translate(695 92) scale(2.600) translate(-478 -205)">
+    <use href="#screw"/><use href="#moving"/><g id="flow2" opacity="0"><use href="#fcontact"/></g></g></g>
+  <circle cx="695" cy="92" r="66" fill="none" stroke="#52636e" stroke-width="3"/>
+  <text class="lb" x="695" y="183" text-anchor="middle">Close-up</text>
+
+  <!-- labels -->
+  <path class="ld" d="M236 222H262"/><path class="ld" d="M492 92H474M497 291H462"/>
+  <text class="lb" data-l="magnet" x="234" y="185" text-anchor="end">Electromagnet</text>
+  <text class="lb" data-l="core" x="232" y="229" text-anchor="end">Soft iron core</text>
+  <text class="lb" data-l="coil" x="352" y="90" text-anchor="middle">Coils</text>
+  <text class="lb" data-l="strip" x="495" y="88">Springy<tspan x="495" dy="25">metal strip</tspan></text>
+  <text class="lb" data-l="screw" x="508" y="250">Contact screw</text>
+  <text class="lb" data-l="arm" x="500" y="297">Soft iron<tspan x="500" dy="25">armature</tspan></text>
+  <text class="lb" data-l="hammer" x="492" y="453">Hammer</text>
+  <text x="350" y="453" data-l="gong" class="lb" text-anchor="middle" style="stroke:#e3b23c">Gong</text>
+  <text class="lb" data-l="switch" x="112" y="438">Push switch</text>
+  <text class="lb" data-l="batt" x="640" y="500" text-anchor="middle">Battery</text>
+</svg>
+<dl class="status">
+  <div id="s1"><dt>Strip and screw</dt><dd></dd></div>
+  <div id="s2"><dt>Current</dt><dd></dd></div>
+  <div id="s3"><dt>Core</dt><dd></dd></div>
+</dl>
+</section>
+
+<section class="panel">
+  <div id="stepsUI">
+    <div class="dots" id="dots"></div>
+    <div class="row nav"><button id="back">Back</button><button id="play" aria-pressed="false">Play all</button><button id="next">Next</button></div>
+    <div class="text" aria-live="polite"><h2 id="h"></h2><p id="d"></p><p id="q" class="ask"></p></div>
+  </div>
+  <div id="ringUI" hidden>
+    <div class="row"><button id="slow" aria-pressed="true">Slow motion</button><button id="fast" aria-pressed="false">Full speed</button></div>
+    <button id="hold">Press and hold the switch</button>
+    <div class="text"><h2 id="rh"></h2><p id="rd"></p></div>
+  </div>
+</section>
+</div>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MAX=6, PX=471.5, PY=72;
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>x*x*(3-2*x);
+
+// coil turns: front wires carry current UP on the lower arm and DOWN on the upper arm,
+// so (right-hand grip rule) the upper pole is N and the lower pole is S
+let a='';
+for(let i=0;i<8;i++){const x=300+i*13;a+=`M${x} 303L${x+6} 247`;}
+for(let i=0;i<8;i++){const x=397-i*13;a+=`M${x} 107L${x-6} 163`;}
+$('turns').setAttribute('d',a);$('fturns').setAttribute('d',a);
+
+const STEPS=[
+ {t:'At rest',hi:['switch','strip','screw'],ms:1,
+  d:'The switch is open, so no current flows. The springy metal strip rests against the contact screw, so the switch is the only gap in the circuit.',
+  q:'What will happen when the switch is pressed?',
+  f:()=>({sw:0,th:0,cur:0,mag:0})},
+ {t:'Switch pressed',hi:['switch','batt','coil'],ms:900,
+  d:'Pressing the switch completes the circuit. Current flows from the positive terminal of the battery, through the coils, the strip and the contact screw, to the negative terminal.',
+  q:'What effect will this current have on the soft iron core?',
+  f:t=>({sw:clamp(t/.6),th:0,cur:t>=.6?1:0,mag:0})},
+ {t:'Core magnetised',hi:['magnet','core','arm'],ms:1200,
+  d:'The current in the coils magnetises the soft iron core. The electromagnet now attracts the soft iron armature.',
+  q:'Look at the close-up. What will happen to the circuit once the armature moves?',
+  f:t=>({sw:1,th:0,cur:1,mag:t,pull:t})},
+ {t:'Contact breaks',hi:['arm','strip','screw'],ms:1500,
+  d:'As the armature moves towards the electromagnet, the strip is pulled away from the contact screw. The circuit is broken and the current stops.',
+  q:'The current has stopped. Will the hammer stop too?',
+  f:t=>{const th=.5*t*t;return{sw:1,th,cur:th<.01?1:0,mag:1-.3*t}}},
+ {t:'Gong struck',hi:['hammer','gong'],ms:1500,
+  d:'The hammer does not stop. The armature and hammer are already moving, so they carry on and the hammer strikes the gong.',
+  q:'With no current in the coils, will the core stay magnetised?',
+  f:t=>({sw:1,th:t<.45?.5+.5*t/.45:1-.07*clamp((t-.45)/.3),cur:0,mag:.7-.3*t,hit:t>=.45})},
+ {t:'Core demagnetised',hi:['magnet','core'],ms:1400,
+  d:'The core does not stay magnetised. Soft iron loses its magnetism easily, so the armature is no longer attracted. (A steel core would keep some of its magnetism and might hold on to the armature.)',
+  q:'The strip is still bent. What will it do now?',
+  f:t=>({sw:1,th:.93,cur:0,mag:.4*(1-t)})},
+ {t:'Strip springs back',hi:['strip','screw'],ms:1500,
+  d:'The strip springs back to its original position, pulling the armature away from the electromagnet. It touches the contact screw again, so the circuit is complete.',
+  q:'The switch is still pressed. What will happen next?',
+  f:t=>{const th=.93*(1-ease(clamp(t/.85)));return{sw:1,th,cur:th<.01?1:0,mag:0,spring:t<.85?1:0}}},
+ {t:'The cycle repeats',hi:['arm','hammer','gong'],loop:3600,
+  d:'Current flows, the core is magnetised and the cycle starts again. It repeats many times each second, shown here in slow motion, so the gong rings continuously until the switch is released.',
+  q:''}
+];
+
+function cycle(p){
+ let th=0,mag=0;
+ if(p<.2){mag=p/.2}
+ else if(p<.5){const u=(p-.2)/.3;th=u*u;mag=1-.6*u}
+ else if(p<.68){const u=(p-.5)/.18;th=1-.07*u;mag=.4*(1-u)}
+ else if(p<.94){th=.93*(1-ease((p-.68)/.26))}
+ return{sw:1,th,cur:th<.01?1:0,mag,pull:p<.28?mag:0,spring:p>=.68&&p<.94?1:0};
+}
+
+// sound
+let ac=null,sound=false;
+function ding(v){
+ ring=1;
+ if(!sound||!ac)return;
+ const t=ac.currentTime;
+ [[1180,.5,.9],[2360*1.19,.25,.5],[1180*4.1,.12,.25]].forEach(([f,g,d])=>{
+  const o=ac.createOscillator(),n=ac.createGain();o.frequency.value=f;
+  n.gain.setValueAtTime(g*v,t);n.gain.exponentialRampToValueAtTime(.0005,t+d);
+  o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d);});
+}
+$('snd').onclick=()=>{sound=!sound;if(sound){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}
+ $('snd').textContent='Sound: '+(sound?'on':'off');$('snd').setAttribute('aria-pressed',sound)};
+
+// drawing
+let ring=0,off=0;
+const op=(id,v)=>$(id).setAttribute('opacity',v);
+const DOT=document.querySelectorAll('.flow');
+function stat(id,txt,on){const e=$(id),d=e.lastElementChild;if(d.textContent!==txt)d.textContent=txt;e.classList.toggle('on',on)}
+function draw(s,dt,rapid){
+ const ang=s.th*MAX,r=ang*Math.PI/180;
+ $('moving').setAttribute('transform',`rotate(${ang} ${PX} ${PY})`);
+ const y=40;$('bend').setAttribute('d',`M${PX} 60Q${PX} ${PY+12} ${PX-y*Math.sin(r)} ${PY+y*Math.cos(r)}`);
+ $('sw').setAttribute('transform',`translate(${17*s.sw} 0)`);
+ const cur=rapid?1:s.cur, mag=rapid?.6:s.mag; // steady at full speed, to avoid flicker
+ op('flow',cur);op('flow2',rapid?0:cur);op('glow',.55*mag);op('poles',mag);
+ op('pull',rapid?0:(s.pull||0));op('spring',rapid?0:(s.spring||0));
+ if(cur&&!calm){off=(off-dt*.07)%20;DOT.forEach(e=>e.style.strokeDashoffset=off)}
+ op('waves',ring);$('gong').setAttribute('transform',`translate(${ring>.05&&!calm?Math.sin(performance.now()/14)*2*ring:0} 0)`);
+ ring=Math.max(0,ring-dt/900);
+ if(rapid){stat('s1','Making and breaking',true);stat('s2','On and off rapidly',true);stat('s3','On and off rapidly',true)}
+ else{
+  const c=s.th<.01;
+  stat('s1',c?'Touching':'Apart',c);stat('s2',s.cur?'Flowing':'None',!!s.cur);
+  stat('s3',s.mag>.9&&s.cur?'Magnetised':s.cur?'Magnetising':s.mag>.02?'Losing magnetism':'Not magnetised',s.mag>.02||!!s.cur);
+ }
+}
+function hi(list){document.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('hi',list.includes(e.dataset.l)))}
+
+// step mode
+let mode='steps',n=0,t0=0,hitDone=false,playing=false,dwell=0,lastP=0;
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Step '+(i+1)+': '+s.t);b.onclick=()=>{setPlay(false);go(i)};$('dots').append(b)});
+function go(i){
+ n=i;t0=performance.now();dwell=t0;hitDone=false;lastP=0;ring=0;
+ const s=STEPS[i];$('h').textContent=(i+1)+'. '+s.t;$('d').textContent=s.d;$('q').textContent=s.q;hi(s.hi);
+ [...$('dots').children].forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+ $('back').disabled=i===0;$('next').disabled=i===7;
+}
+function setPlay(v){playing=v;$('play').textContent=v?'Pause':'Play all';$('play').setAttribute('aria-pressed',v)}
+$('back').onclick=()=>{setPlay(false);if(n)go(n-1)};
+$('next').onclick=()=>{setPlay(false);if(n<7)go(n+1)};
+$('play').onclick=()=>{const v=!playing;setPlay(v);if(v){if(n===7)go(0);dwell=performance.now()}};
+
+// ring mode
+let held=false,fast=false,p=0,rs={sw:0,th:0,cur:0,mag:0},phase='';
+const PH=[[.05,1],[.23,2],[.44,3],[.56,4],[.68,5],[.94,6],[1.01,1]];
+function say(h,d,l){if(phase===h)return;phase=h;$('rh').textContent=h;$('rd').textContent=d;hi(l)}
+const idle=()=>say('Switch released','The circuit is open at the switch, so no current flows and the bell is silent.',['switch']);
+function press(v){if(held===v)return;held=v;$('hold').classList.toggle('down',v);$('hold').textContent=v?'Release to stop':'Press and hold the switch';if(v)p=0}
+const H=$('hold');
+H.addEventListener('pointerdown',e=>{e.preventDefault();H.focus();try{H.setPointerCapture(e.pointerId)}catch(_){}press(true)});
+['pointerup','pointercancel','lostpointercapture','blur'].forEach(k=>H.addEventListener(k,()=>press(false)));
+H.addEventListener('contextmenu',e=>e.preventDefault());
+H.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(true)}});
+H.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(false)}});
+addEventListener('blur',()=>press(false));
+function speed(f){fast=f;$('fast').setAttribute('aria-pressed',f);$('slow').setAttribute('aria-pressed',!f)}
+$('slow').onclick=()=>speed(false);$('fast').onclick=()=>speed(true);
+
+function setMode(m){mode=m;setPlay(false);press(false);const s=m==='steps';
+ $('stepsUI').hidden=!s;$('ringUI').hidden=s;$('mSteps').setAttribute('aria-pressed',s);$('mRing').setAttribute('aria-pressed',!s);
+ if(s)go(n);else{rs={sw:0,th:0,cur:0,mag:0};ring=0;phase='';idle()}}
+$('mSteps').onclick=()=>setMode('steps');$('mRing').onclick=()=>setMode('ring');
+
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(60,now-last);last=now;
+ if(mode==='steps'){
+  const s=STEPS[n];let st;
+  if(s.loop){const q=((now-t0)/s.loop)%1;st=cycle(Math.max(0,q));if(lastP<.5&&q>=.5)ding(.35);lastP=q}
+  else{const t=calm?1:clamp((now-t0)/s.ms);st=s.f(t);if(st.hit&&!hitDone){hitDone=true;ding(.35)}}
+  draw(st,dt,false);
+  if(playing&&now-dwell>9000){if(n<7)go(n+1);else setPlay(false)}
+ }else{
+  if(held){
+   const before=p;p+=dt/(fast?125:3600);
+   if(before<.5&&p>=.5)ding(fast?.15:.35);
+   p%=1;rs=cycle(p);
+   if(fast)say('Ringing','The circuit is made and broken many times each second, so the separate strikes blend into continuous ringing.',['hammer','gong']);
+   else{const i=PH.find(x=>p<x[0])[1],k=STEPS[i];say(k.t==='Switch pressed'?'Circuit complete':k.t,
+     ['','Current flows through the coils, the strip and the contact screw.','The electromagnet attracts the armature.','The strip leaves the contact screw, so the current stops.','The moving hammer carries on and strikes the gong.','Soft iron loses its magnetism easily, so the armature is released.','The strip returns to the contact screw and completes the circuit.'][i],k.hi)}
+   draw(rs,dt,fast);
+  }else{
+   rs={sw:Math.max(0,rs.sw-dt/120),th:Math.max(0,rs.th-dt/(fast?120:700)),cur:0,mag:Math.max(0,rs.mag-dt/250)};
+   idle();draw(rs,dt,false);
+  }
+ }
+ requestAnimationFrame(frame);
+}
+go(0);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

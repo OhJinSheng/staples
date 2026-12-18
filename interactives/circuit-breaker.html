@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a circuit breaker works</title>
+<style>
+:root{--ink:#1d2a33;--soft:#52636e;--line:#c9d3d6;--bg:#e9eeec;--card:#fff;--accent:#0b6b62;--accent-soft:#d8ebe7;--wire:#36454f;--cur:#ffd42e}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:12px 14px 20px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:1.35rem;line-height:1.2;margin:0}
+button{font:inherit;color:inherit;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.modes,.row{display:flex;gap:8px;flex-wrap:wrap}
+.layout{display:grid;gap:12px}
+.stage{background:var(--card);border-radius:12px;padding:6px 8px 10px;min-width:0}
+svg{display:block;width:100%;height:auto;max-height:74vh}
+.status{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 0}
+.status div{border-top:4px solid var(--line);padding:5px 2px 0;min-width:0}
+.status div.on{border-color:var(--accent)}
+.status dt{font-size:.8rem;color:var(--soft);line-height:1.2}
+.status dd{margin:0;font-weight:650;font-size:.95rem;line-height:1.25;min-height:2.5em}
+.dots{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px}
+.dots button{padding:0;min-width:0;font-weight:650}
+.dots button[aria-current=step]{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav button{flex:1}
+#next{background:var(--accent);border-color:var(--accent);color:#fff}
+.text{margin-top:14px}
+.text h2{font-size:1.25rem;line-height:1.25;margin:0 0 6px}
+.text p{margin:0 0 8px;max-width:60ch}
+.text .ask{font-weight:650;color:var(--accent)}
+#hold{width:100%;min-height:64px;font-weight:700;font-size:1.1rem;background:var(--accent);color:#fff;border-color:var(--accent);margin:10px 0 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hold.down{background:#07443e;transform:translateY(2px)}
+[hidden]{display:none!important}
+@media(min-width:900px){.layout{grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:24px;align-items:start}.panel{padding-top:6px}.status dd{min-height:0}}
+/* diagram */
+.lb{font:600 20px "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.lb.hi{fill:var(--accent);font-weight:700}
+@media(max-width:600px){.lb{font-size:23px}.modes{display:grid;grid-template-columns:repeat(3,auto);width:100%;gap:6px}.modes button{padding:6px 4px;font-size:.95rem}}
+.ld{stroke:var(--soft);stroke-width:1.5;fill:none}
+.wire{stroke:var(--wire);stroke-width:8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.turn{stroke:#a9541f;stroke-width:9;stroke-linecap:round;fill:none}
+.flow{stroke:var(--cur);stroke-width:6;stroke-linecap:round;stroke-dasharray:0 20;fill:none}
+.nohalo{stroke:none}
+.meter{display:grid;gap:2px;margin:6px 2px 8px}
+.track{position:relative;height:16px;border-radius:4px;background:#dde5e6;overflow:hidden}
+#fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+#fill.over{background:#c62f2f}
+.track i{position:absolute;left:66.67%;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink)}
+.meter .r{font-size:.85rem;font-weight:650;margin-left:66.67%;transform:translateX(-50%);width:max-content}
+.status div.bad{border-color:#c62f2f}.status div.bad dd{color:#b02020}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.apps button{line-height:1.2;min-height:56px;font-weight:650}.apps small{display:block;font-weight:500;font-size:.85rem}
+.wide{width:100%;margin-top:8px}
+#short[aria-pressed=true]{background:#b02020;border-color:#b02020}
+.go:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.note{font-size:.9rem;color:var(--soft);margin:12px 0 0;max-width:60ch}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>How a circuit breaker works</h1>
+  <div class="modes">
+    <button id="mSteps" aria-pressed="true">Step by step</button>
+    <button id="mTry" aria-pressed="false">Try it</button>
+    <button id="snd" aria-pressed="false">Sound: off</button>
+  </div>
+</header>
+<div class="layout">
+<section class="stage">
+<svg viewBox="14 28 724 632" role="img" aria-label="Circuit breaker in the live wire of a household circuit, with an electromagnet, soft iron latch, moving arm, contacts, two springs and a reset button. A kettle, toaster and heater are connected between the live and neutral wires.">
+  <defs><clipPath id="lens"><circle cx="590" cy="130" r="58"/></clipPath></defs>
+  <rect x="104" y="66" width="564" height="396" rx="10" fill="#f5f8f7" stroke="#8fa0a8" stroke-width="2" stroke-dasharray="8 6"/>
+
+  <!-- wires -->
+  <path class="wire" d="M55 522V370H155V336M255 320V440H450V284M600 250H700V500H250M250 620H92"/>
+  <path class="wire" d="M250 620H650" id="nbus"/>
+  <g id="loads"></g>
+  <g id="fault" opacity="0">
+    <path d="M650 500V545L638 556L662 566L650 577V620" fill="none" stroke="#c62f2f" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M650 532l7 15 16-6-6 16 15 7-15 7 6 16-16-6-7 15-7-15-16 6 6-16-15-7 15-7-6-16 16 6Z" fill="#ffb020" stroke="#c62f2f" stroke-width="2.500"/>
+    <text class="lb" x="734" y="649" text-anchor="end">Short circuit</text>
+  </g>
+
+  <!-- mains -->
+  <rect x="18" y="520" width="74" height="124" rx="6" fill="#2f3d47"/>
+  <g font-family="system-ui,sans-serif" font-weight="700" fill="#fff" text-anchor="middle" font-size="20"><text x="55" y="546">L</text><text x="55" y="588" font-size="19">Mains</text><text x="78" y="627">N</text></g>
+
+  <!-- electromagnet -->
+  <rect id="glow" x="135" y="285" width="153" height="30" fill="none" stroke="#5b8def" stroke-width="40" stroke-linejoin="round" opacity="0"/>
+  <rect x="135" y="285" width="153" height="30" fill="#8d9aa3" stroke="#4c5a64" stroke-width="2"/>
+  <path class="turn" id="turns"/>
+
+  <!-- springs -->
+  <path d="M380 96H420" stroke="#36454f" stroke-width="8" stroke-linecap="round"/>
+  <path id="mspring" fill="none" stroke="#2f7f8f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M396 350V380" stroke="#36454f" stroke-width="8" stroke-linecap="round"/>
+  <path id="lspring" fill="none" stroke="#2f7f8f" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- fixed contact -->
+  <path d="M438 264h24v10h-6v14h-12v-14h-6Z" fill="#c4a24a" stroke="#6f5710" stroke-width="1.500"/>
+
+  <!-- reset button -->
+  <g id="btn"><path d="M500 60V217" stroke="#7b8992" stroke-width="8"/><rect x="478" y="38" width="44" height="22" rx="5" fill="#c62f2f"/></g>
+
+  <!-- moving arm and latch -->
+  <g id="arm">
+    <rect x="330" y="243" width="278" height="14" rx="2" fill="#b9793f" stroke="#70431b" stroke-width="2"/>
+    <rect x="439" y="257" width="22" height="7" fill="#c4a24a" stroke="#6f5710" stroke-width="1.500"/>
+  </g>
+  <circle cx="600" cy="250" r="10" fill="#5f6d76" stroke="#36454f" stroke-width="2"/>
+  <g id="latch"><path d="M310 402V222H326L342 242H326V402Z" fill="#8d9aa3" stroke="#4c5a64" stroke-width="2" stroke-linejoin="round"/></g>
+  <circle cx="318" cy="400" r="10" fill="#5f6d76" stroke="#36454f" stroke-width="2"/>
+
+  <!-- current -->
+  <g id="flows"></g>
+
+  <!-- force arrows -->
+  <path id="pull" d="M382 293H356v-9l-20 15 20 15v-9h26Z" fill="#1f55b5" opacity="0"/>
+  <path id="up" d="M432 196V164h-9l15-20 15 20h-9v32Z" fill="#2f7f8f" opacity="0"/>
+
+  <!-- close-up -->
+  <circle cx="331" cy="243" r="25" fill="none" stroke="#52636e" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cx="590" cy="130" r="58" fill="#fff"/>
+  <g clip-path="url(#lens)"><g transform="translate(590 130) scale(2.200) translate(-333 -240)"><use href="#arm"/><use href="#latch"/></g></g>
+  <circle cx="590" cy="130" r="58" fill="none" stroke="#52636e" stroke-width="3" stroke-dasharray="9 6"/>
+
+  <!-- labels -->
+  <path class="ld" d="M282 200L316 236M524 278L534 255M478 310L460 272"/>
+  <text class="lb" data-l="box" x="112" y="57">Circuit breaker</text>
+  <text class="lb" data-l="btn" x="532" y="57">Reset button</text>
+  <text class="lb" data-l="close" x="590" y="211" text-anchor="middle">Close-up</text>
+  <text class="lb" data-l="latch" x="280" y="195" text-anchor="end">Soft iron latch</text>
+  <text class="lb" data-l="magnet" x="114" y="250">Electromagnet</text>
+  <text class="lb" data-l="main" x="382" y="132" text-anchor="end">Main spring</text>
+  <text class="lb" data-l="arm" x="512" y="297">Moving arm</text>
+  <text class="lb" data-l="contact" x="480" y="326">Contacts</text>
+  <text class="lb" data-l="light" x="342" y="398">Light<tspan x="342" dy="24">spring</tspan></text>
+  <text class="lb" data-l="live" x="270" y="488">Live wire</text>
+  <text class="lb" data-l="neutral" x="270" y="650">Neutral wire</text>
+</svg>
+<div class="meter" aria-hidden="true"><div class="track"><div id="fill"></div><i></i></div><span class="r">Rating: 16 A</span></div>
+<dl class="status">
+  <div id="s1"><dt>Current</dt><dd></dd></div>
+  <div id="s2"><dt>Latch</dt><dd></dd></div>
+  <div id="s3"><dt>Contacts</dt><dd></dd></div>
+</dl>
+</section>
+
+<section class="panel">
+  <div id="stepsUI">
+    <div class="dots" id="dots"></div>
+    <div class="row nav"><button id="back">Back</button><button id="play" aria-pressed="false">Play all</button><button id="next">Next</button></div>
+    <div class="text" aria-live="polite"><h2 id="h"></h2><p id="d"></p><p id="q" class="ask"></p></div>
+  </div>
+  <div id="tryUI" hidden>
+    <div class="apps" id="apps"></div>
+    <button id="short" class="wide" aria-pressed="false">Cause a short circuit</button>
+    <button id="reset" class="wide go" disabled>Reset the breaker</button>
+    <div class="text" aria-live="polite"><h2 id="th"></h2><p id="td"></p></div>
+    <p class="note">This is a simplified breaker. Many household breakers also have a bimetallic strip, which trips them when a smaller overload lasts for some time.</p>
+  </div>
+</section>
+</div>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x),seg=(t,a,b)=>clamp((t-a)/(b-a));
+const RATING=16,SHORT=200;
+const APPS=[{n:'Kettle',i:9,x:250},{n:'Toaster',i:4,x:390},{n:'Heater',i:8,x:530}];
+
+// coil
+let a='';for(let i=0;i<8;i++){const x=155+i*13;a+=`M${x} 338L${x+6} 262`}
+$('turns').setAttribute('d',a);
+
+// appliances, each with its own switch
+$('loads').innerHTML=APPS.map((p,k)=>`<path class="wire" d="M${p.x} 500V514M${p.x} 543V620"/>
+ <path id="sw${k}" d="M${p.x} 543V514" stroke="#36454f" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="${p.x}" cy="514" r="5" fill="#c4a24a" stroke="#6f5710"/><circle cx="${p.x}" cy="543" r="5" fill="#c4a24a" stroke="#6f5710"/>
+ <rect id="ap${k}" x="${p.x-50}" y="556" width="100" height="42" rx="8" fill="#fff" stroke="#36454f" stroke-width="3"/>
+ <text class="lb nohalo" x="${p.x}" y="585" text-anchor="middle">${p.n}</text>`).join('');
+
+// current paths, each drawn from live towards neutral, with a function for the current in it
+const tot=c=>c[0]+c[1]+c[2]+c[3];
+const F=[
+ ['M55 522V370H155V338',tot],[a,tot],['M255 338V440H450V250H700V500H650',tot],
+ ['M650 500H530',c=>c[0]+c[1]+c[2]],['M530 500H390',c=>c[0]+c[1]],['M390 500H250',c=>c[0]],
+ ['M250 500V556M250 598V620',c=>c[0]],['M390 500V556M390 598V620',c=>c[1]],['M530 500V556M530 598V620',c=>c[2]],
+ ['M650 500V620',c=>c[3]],
+ ['M650 620H530',c=>c[3]],['M530 620H390',c=>c[3]+c[2]],['M390 620H250',c=>c[3]+c[2]+c[1]],['M250 620H92',tot]
+].map(([d,f])=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',d);e.setAttribute('class','flow');$('flows').append(e);return{e,f}});
+
+function spring(x1,y1,x2,y2,n,w){
+ const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,lead=10;let d=`M${x1} ${y1}`;
+ for(let i=0;i<=n;i++){const s=lead+(L-2*lead)*i/n,k=(i===0||i===n)?0:(i%2?w:-w);d+=`L${x1+ux*s-uy*k} ${y1+uy*s+ux*k}`}
+ return d+`L${x2} ${y2}`;
+}
+
+// the arm tip pushes the sloping hook aside on the way down (degrees of latch tilt needed)
+const need=A=>A>5.8?0:A>3.2?4*(5.8-A)/2.6:A>.3?4:0;
+
+function stat(id,txt,cls){const e=$(id),d=e.lastElementChild;if(d.textContent!==txt)d.textContent=txt;e.className=cls}
+function hi(l){document.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('hi',l.includes(e.dataset.l)))}
+const op=(id,v)=>$(id).setAttribute('opacity',v);
+
+// s: arm 0 closed..1 open, lat 0 engaged..1 pulled clear, btn 0..1, on [3 switches], fault
+let glow=0;
+function currents(s){
+ if(s.arm>.004)return[0,0,0,0];
+ return s.fault?[...s.on.map((v,k)=>v?APPS[k].i*.2:0),SHORT]:[...s.on.map((v,k)=>v?APPS[k].i:0),0];
+}
+function draw(s,dt,now){
+ const A=Math.atan(.25*s.arm)*180/Math.PI,r=A*Math.PI/180;
+ const L=Math.max(6.5*s.lat,s.btn>0||s.arm>.99?need(A):0),lr=L*Math.PI/180;
+ $('arm').setAttribute('transform',`rotate(${A} 600 250)`);
+ $('latch').setAttribute('transform',`rotate(${-L} 318 400)`);
+ $('btn').setAttribute('transform',`translate(0 ${25*s.btn})`);
+ $('mspring').setAttribute('d',spring(400,98,600-200*Math.cos(r)-7*Math.sin(r)*-1,243-200*Math.sin(r),12,11));
+ $('lspring').setAttribute('d',spring(326-36*Math.sin(lr),365,394,365,10,7));
+ const c=currents(s),I=tot(c),big=I>100;
+ const target=s.mag!==undefined?s.mag:I===0?0:I<=RATING?.35*I/RATING:big?1:.75;
+ glow=s.mag!==undefined?s.mag:glow+(target-glow)*Math.min(1,dt/150);
+ op('glow',.5*glow);
+ op('pull',s.arm<.004&&glow>.5?1:0);op('up',s.upArrow||0);op('fault',s.fault?1:0);
+ // a.c.: same frequency everywhere, larger swing for a larger current
+ const w=calm?0:Math.sin(now/1000*2*Math.PI*.8);
+ F.forEach(({e,f})=>{const i=f(c),amp=i>100?36:3+.7*i;e.style.opacity=i>0?1:0;e.style.stroke=i>100?'#ff7a1a':'';e.style.strokeWidth=i>100?8:6;e.style.strokeDashoffset=-amp*w});
+ s.on.forEach((v,k)=>{$('sw'+k).setAttribute('transform',v?'':`rotate(-38 ${APPS[k].x} 543)`);$('ap'+k).setAttribute('fill',c[k]>3?'#ffe08a':'#fff')});
+ $('fill').style.width=Math.min(100,I/24*100)+'%';$('fill').className=I>RATING?'over':'';
+ stat('s1',big?'Over 100 A':I+' A',I>RATING?'bad':I?'on':'');
+ stat('s2',s.arm>.004?(s.lat>.9?'Pulled clear':L>.3?'Moving back':'Not holding arm'):s.lat>.9?'Pulled clear':s.lat>.05?'Being pulled':'Holding arm',s.arm<=.004&&s.lat<.05?'on':'');
+ stat('s3',s.arm>.004?'Open':'Closed',s.arm>.004?'':'on');
+}
+
+// sound
+let ac=null,sound=false;
+function click(f){if(!sound||!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(60,t+.05);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08)}
+$('snd').onclick=()=>{sound=!sound;if(sound){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}$('snd').textContent='Sound: '+(sound?'on':'off');$('snd').setAttribute('aria-pressed',sound)};
+
+// steps
+const K=[1,0,0],base={arm:0,lat:0,btn:0,on:K,fault:0};
+const STEPS=[
+ {t:'Normal current',hi:['magnet','latch','light'],ms:1,
+  d:'The kettle takes 9 A, which is below the 16 A rating. This current passes through the electromagnet, but its pull on the latch is too weak to overcome the light spring. The latch holds the moving arm down and the contacts stay closed.',
+  q:'What could make the current rise far above 16 A?',
+  f:()=>({...base,mag:.2})},
+ {t:'Short circuit',hi:['live','neutral'],ms:700,
+  d:'A damaged cable lets the live wire touch the neutral wire. This path has very little resistance, so the current becomes very large.',
+  q:'How will this affect the electromagnet?',
+  f:t=>({...base,fault:t>.4,mag:.2})},
+ {t:'Stronger electromagnet',hi:['magnet','latch'],ms:1500,
+  d:'The larger current makes the electromagnet much stronger. It attracts the soft iron latch strongly enough to overcome the light spring.',
+  q:'Look at the close-up. What will happen once the latch is pulled clear of the moving arm?',
+  f:t=>({...base,fault:1,mag:.2+.8*seg(t,0,.5),lat:.5*ease(seg(t,.4,1))})},
+ {t:'Latch releases',hi:['latch','arm','main'],ms:1000,
+  d:'The latch is pulled clear, so it no longer holds the moving arm down. The main spring is still stretched.',
+  q:'What will the main spring do to the arm?',
+  f:t=>({...base,fault:1,mag:1,lat:.5+.5*ease(t)})},
+ {t:'Contacts open',hi:['main','arm','contact'],ms:1100,snd:.1,
+  d:'The main spring pulls the arm up and the contacts separate. The circuit is broken and the current stops.',
+  q:'There is now no current in the electromagnet. Will the breaker switch itself back on?',
+  f:t=>({...base,fault:1,mag:1-seg(t,.1,.7),lat:1,arm:seg(t,.1,.6)**2,upArrow:t>.05&&t<.9?1:0})},
+ {t:'Breaker stays off',hi:['main','arm','light','latch'],ms:1000,
+  d:'The breaker does not switch itself back on. The electromagnet loses its magnetism and the light spring returns the latch, but the main spring keeps the arm up and the contacts apart.',
+  q:'What should be done before the breaker is reset?',
+  f:t=>({...base,fault:1,mag:0,arm:1,lat:1-ease(t)})},
+ {t:'Reset after the repair',hi:['btn','arm','latch'],ms:2800,snd:.62,
+  d:'The fault must be found and repaired first. Pressing the reset button then pushes the arm down, stretching the main spring, until the latch holds the arm again. The contacts close and the kettle works.',
+  q:'What would happen if the fault had not been repaired?',
+  f:t=>{const b=t<.62?ease(seg(t,.2,.6)):1-ease(seg(t,.68,.9));return{...base,fault:0,btn:b,arm:t<.6?1-b:0,mag:t<.6?0:.2}}},
+ {t:'Reset with the fault still there',hi:['magnet','latch','contact'],ms:4200,snd:.72,
+  d:'If the fault is still there, a very large current flows as soon as the contacts close. The electromagnet pulls the latch clear and the breaker trips again. The circuit stays protected.',
+  q:'',
+  f:t=>{const b=t<.36?ease(seg(t,.08,.33)):1-ease(seg(t,.38,.5));
+   return{...base,fault:1,btn:b,arm:t<.33?1-b:seg(t,.7,.78)**2,lat:t<.85?ease(seg(t,.5,.68)):1-ease(seg(t,.85,1)),mag:t<.33?0:t<.7?.2+.8*seg(t,.33,.5):1-seg(t,.7,.82),upArrow:t>.69&&t<.84?1:0}}}
+];
+
+let mode='steps',n=0,t0=0,snapped=false,playing=false,dwell=0;
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Step '+(i+1)+': '+s.t);b.onclick=()=>{setPlay(false);go(i)};$('dots').append(b)});
+function go(i){n=i;t0=dwell=performance.now();snapped=false;const s=STEPS[i];
+ $('h').textContent=(i+1)+'. '+s.t;$('d').textContent=s.d;$('q').textContent=s.q;hi(s.hi);
+ [...$('dots').children].forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+ $('back').disabled=i===0;$('next').disabled=i===7}
+function setPlay(v){playing=v;$('play').textContent=v?'Pause':'Play all';$('play').setAttribute('aria-pressed',v)}
+$('back').onclick=()=>{setPlay(false);if(n)go(n-1)};
+$('next').onclick=()=>{setPlay(false);if(n<7)go(n+1)};
+$('play').onclick=()=>{const v=!playing;setPlay(v);if(v){if(n===7)go(0);dwell=performance.now()}};
+
+// try it
+let S,phase,why;
+function fresh(){S={arm:0,lat:0,btn:0,on:[0,0,0],fault:0};phase='on';why='';glow=0;hi([]);ui()}
+const demand=()=>S.on.reduce((m,v,k)=>m+(v?APPS[k].i:0),0);
+APPS.forEach((p,k)=>{const b=document.createElement('button');b.innerHTML=`${p.n}<small>${p.i} A</small>`;b.onclick=()=>{S.on[k]=S.on[k]?0:1;ui()};$('apps').append(b)});
+$('short').onclick=()=>{S.fault=S.fault?0:1;ui()};
+$('reset').onclick=()=>{if(phase==='off'){phase='reset';ui()}};
+function ui(){
+ [...$('apps').children].forEach((b,k)=>b.setAttribute('aria-pressed',!!S.on[k]));
+ $('short').setAttribute('aria-pressed',!!S.fault);$('short').textContent=S.fault?'Repair the short circuit':'Cause a short circuit';
+ $('reset').disabled=phase!=='off';
+ const I=demand(),names=APPS.filter((p,k)=>S.on[k]),sum=names.map(p=>p.i).join(' + ');let h,d;
+ if(phase==='off'){
+  h='Breaker tripped';
+  const past=why==='short'?'The short circuit caused a very large current, so the breaker cut off the supply.':`The appliances took ${why} A in total, above the 16 A rating. This is an overload, so the breaker cut off the supply.`;
+  d=past+(S.fault?' Repair the short circuit before resetting.':I>RATING?' Switch off an appliance before resetting.':' It is now safe to reset the breaker.');
+ }else if(phase==='reset'){h='Resetting';d='The button pushes the arm down until the latch holds it.'}
+ else if(S.fault){h='Short circuit';d='The current is far above the rating. The electromagnet is pulling the latch clear.'}
+ else if(I>RATING){h='Overload';d=`${sum} = ${I} A, which is above the 16 A rating. The electromagnet is pulling the latch clear.`}
+ else if(I===0){h='Nothing switched on';d='Switch on the appliances one at a time and watch the total current. Which combinations will trip the breaker?'}
+ else{h='Breaker on';d=(names.length>1?`${sum} = ${I} A`:`The current is ${I} A`)+', which is below the 16 A rating. The latch stays in place.'}
+ $('th').textContent=h;$('td').textContent=d;
+}
+function tick(dt){
+ if(phase==='on'){
+  S.btn=Math.max(0,S.btn-dt/300);
+  const over=S.fault||demand()>RATING;
+  S.lat=clamp(S.lat+(over?dt/1100:-dt/300));
+  if(S.lat>=1){why=S.fault?'short':demand();phase='opening';click(420)}
+ }else if(phase==='opening'){S.k=(S.k||0)+dt/350;S.arm=Math.min(1,S.k*S.k);S.upArrow=1;if(S.arm>=1){S.k=0;phase='off';ui()}}
+ else if(phase==='off'){S.upArrow=0;S.lat=Math.max(0,S.lat-dt/500)}
+ else{S.lat=0;S.btn=Math.min(1,S.btn+dt/800);S.arm=1-S.btn;if(S.btn>=1){S.arm=0;phase='on';click(700);ui()}}
+}
+function setMode(m){mode=m;setPlay(false);const s=m==='steps';$('stepsUI').hidden=!s;$('tryUI').hidden=s;$('mSteps').setAttribute('aria-pressed',s);$('mTry').setAttribute('aria-pressed',!s);s?go(n):fresh()}
+$('mSteps').onclick=()=>setMode('steps');$('mTry').onclick=()=>setMode('try');
+
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(60,now-last);last=now;
+ if(mode==='steps'){const s=STEPS[n],t=calm?1:clamp((now-t0)/s.ms);
+  if(s.snd&&t>=s.snd&&!snapped){snapped=true;click(n===6?700:420)}
+  draw(s.f(t),dt,now);
+  if(playing&&now-dwell>10000){if(n<7)go(n+1);else setPlay(false)}
+ }else{tick(dt);draw(S,dt,now)}
+ requestAnimationFrame(frame);
+}
+go(0);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

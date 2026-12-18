@@ -156,5 +156,21 @@
     "videos": [
       { "id": "9ZcFJBnWrDo", "label": "Longitudinal Waves Walkthrough" }
     ]
+  },
+  {
+    "title": "How an electric bell works",
+    "subject": "Physics",
+    "description": "Magnetic effect of a current: the make-and-break cycle, step by step",
+    "file": "interactives/electric-bell.html",
+    "preview": "images/electric-bell.jpeg",
+    "videos": []
+  },
+  {
+    "title": "How a circuit breaker works",
+    "subject": "Physics",
+    "description": "How an electromagnet cuts off the supply during a short circuit or overload",
+    "file": "interactives/circuit-breaker.html",
+    "preview": "images/circuit-breaker.jpeg",
+    "videos": []
   }
 ]
