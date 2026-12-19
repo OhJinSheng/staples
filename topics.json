@@ -1,8 +1,10 @@
 [
   {
+    "id": "quadratic-three-methods",
     "title": "1 Quadratic, 3 Methods",
     "subject": "Math",
     "description": "3 ways of solving a quadratic equation",
+    "keywords": ["factorisation", "completing the square", "quadratic formula", "roots", "parabola", "E-Math", "A-Math"],
     "file": "interactives/one_quadratic_three_methods.html",
     "preview": "images/one_quadratic_three_methods.jpeg",
     "videos": [
@@ -11,9 +13,11 @@
     ]
   },
     {
+    "id": "equations-to-quadratics",
     "title": "Equations to Quadratics",
     "subject": "Math",
     "description": "Manipulating equations to form quadratics",
+    "keywords": ["fractional equations", "algebraic fractions", "perfect square", "algebra", "E-Math"],
     "file": "interactives/equations-to-quadratics.html",
     "preview": "images/Equations that turn into quadratics.jpeg",
     "videos": [
@@ -21,9 +25,11 @@
     ]
   },
     {
+    "id": "curve-meets-line",
     "title": "Curve Meets Line",
     "subject": "Math",
     "description": "Intersections between quadratic and linear functions",
+    "keywords": ["discriminant", "roots", "tangent", "simultaneous equations", "parabola", "find k", "A-Math", "E-Math"],
     "file": "interactives/curve-meets-line.html",
     "preview": "images/curve-meets-line.jpeg",
     "videos": [
@@ -31,9 +37,11 @@
     ]
   },
     {
+    "id": "inequalities",
     "title": "Inequalities",
     "subject": "Math",
     "description": "Linear, quadratic inequalities vs Equations",
+    "keywords": ["inequality", "number line", "solution set", "simultaneous inequalities", "E-Math", "A-Math"],
     "file": "interactives/inequalities.html",
     "preview": "images/inequalities.jpeg",
     "videos": [
@@ -41,9 +49,11 @@
     ]
   },
   {
+    "id": "coordinate-geometry",
     "title": "Coordinate Geometry",
     "subject": "Math",
     "description": "Equations of straight lines, gradients, mid-points, perpendicular lines and areas",
+    "keywords": ["midpoint", "parallel", "shoelace", "y = mx + c", "length of line segment", "E-Math", "A-Math"],
     "file": "interactives/coordinate geometry.html",
     "preview": "images/coordinate geometry.jpeg",
     "videos": [
@@ -51,9 +61,11 @@
     ]
   },
     {
+    "id": "indices",
     "title": "Indices",
     "subject": "Math",
     "description": "Indices and operations",
+    "keywords": ["index", "laws of indices", "powers", "exponents", "fractional", "negative", "zero", "standard form", "E-Math"],
     "file": "interactives/indices.html",
     "preview": "images/indices.jpeg",
     "videos": [
@@ -61,9 +73,11 @@
     ]
   },
     {
+    "id": "power-exponential-log-graphs",
     "title": "Power, Exponential and Logarithmic graphs",
     "subject": "Math",
     "description": "Power, exponential and log graphs",
+    "keywords": ["functions", "curves", "logarithms", "ln", "tangent", "gradient", "E-Math", "A-Math"],
     "file": "interactives/power, exponential and log graphs.html",
     "preview": "images/power, exponential and log graphs.jpeg",
     "videos": [
@@ -72,9 +86,11 @@
     ]
   },
   {
+    "id": "binomial-expansion",
     "title": "Binomial Expansion",
     "subject": "Math",
     "description": "Binomial expansion is a shortcut for multiplying out a two-part expression raised to a power, like (a + b)ⁿ, without doing tedious multiplication by hand. It can also find a particular term in the expansion without writing out every term.",
+    "keywords": ["binomial theorem", "nCr", "factorial", "general term", "coefficient", "basketball", "A-Math"],
     "file": "",
     "preview": "",
     "videos": [
@@ -82,9 +98,11 @@
     ]
   },
   {
+    "id": "logarithms",
     "title": "Logarithms",
     "subject": "Math",
     "description": "What a logarithm is, the laws of logarithms, e and ln x, and solving equations with logarithms",
+    "keywords": ["logs", "lg", "natural log", "change of base", "exponential", "A-Math"],
     "file": "",
     "preview": "",
     "videos": [
@@ -94,9 +112,11 @@
     ]
   },
   {
+    "id": "surds",
     "title": "Surds",
     "subject": "Math",
     "description": "Surds",
+    "keywords": ["square root", "conjugate", "rationalise denominator", "A-Math"],
     "file": "",
     "preview": "",
     "videos": [
@@ -104,9 +124,11 @@
     ]
   },
   {
+    "id": "matrices",
     "title": "Matrices",
     "subject": "Sec 4 Math",
     "description": "Matrices",
+    "keywords": ["matrix", "E-Math"],
     "file": "",
     "preview": "",
     "videos": [
@@ -114,9 +136,11 @@
     ]
   },
   {
+    "id": "set-notation",
     "title": "Set Notation",
     "subject": "Sec 4 Math",
     "description": "Set Notation",
+    "keywords": ["sets", "Venn diagram", "union", "intersection", "subset", "E-Math"],
     "file": "",
     "preview": "",
     "videos": [
@@ -125,9 +149,11 @@
   },
   
  {
+    "id": "kinematics",
     "title": "Kinematics",
     "subject": "Physics",
     "description": "Motion Graphs, Gradients, Areas under Graphs",
+    "keywords": ["speed", "velocity", "distance", "displacement", "time graph", "deceleration", "acceleration", "5086"],
     "file": "interactives/kinematics.html",
     "preview": "images/kinematics.jpeg",
     "videos": [
@@ -138,9 +164,11 @@
     ]
   },
  {
+    "id": "analysis-of-moments",
     "title": "Analysis of Moments",
     "subject": "Physics",
     "description": "Horizontal and Vertical Levers",
+    "keywords": ["turning effect", "pivot", "principle of moments", "equilibrium", "perpendicular distance"],
     "file": "interactives/analysis of moments.html",
     "preview": "images/analysis of moments.jpeg",
     "videos": [
@@ -148,17 +176,21 @@
     ]
   },
  {
+    "id": "angled-levers",
     "title": "Angled Levers",
     "subject": "Physics",
     "description": "Analysis of moments in angled levers",
+    "keywords": ["turning effect", "pivot", "perpendicular distance", "principle of moments"],
     "file": "interactives/angled levers.html",
     "preview": "images/angled levers.jpeg",
     "videos": []
   },
   {
+    "id": "forces-and-motion",
     "title": "Forces and Motion",
     "subject": "Physics",
     "description": "See how balanced and unbalanced forces change an object's motion.",
+    "keywords": ["resultant force", "Newton's laws", "F = ma", "free body diagram", "mass", "acceleration", "5086"],
     "file": "interactives/forces-and-motion.html",
     "preview": "images/forces-and-motion.jpeg",
     "videos": [
@@ -170,9 +202,11 @@
 
   },
     {
+    "id": "transverse-waves",
     "title": "Transverse Waves",
     "subject": "Physics",
     "description": "Wave parameters, graphs, equations",
+    "keywords": ["amplitude", "wavelength", "frequency", "period", "wave speed", "v = fλ", "crest", "trough", "displacement", "5086"],
     "file": "interactives/transverse-wave-explorer.html",
     "preview": "images/transverse.png",
     "videos": [
@@ -180,9 +214,11 @@
     ]
   },
    {
+    "id": "longitudinal-waves",
     "title": "Longitudinal Waves",
     "subject": "Physics",
     "description": "Wave parameters, graphs, equations",
+    "keywords": ["amplitude", "wavelength", "frequency", "period", "wave speed", "v = fλ", "compression", "rarefaction", "sound", "displacement", "5086"],
     "file": "interactives/longitudinal-wave-explorer.html",
     "preview": "images/longitudinal.jpeg",
     "videos": [
@@ -190,17 +226,21 @@
     ]
   },
   {
+    "id": "electric-bell",
     "title": "Electric Bell",
     "subject": "Physics",
     "description": "Magnetic effect of a current: the make-and-break cycle, step by step",
+    "keywords": ["electromagnet", "electromagnetism", "magnetism", "solenoid", "electricity"],
     "file": "interactives/electric-bell.html",
     "preview": "images/electric-bell.jpeg",
     "videos": []
   },
   {
+    "id": "circuit-breaker",
     "title": "Circuit Breaker",
     "subject": "Physics",
     "description": "How an electromagnet cuts off the supply during a short circuit or overload",
+    "keywords": ["electromagnetism", "magnetism", "electrical safety", "electricity", "overload", "trip", "fuse"],
     "file": "interactives/circuit-breaker.html",
     "preview": "images/circuit-breaker.jpeg",
     "videos": []

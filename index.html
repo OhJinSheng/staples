@@ -29,6 +29,25 @@
   header h1 { margin: 0 0 .25rem; font-size: 1.9rem; }
   header p { margin: 0; color: var(--muted); }
 
+  .search { position: relative; max-width: 1100px; margin: 0 auto; padding: 0 1.25rem .9rem; }
+  .search input {
+    width: 100%; max-width: 520px; display: block;
+    border: 1px solid #cbd5e1; border-radius: 999px;
+    background: var(--card); color: var(--text);
+    padding: .65rem 1.1rem; font: inherit; font-size: 1rem;
+  }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .status {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+    max-width: 1100px; margin: 0 auto; padding: 0 1.25rem;
+    color: var(--muted); font-size: .92rem;
+  }
+  .status:not(:empty) { padding-bottom: 1rem; }
+  .status button {
+    border: 0; background: none; padding: .2rem 0; font: inherit;
+    color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer;
+  }
+
   .filters {
     display: flex; flex-wrap: wrap; gap: .5rem;
     max-width: 1100px; margin: 0 auto; padding: 0 1.25rem 1.25rem;
@@ -55,7 +74,10 @@
     border-radius: 14px;
     overflow: hidden;
     display: flex; flex-direction: column;
+    scroll-margin-top: 1rem;
   }
+  .card[hidden] { display: none; }
+  .card.linked { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .25); }
 
   /* Video | Interactive toggle */
   .toggle {
@@ -126,7 +148,15 @@
   }
   .chips button.active { background: #fee2e2; border-color: #fca5a5; }
 
-  .foot { padding: .9rem 1.1rem 1.1rem; margin-top: auto; }
+  .foot {
+    padding: .9rem 1.1rem 1.1rem; margin-top: auto;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+  }
+  .copy {
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    padding: .5rem .9rem; border-radius: 8px;
+    font: inherit; font-size: .9rem; cursor: pointer;
+  }
   .body { padding: 1rem 1.1rem .9rem; display: flex; flex-direction: column; gap: .5rem; }
   .tag {
     align-self: flex-start;
@@ -143,7 +173,6 @@
     padding: .5rem 1rem; border-radius: 8px;
     font-size: .9rem; font-weight: 600;
   }
-  .soon { font-size: .85rem; color: var(--muted); font-style: italic; }
   .error { grid-column: 1 / -1; color: #b91c1c; }
 </style>
 </head>
@@ -154,21 +183,28 @@
   <p>Explore each topic through short videos and a hands-on interactive.</p>
 </header>
 
-<nav class="filters" id="filters"></nav>
+<div class="search" role="search">
+  <input type="search" id="search" placeholder="Search topics, e.g. logs, gradient, waves" aria-label="Search topics" autocomplete="off">
+</div>
+<nav class="filters" id="filters" aria-label="Subjects"></nav>
+<div class="status" id="status" role="status"></div>
 <main id="grid"></main>
 
 <script>
   // Colours for subject tags. Add a line here when you add a new subject.
   // Any subject not listed gets a grey tag.
   const SUBJECT_COLOURS = {
-    "E-Math":  "#2563eb",
-    "A-Math":  "#7c3aed",
-    "Physics": "#059669"
+    "Math":       "#2563eb",
+    "Sec 4 Math": "#7c3aed",
+    "Physics":    "#047857"
   };
 
   const grid = document.getElementById("grid");
   const filters = document.getElementById("filters");
+  const searchBox = document.getElementById("search");
+  const statusBar = document.getElementById("status");
   let topics = [];
+  let cards = [];        // one { topic, id, text, node } per topic
   let current = "All";
 
   function el(tag, attrs = {}, text) {
@@ -239,11 +275,6 @@
   // ---- Interactive view (screenshot preview) ----
   function interactiveView(t) {
     const stage = el("div", { class: "stage" });
-    if (!t.file) {
-      stage.classList.add("placeholder");
-      stage.textContent = "Interactive coming soon";
-      return stage;
-    }
     if (t.preview) {
       stage.appendChild(el("img", { class: "shot", src: t.preview, alt: `Preview of ${t.title}`, loading: "lazy" }));
       const a = el("a", { class: "hit", href: t.file, target: "_blank", rel: "noopener", "aria-label": `Open ${t.title}` });
@@ -257,8 +288,8 @@
     return stage;
   }
 
-  function card(t) {
-    const c = el("article", { class: "card" });
+  function card(t, id) {
+    const c = el("article", { class: "card", id });
     const videos = getVideos(t);
     const hasVideo = videos.length > 0;
     const hasInteractive = !!t.file;
@@ -298,37 +329,159 @@
     }
     c.appendChild(area);
 
-    // 3. Open button
+    // 3. Open and Copy link buttons
     const foot = el("div", { class: "foot" });
     if (hasInteractive) {
       foot.appendChild(el("a", { class: "open", href: t.file, target: "_blank", rel: "noopener" }, "Open interactive →"));
-    } else {
-      foot.appendChild(el("span", { class: "soon" }, "Interactive coming soon"));
     }
+    foot.appendChild(copyButton(t, id));
     c.appendChild(foot);
     return c;
   }
 
-  function render() {
-    grid.innerHTML = "";
-    topics
-      .filter(t => current === "All" || t.subject === current)
-      .forEach(t => grid.appendChild(card(t)));
+  // ---- Shareable links ----
+  // A card's link is the page address + "#" + its "id" in topics.json.
+  // With no "id", one is made from the title (so it changes if the title does).
+  function slug(text) {
+    return plain(text).replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
   }
 
-  function buildFilters() {
+  function copyButton(t, id) {
+    const b = el("button", { class: "copy", type: "button", "aria-label": `Copy link to ${t.title}` }, "Copy link");
+    b.addEventListener("click", async () => {
+      const link = location.origin + location.pathname + "#" + encodeURIComponent(id);
+      try {
+        await navigator.clipboard.writeText(link);
+        b.textContent = "Link copied ✓";
+        setTimeout(() => { b.textContent = "Copy link"; }, 1800);
+      } catch {
+        window.prompt("Copy this link:", link);
+      }
+    });
+    return b;
+  }
+
+  // Keeps the address bar in step with the subject and search.
+  function saveToAddress() {
+    const p = new URLSearchParams();
+    if (current !== "All") p.set("subject", current);
+    if (searchBox.value.trim()) p.set("q", searchBox.value.trim());
+    const query = p.toString();
+    history.replaceState(null, "", location.pathname + (query ? "?" + query : ""));
+  }
+
+  // Opens the card named after "#", if there is one.
+  function goToLinkedCard() {
+    let id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch {}
+    const found = cards.find(c => c.id === id);
+    cards.forEach(c => c.node.classList.toggle("linked", c === found));
+    if (!found) return;
+    if (found.node.hidden) {
+      current = "All";
+      searchBox.value = "";
+      update();
+    }
+    found.node.scrollIntoView({ block: "start" });
+  }
+
+  // ---- Search ----
+  // Lower case, no accents, and ⁿ or ² become plain n or 2.
+  function plain(text) {
+    return String(text).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+  }
+
+  // Everything the search looks at for one topic.
+  function searchText(t) {
+    const all = plain([t.title, t.subject, t.description,
+      ...getVideos(t).map(v => v.label || ""), ...(t.keywords || [])].join(" "));
+    return " " + all + " " + all.replace(/[^\p{L}\p{N}]+/gu, " ") + " ";
+  }
+
+  // Every word typed must match the start of a word in the topic.
+  function matches(text, query) {
+    return plain(query).split(/[\s,]+/).filter(Boolean).every(w =>
+      text.includes(" " + w) ||
+      (w.length > 3 && w.endsWith("s") && text.includes(" " + w.slice(0, -1))));
+  }
+
+  function update() {
+    const query = searchBox.value.trim();
+    let shown = 0, elsewhere = 0;
+    cards.forEach(c => {
+      const hit = matches(c.text, query);
+      const inSubject = current === "All" || c.topic.subject === current;
+      const show = hit && inSubject;
+      if (show) shown++;
+      else if (hit) elsewhere++;
+      // Reset a card that is hidden mid-video, so the video stops.
+      if (!show && c.node.querySelector("iframe")) {
+        const fresh = card(c.topic, c.id);
+        c.node.replaceWith(fresh);
+        c.node = fresh;
+      }
+      c.node.hidden = !show;
+    });
+
+    statusBar.innerHTML = "";
+    if (query) {
+      const where = current === "All" ? "" : ` in ${current}`;
+      statusBar.appendChild(el("span", {}, shown
+        ? `${shown} topic${shown === 1 ? "" : "s"}${where} for “${query}”`
+        : `No topics${where} match “${query}”.`));
+      if (elsewhere) {
+        const b = el("button", { type: "button" }, `Show ${elsewhere} more in other subjects`);
+        b.addEventListener("click", () => setSubject("All"));
+        statusBar.appendChild(b);
+      } else if (!shown) {
+        const b = el("button", { type: "button" }, "Clear search");
+        b.addEventListener("click", () => { searchBox.value = ""; changed(); searchBox.focus(); });
+        statusBar.appendChild(b);
+      }
+    }
+    filters.querySelectorAll("button").forEach(b => {
+      const on = b.textContent === current;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on);
+    });
+  }
+
+  function changed() {
+    cards.forEach(c => c.node.classList.remove("linked"));
+    saveToAddress();
+    update();
+  }
+
+  function setSubject(s) {
+    current = s;
+    changed();
+  }
+
+  function build() {
+    const used = new Set();
+    cards = topics.map(t => {
+      const base = t.id || slug(t.title) || "topic";
+      let id = base;
+      for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+      used.add(id);
+      return { topic: t, id, text: searchText(t), node: card(t, id) };
+    });
+    cards.forEach(c => grid.appendChild(c.node));
+
     const subjects = ["All", ...new Set(topics.map(t => t.subject).filter(Boolean))];
-    filters.innerHTML = "";
     subjects.forEach(s => {
-      const b = el("button", {}, s);
-      if (s === current) b.classList.add("active");
-      b.addEventListener("click", () => {
-        current = s;
-        buildFilters();
-        render();
-      });
+      const b = el("button", { type: "button" }, s);
+      b.addEventListener("click", () => setSubject(s));
       filters.appendChild(b);
     });
+
+    const p = new URLSearchParams(location.search);
+    if (subjects.includes(p.get("subject"))) current = p.get("subject");
+    searchBox.value = p.get("q") || "";
+    update();
+    goToLinkedCard();
+    searchBox.addEventListener("input", changed);
+    window.addEventListener("hashchange", goToLinkedCard);
   }
 
   fetch("topics.json", { cache: "no-store" })
@@ -338,8 +491,7 @@
     })
     .then(data => {
       topics = data;
-      buildFilters();
-      render();
+      build();
     })
     .catch(() => {
       grid.appendChild(el("p", { class: "error" },
