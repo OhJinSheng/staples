@@ -72,6 +72,16 @@
     ]
   },
   {
+    "title": "Binomial Expansion",
+    "subject": "Math",
+    "description": "Binomial expansion is a shortcut for multiplying out a two-part expression raised to a power, like (a + b)ⁿ, without doing tedious multiplication by hand. It can tell you what a particular term in a sequence is, without doing tedious expansion.",
+    "file": "",
+    "preview": "",
+    "videos": [
+      { "id": "Tx-OjTGJsHA", "label": "Binomial Expansion" }
+    ]
+  },
+  {
     "title": "Matrices",
     "subject": "Sec 4 Math",
     "description": "Matrices",
