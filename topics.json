@@ -82,6 +82,28 @@
     ]
   },
   {
+    "title": "Logarithms",
+    "subject": "Math",
+    "description": "What a logarithm is, the laws of logarithms, e and ln x, and solving equations with logarithms",
+    "file": "",
+    "preview": "",
+    "videos": [
+      { "id": "4IGdzUIww5E", "label": "1 What is a logarithm?" },
+      { "id": "oBSUJ1p8Qkc", "label": "2 Laws of logarithms" },
+      { "id": "DahI1pg8GzQ", "label": "3 e, ln x and solving log equations" }
+    ]
+  },
+  {
+    "title": "Surds",
+    "subject": "Math",
+    "description": "Surds",
+    "file": "",
+    "preview": "",
+    "videos": [
+      { "id": "JmL5W5CjU1o", "label": "Surds" }
+    ]
+  },
+  {
     "title": "Matrices",
     "subject": "Sec 4 Math",
     "description": "Matrices",
