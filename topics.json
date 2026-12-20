@@ -74,13 +74,14 @@
   },
     {
     "id": "power-exponential-log-graphs",
-    "title": "Power, Exponential and Logarithmic graphs",
+    "title": "Power, Exponential and Logarithmic Functions",
     "subject": "Math",
-    "description": "Power, exponential and log graphs",
+    "description": "How linear, quadratic, exponential and logarithmic functions compare in a table of values, and their graphs",
     "keywords": ["functions", "curves", "logarithms", "ln", "tangent", "gradient", "E-Math", "A-Math"],
     "file": "interactives/power, exponential and log graphs.html",
     "preview": "images/power, exponential and log graphs.jpeg",
     "videos": [
+      { "id": "Tj2Z0kPp6VQ", "label": "Linear to logarithm: one table" },
       { "id": "R_mUUP8dL70", "label": "Power and exponential graphs (E-Math)" },
       { "id": "TXFdglhXNmI", "label": "Exponential and log graphs (A-Math)" }
     ]
